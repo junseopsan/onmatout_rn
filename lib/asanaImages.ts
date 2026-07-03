@@ -190,7 +190,8 @@ export const ASANA_THUMBNAILS: Record<string, number> = {
   "183": require("../assets/images/asanas/thumbnail/183.png"),
   "184": require("../assets/images/asanas/thumbnail/184.png"),
   "185": require("../assets/images/asanas/thumbnail/185.png"),
-  "186": require("../assets/images/asanas/thumbnail/186.png")
+  "186": require("../assets/images/asanas/thumbnail/186.png"),
+  "187": require("../assets/images/asanas/thumbnail/187.png")
 };
 
 export const ASANA_FULL_IMAGES: Record<string, number> = {
@@ -379,7 +380,8 @@ export const ASANA_FULL_IMAGES: Record<string, number> = {
   "183": require("../assets/images/asanas/183_001.png"),
   "184": require("../assets/images/asanas/184_001.png"),
   "185": require("../assets/images/asanas/185_001.png"),
-  "186": require("../assets/images/asanas/186_001.png")
+  "186": require("../assets/images/asanas/186_001.png"),
+  "187": require("../assets/images/asanas/187_001.png")
 };
 
 export function getAsanaThumbnailSource(imageNumber?: string | null): number | null {

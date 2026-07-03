@@ -190,5 +190,6 @@ export const ASANA_DETAIL_IMAGES: Record<string, any[]> = {
   "183": [require("../../assets/images/asanas/183_001.png"), require("../../assets/images/asanas/183_002.png")],
   "184": [require("../../assets/images/asanas/184_001.png")],
   "185": [require("../../assets/images/asanas/185_001.png")],
-  "186": [require("../../assets/images/asanas/186_001.png")]
+  "186": [require("../../assets/images/asanas/186_001.png")],
+  "187": [require("../../assets/images/asanas/187_001.png")]
 };
