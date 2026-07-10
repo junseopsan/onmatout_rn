@@ -62,13 +62,18 @@ function StorySequenceCard({ sequence }: { sequence: StorySequenceData }) {
   const n = list.length;
 
   // 카드 크기: 가로(3열) + 세로 가용공간에 맞춰 동적으로 축소 (스네이크 그리드)
-  const contentW = STORY_CARD_WIDTH - 44;
+  const contentW = STORY_CARD_WIDTH - 40;
   const cardW = Math.floor((contentW - SEQ_ARROW_W * (SEQ_COLS - 1)) / SEQ_COLS);
   const rowCount = Math.max(1, Math.ceil(n / SEQ_COLS));
-  const availH = STORY_CARD_HEIGHT - 170 - 92; // 헤더 + 푸터 영역 제외
-  const nameH = 18;
-  const cardFromH = Math.floor((availH - rowCount * 18) / rowCount) - nameH;
-  const cardSize = Math.max(40, Math.min(cardW, cardFromH));
+  // 헤더/푸터 실제 높이에 맞춘 예약값 (과예약하면 타일이 불필요하게 작아짐)
+  const nameH = 18; // 타일 아래 이름 높이
+  const downH = 18; // 행 사이 아래 화살표 높이
+  const availH = STORY_CARD_HEIGHT - 140 - 62;
+  // 행 사이 화살표는 (rowCount-1)개만 존재
+  const cardFromH = Math.floor(
+    (availH - (rowCount - 1) * downH - rowCount * nameH) / rowCount,
+  );
+  const cardSize = Math.max(46, Math.min(cardW, cardFromH));
   const gridW = cardSize * SEQ_COLS + SEQ_ARROW_W * (SEQ_COLS - 1);
 
   const rows: StorySequenceData["asanas"][] = [];
@@ -505,7 +510,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(99, 102, 241, 0.16)",
   },
   seqHeader: {
-    paddingTop: 56,
+    paddingTop: 44,
     paddingHorizontal: 28,
     paddingBottom: 6,
     alignItems: "center",
@@ -572,7 +577,7 @@ const styles = StyleSheet.create({
   seqDownRow: { flexDirection: "row", paddingVertical: 2 },
   seqDownCell: { alignItems: "center", justifyContent: "center" },
   seqFooter: {
-    paddingBottom: 30,
+    paddingBottom: 24,
     paddingTop: 6,
     alignItems: "center",
     justifyContent: "center",

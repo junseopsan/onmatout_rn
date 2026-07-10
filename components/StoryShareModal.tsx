@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Dimensions,
   Modal,
   StyleSheet,
   Text,
@@ -15,6 +16,8 @@ import { COLORS } from "../constants/Colors";
 import { useShareStory } from "../hooks/useShareStory";
 import { Record } from "../types/record";
 import StoryShareCard, {
+  STORY_CARD_HEIGHT,
+  STORY_CARD_WIDTH,
   StorySequenceData,
   StoryStatsData,
 } from "./StoryShareCard";
@@ -47,6 +50,17 @@ export default function StoryShareModal(props: StoryShareModalProps) {
   const cardRef = useRef<View>(null);
   const { shareAsync, isSharing } = useShareStory(cardRef);
   const [copied, setCopied] = useState(false);
+
+  // 미리보기 카드 축소 비율: 화면 높이에서 헤더/안내/링크/버튼 여백을 뺀 공간에 맞춘다.
+  // (transform:scale 은 레이아웃 높이를 줄이지 않으므로, 아래 previewBox 에 실제 높이를 지정)
+  const screenH = Dimensions.get("window").height;
+  const reservedChrome = 260 + insets.top + insets.bottom;
+  const previewScale = Math.max(
+    0.42,
+    Math.min(0.72, (screenH - reservedChrome) / STORY_CARD_HEIGHT),
+  );
+  const previewW = STORY_CARD_WIDTH * previewScale;
+  const previewH = STORY_CARD_HEIGHT * previewScale;
 
   const shareUrl = props.mode === "sequence" ? props.shareUrl : undefined;
   // iOS 네이티브 시트는 이미지+텍스트 동봉 시 링크를 누락하므로,
@@ -110,9 +124,18 @@ export default function StoryShareModal(props: StoryShareModalProps) {
             </TouchableOpacity>
           </View>
 
-          <View style={styles.previewWrap}>
-            <View ref={cardRef} collapsable={false} style={styles.cardWrapper}>
-              {content}
+          <View style={[styles.previewBox, { width: previewW, height: previewH }]}>
+            <View
+              style={{
+                width: STORY_CARD_WIDTH,
+                height: STORY_CARD_HEIGHT,
+                transform: [{ scale: previewScale }],
+                transformOrigin: "top left",
+              }}
+            >
+              <View ref={cardRef} collapsable={false} style={styles.cardWrapper}>
+                {content}
+              </View>
             </View>
           </View>
 
@@ -196,12 +219,11 @@ const styles = StyleSheet.create({
     padding: 12,
     margin: -4,
   },
-  previewWrap: {
-    marginTop: -68,
-    marginBottom: -30,
-    alignItems: "center",
-    transform: [{ scale: 0.72 }],
-    transformOrigin: "center center",
+  previewBox: {
+    overflow: "hidden",
+    alignSelf: "center",
+    marginTop: 12,
+    marginBottom: 14,
   },
   cardWrapper: {
     alignItems: "center",
@@ -211,7 +233,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: COLORS.textSecondary,
     textAlign: "center",
-    marginTop: 4,
     marginBottom: 12,
     paddingHorizontal: 8,
   },
