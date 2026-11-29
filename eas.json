@@ -54,27 +54,6 @@
         "NODE_ENV": "production",
         "EXPO_USE_HERMES": "true"
       }
-    },
-    "development-dev": {
-      "extends": "base",
-      "developmentClient": true,
-      "distribution": "internal",
-      "env": {
-        "APP_CONFIG": "development"
-      }
-    },
-    "preview-dev": {
-      "extends": "base",
-      "distribution": "internal",
-      "env": {
-        "APP_CONFIG": "development"
-      }
-    },
-    "production-dev": {
-      "extends": "base",
-      "env": {
-        "APP_CONFIG": "development"
-      }
     }
   },
   "submit": {
@@ -82,13 +61,6 @@
       "ios": {
         "appleId": "junseopsan@gmail.com",
         "ascAppId": "6746711838",
-        "appleTeamId": "C4BKFBL34U"
-      }
-    },
-    "production-dev": {
-      "ios": {
-        "appleId": "junseopsan@gmail.com",
-        "ascAppId": "6749815418",
         "appleTeamId": "C4BKFBL34U"
       }
     }
