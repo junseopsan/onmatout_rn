@@ -12,7 +12,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { RoleSheet } from "../../components/role/RoleSheet";
 import { ConnectTeacherSheet } from "../../components/student/ConnectTeacherSheet";
 import { StudentStudioSwitcher } from "../../components/student/StudentStudioSwitcher";
 import { StudioInfoCard } from "../../components/student/StudioInfoCard";
@@ -25,6 +24,7 @@ import { SurfaceCard } from "../../components/ui/SurfaceCard";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { TEXT } from "../../constants/Typography";
+import { useRoles } from "../../hooks/useRoles";
 import { useStudentStudios } from "../../hooks/useStudentStudios";
 import {
   studentBookingApi,
@@ -72,6 +72,7 @@ export default function StudentClassesTabScreen() {
     loaded: studiosLoaded,
     reloadMemberships,
   } = useStudentStudios();
+  const { isTeacher } = useRoles();
 
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
     const d = new Date();
@@ -85,7 +86,6 @@ export default function StudentClassesTabScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
-  const [roleSheetOpen, setRoleSheetOpen] = useState(false);
   const [studioInfo, setStudioInfo] = useState<StudioFullInfo | null>(null);
   const [studioPlans, setStudioPlans] = useState<MembershipPlan[]>([]);
   const [activeMemberships, setActiveMemberships] = useState<
@@ -298,16 +298,17 @@ export default function StudentClassesTabScreen() {
         }
         trailingSlot={
           <View style={styles.headerActions}>
-            <TouchableOpacity
-              onPress={() => setRoleSheetOpen(true)}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Ionicons
-                name="swap-horizontal-outline"
-                size={22}
-                color={COLORS.text}
-              />
-            </TouchableOpacity>
+            {/* 선생님 계정만 — 모드 전환 대신 "내 요가원"으로 바로 이동 */}
+            {isTeacher ? (
+              <TouchableOpacity
+                style={styles.headerIconBtn}
+                onPress={() => navigation.navigate("TeacherStudioHome")}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel="내 요가원"
+              >
+                <Ionicons name="business-outline" size={22} color={COLORS.text} />
+              </TouchableOpacity>
+            ) : null}
             <NotificationBell />
           </View>
         }
@@ -432,11 +433,6 @@ export default function StudentClassesTabScreen() {
       <ConnectTeacherSheet
         visible={connectOpen}
         onClose={() => setConnectOpen(false)}
-      />
-
-      <RoleSheet
-        visible={roleSheetOpen}
-        onClose={() => setRoleSheetOpen(false)}
       />
     </SafeAreaView>
   );

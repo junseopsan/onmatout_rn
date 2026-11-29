@@ -35,8 +35,7 @@ import { useAuthStore } from "../stores/authStore";
 
 export default function SettingsScreen() {
   const { user } = useAuth();
-  const { roles, activeRole, addRole, removeRole, hasMultipleRoles } =
-    useRoles();
+  const { roles, addRole, removeRole } = useRoles();
   const { getUserProfile, clearSession, signOut } = useAuthStore();
   const { showSnackbar } = useNotification();
   const navigation =
@@ -456,29 +455,16 @@ export default function SettingsScreen() {
                 <Text style={styles.sectionTitle}>역할</Text>
               </View>
 
-              {!hasMultipleRoles ? (
+              {/* 선생님 되기 — 아직 선생님 역할이 없을 때만 (모드 전환 없음) */}
+              {!roles.includes("teacher") ? (
                 <TouchableOpacity
                   style={styles.settingItem}
-                  onPress={async () => {
-                    if (!roles.includes("teacher")) {
-                      // 선생님 역할 추가 전 안내 모달
-                      setTeacherInfoOpen(true);
-                      return;
-                    }
-                    const ok = await addRole("student");
-                    if (ok) {
-                      showSnackbar("수련생 역할이 추가됐어요", "success");
-                    }
-                  }}
+                  onPress={() => setTeacherInfoOpen(true)}
                 >
                   <View style={styles.settingContent}>
-                    <Text style={styles.settingText}>
-                      {roles.includes("teacher")
-                        ? "수련생 역할도 추가하기"
-                        : "선생님 역할 추가하기"}
-                    </Text>
+                    <Text style={styles.settingText}>선생님 되기</Text>
                     <Text style={styles.settingDescription}>
-                      한 사용자가 선생님 + 수련생 동시에 가능해요.
+                      내 요가원을 만들고 수업, 수련생, 출석을 관리할 수 있어요.
                     </Text>
                   </View>
                   <Text style={styles.arrowText}>+</Text>
@@ -505,11 +491,6 @@ export default function SettingsScreen() {
                                 "선생님 역할을 해제했어요",
                                 "success",
                               );
-                              // 선생님 모드 화면에 남지 않도록 수련생 탭으로 전환
-                              navigation.reset({
-                                index: 0,
-                                routes: [{ name: "TabNavigator" }],
-                              });
                             } else {
                               showSnackbar(
                                 "해제하지 못했어요. 다시 시도해 주세요.",
@@ -532,9 +513,8 @@ export default function SettingsScreen() {
                 </TouchableOpacity>
               ) : null}
 
-              {/* 수련생 모드일 때만 — 선생님 연결 진입점 */}
-              {activeRole === "student" ? (
-                <>
+              {/* 선생님 연결 진입점 — 모든 계정 (선생님도 다른 요가원의 수련생일 수 있음) */}
+              <>
                   <TouchableOpacity
                     style={styles.settingItem}
                     onPress={() => setConnectOpen(true)}
@@ -569,8 +549,7 @@ export default function SettingsScreen() {
                       thumbColor={COLORS.white}
                     />
                   </View>
-                </>
-              ) : null}
+              </>
             </>
           ) : null}
 
@@ -582,10 +561,22 @@ export default function SettingsScreen() {
               </View>
               <TouchableOpacity
                 style={styles.settingItem}
+                onPress={() => navigation.navigate("TeacherStudioHome" as any)}
+              >
+                <View style={styles.settingContent}>
+                  <Text style={styles.settingText}>내 요가원</Text>
+                  <Text style={styles.settingDescription}>
+                    수업, 수련생, 출석, 수업권을 관리해요.
+                  </Text>
+                </View>
+                <Text style={styles.arrowText}>›</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.settingItem}
                 onPress={() => navigation.navigate("TeacherStudioList" as any)}
               >
                 <View style={styles.settingContent}>
-                  <Text style={styles.settingText}>내 요가원 관리</Text>
+                  <Text style={styles.settingText}>요가원 정보 관리</Text>
                   <Text style={styles.settingDescription}>
                     상호명, 연락처, 운영시간, 홈페이지 등 정보를 추가/수정하고
                     여러 요가원을 전환하세요.

@@ -14,8 +14,6 @@ export type RootStackParamList = {
   AuthMatch: { inviteCode?: string; title?: string } | undefined;
   ScanInvite: undefined;
   TabNavigator: undefined;
-  TeacherTabNavigator: undefined;
-  TeacherHome: undefined;
   TeacherStudioInvite: undefined;
   TeacherMemberDetail: { studentProfileId: string };
   TeacherMemberAttendance: { studentProfileId: string };
@@ -35,6 +33,7 @@ export type RootStackParamList = {
     | { routineId?: string; origin?: "student" | "teacher" }
     | undefined;
   TeacherRoutineDetail: { routineId: string };
+  TeacherStudioHome: undefined;
   TeacherStudioList: undefined;
   TeacherStudioForm: { studioId?: string } | undefined;
   YogaTalkThreadList: undefined;
@@ -53,7 +52,6 @@ export type RootStackParamList = {
   StudentRoutineList: undefined;
   StudentRoutineDetail: { routineId: string };
   Asanas: undefined;
-  Record: undefined;
   NewRecord: undefined;
   RecordDetail: { record: any };
   EditRecord: { record: any };

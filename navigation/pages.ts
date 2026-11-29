@@ -5,7 +5,6 @@ import { RootStackParamList } from "./types";
 // Screens
 import AsanasScreen from "../app/(tabs)/asanas";
 import ProfileScreen from "../app/(tabs)/profile";
-import RecordScreen from "../app/(tabs)/record";
 import StudiosScreen from "../app/(tabs)/studios";
 import AsanaDetailScreen from "../app/asanas/[id]";
 import AuthScreen from "../app/auth/index";
@@ -22,6 +21,7 @@ import TeacherRoutineCreateScreen from "../app/teacher/routine-create";
 import TeacherRoutineDetailScreen from "../app/teacher/routine-detail";
 import TeacherRoutineListScreen from "../app/teacher/routine-list";
 import TeacherStudioFormScreen from "../app/teacher/studio-form";
+import TeacherStudioHomeScreen from "../app/teacher/studio-home";
 import TeacherStudioListScreen from "../app/teacher/studio-list";
 import YogaAiAssistantScreen from "../app/yoga-talk/ai-assistant";
 import YogaTalkThreadListScreen from "../app/yoga-talk/thread-list";
@@ -44,7 +44,6 @@ import OnboardingScreen from "../app/onboarding";
 import TeacherClassAttendanceScreen from "../app/teacher/class-attendance";
 import TeacherClassCreateScreen from "../app/teacher/class-create";
 import TeacherClassDetailScreen from "../app/teacher/class-detail";
-import TeacherHomeScreen from "../app/teacher/index";
 import TeacherMemberAttendanceScreen from "../app/teacher/member-attendance";
 import TeacherMemberStatusHistoryScreen from "../app/teacher/member-status-history";
 import TeacherNearbyScreen from "../app/teacher/nearby";
@@ -120,13 +119,6 @@ export const pageList: PageConfig[] = [
   {
     name: "Asanas",
     component: AsanasScreen,
-    options: {
-      headerShown: false,
-    },
-  },
-  {
-    name: "Record",
-    component: RecordScreen,
     options: {
       headerShown: false,
     },
@@ -257,11 +249,6 @@ export const pageList: PageConfig[] = [
     options: { headerShown: false, gestureEnabled: false },
   },
   {
-    name: "TeacherHome",
-    component: TeacherHomeScreen,
-    options: { headerShown: false },
-  },
-  {
     name: "TeacherStudioInvite",
     component: TeacherStudioInviteScreen,
     options: { headerShown: false },
@@ -349,6 +336,11 @@ export const pageList: PageConfig[] = [
   {
     name: "StudentRoutineDetail",
     component: StudentRoutineDetailScreen,
+    options: { headerShown: false },
+  },
+  {
+    name: "TeacherStudioHome",
+    component: TeacherStudioHomeScreen,
     options: { headerShown: false },
   },
   {

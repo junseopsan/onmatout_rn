@@ -22,33 +22,16 @@ import { TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { useProfileStats } from "../../hooks/useDashboard";
 import { useRoles } from "../../hooks/useRoles";
-import { roleRootRoutes } from "../../navigation/roleRoot";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 
 export default function ProfileScreen() {
   const { isAuthenticated, loading } = useAuth();
   const { user } = useAuthStore();
-  const { roles, activeRole, setActiveRole } = useRoles();
+  const { isTeacher } = useRoles();
   const queryClient = useQueryClient();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
-  const otherRole: "teacher" | "student" | null =
-    activeRole === "teacher" && roles.includes("student")
-      ? "student"
-      : activeRole === "student" && roles.includes("teacher")
-        ? "teacher"
-        : null;
-
-  const handleSwitchRole = async () => {
-    if (!otherRole) return;
-    await setActiveRole(otherRole);
-    navigation.reset({
-      index: 0,
-      routes: roleRootRoutes(otherRole === "teacher" ? "teacher" : "student"),
-    });
-  };
 
   // authStore의 프로필 사용 (로컬 state 제거)
 
@@ -177,30 +160,23 @@ export default function ProfileScreen() {
       {/* 헤더 - 우측 액션만 */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity
-            style={styles.roleChip}
-            activeOpacity={otherRole ? 0.85 : 1}
-            onPress={otherRole ? handleSwitchRole : undefined}
-            disabled={!otherRole}
-            hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-          >
-            <Ionicons name="person-circle" size={15} color={COLORS.primary} />
-            <Text style={styles.roleChipText}>
-              {activeRole === "teacher" ? "선생님" : "수련생"}
-            </Text>
-            {otherRole ? (
-              <>
-                <Ionicons
-                  name="swap-horizontal"
-                  size={12}
-                  color={COLORS.textMuted}
-                />
-                <Text style={styles.roleChipTarget}>
-                  {otherRole === "teacher" ? "선생님" : "수련생"}
-                </Text>
-              </>
-            ) : null}
-          </TouchableOpacity>
+          {/* 선생님 계정만 — 모드 전환 없이 "내 요가원"으로 이동 */}
+          {isTeacher ? (
+            <TouchableOpacity
+              style={styles.roleChip}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate("TeacherStudioHome")}
+              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+            >
+              <Ionicons name="business" size={14} color={COLORS.primary} />
+              <Text style={styles.roleChipText}>내 요가원</Text>
+              <Ionicons
+                name="chevron-forward"
+                size={12}
+                color={COLORS.textMuted}
+              />
+            </TouchableOpacity>
+          ) : null}
         </View>
         <View style={styles.headerButtons}>
           <TouchableOpacity
@@ -401,12 +377,6 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontSize: 11,
     fontWeight: "800",
-  },
-  roleChipTarget: {
-    ...TEXT.micro,
-    color: COLORS.textMuted,
-    fontSize: 11,
-    fontWeight: "700",
   },
   header: {
     flexDirection: "row",

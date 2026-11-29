@@ -26,7 +26,6 @@ import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
-import { useRoles } from "../../hooks/useRoles";
 import {
   yogaTalkApi,
   type TopicThreadSummary,
@@ -56,13 +55,15 @@ export default function YogaTalkThreadScreen() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<R>();
   const { user } = useAuth();
-  const { isTeacher } = useRoles();
   const [currentThreadId, setCurrentThreadId] = useState<string>(
     route.params.threadId,
   );
   const threadId = currentThreadId;
 
   const [thread, setThread] = useState<YogaTalkThread | null>(null);
+  // 모드 전환이 없으므로 "이 스레드에서 내가 선생님 쪽인가"로 판단한다.
+  // (선생님 계정도 다른 요가원에서는 수련생일 수 있음)
+  const isTeacher = !!thread && !!user?.id && thread.teacher_id === user.id;
   // 헤더: 상대방 이름 + 역할(칩). peerName 파라미터가 있으면 깜빡임 없이 즉시 표시.
   const [headerName, setHeaderName] = useState<string | null>(
     route.params.peerName ?? null,

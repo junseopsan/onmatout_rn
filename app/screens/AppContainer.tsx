@@ -10,7 +10,6 @@ import { useRoles } from "../../hooks/useRoles";
 import { registerPushTokenForUser } from "../../lib/pushTokens";
 import { supabase } from "../../lib/supabase";
 import { COLORS } from "../../constants/Colors";
-import { roleRootRoutes } from "../../navigation/roleRoot";
 import { RootStackParamList } from "../../navigation/types";
 import ForceUpdateScreen from "./ForceUpdateScreen";
 import SplashScreen from "./SplashScreen";
@@ -42,7 +41,6 @@ export default function AppContainer() {
   const navigation = useNavigation<NavigationProp>();
   const { isAuthenticated, loading: authLoadingState, user } = useAuth();
   const {
-    isTeacher,
     needsRoleSelection,
     loaded: rolesLoaded,
     addRole,
@@ -309,21 +307,13 @@ export default function AppContainer() {
       !hasRedirected &&
       rolesReady
     ) {
-      // 인증되지 않았거나 역할 정보 로딩 중이면 기존 TabNavigator (게스트 + nickname 흐름)
-      // 인증된 사용자는 역할 분기:
-      //   - teacher 활성 → TeacherHome
-      //   - 그 외(역할 없음 포함) → TabNavigator. 역할 없으면 위 useEffect 가
-      //     자동으로 student 를 부여하므로 별도 선택 화면은 띄우지 않는다.
-      const mode = !isAuthenticated
-        ? "guest"
-        : rolesLoaded && isTeacher
-        ? "teacher"
-        : "student";
+      // 모드 전환 없음 — 게스트/수련생/선생님 모두 같은 TabNavigator 로 진입.
+      // 역할이 없으면 위 useEffect 가 자동으로 student 를 부여한다.
 
       // 중복 리다이렉트 방지
       setHasRedirected(true);
 
-      console.log("[AppContainer] 리다이렉트 시작:", mode);
+      console.log("[AppContainer] 리다이렉트 시작");
 
       // 약간의 지연을 두어 네비게이션 안정성 확보 (안드로이드에서 더 긴 지연 필요)
       const delay = Platform.OS === "android" ? 500 : 200;
@@ -332,7 +322,7 @@ export default function AppContainer() {
           console.log("[AppContainer] navigation.reset 시도");
           navigation.reset({
             index: 0,
-            routes: roleRootRoutes(mode),
+            routes: [{ name: "TabNavigator" as never }],
           });
           console.log("[AppContainer] navigation.reset 성공");
           // 초기화 완료 표시
@@ -366,24 +356,17 @@ export default function AppContainer() {
     navigation,
     isAuthenticated,
     rolesLoaded,
-    isTeacher,
     needsRoleSelection,
   ]);
 
   // 안전장치: 5초 후에도 리다이렉트가 안 되면 강제로 이동 (필수 업데이트 중이면 제외).
-  // 역할이 확정돼 있으면 그 역할에 맞는 네비게이터로 (teacher 인데 수련생으로 가는 것 방지).
   useEffect(() => {
     const safetyTimer = setTimeout(() => {
       if (!hasRedirected && !forceUpdateInfo) {
-        const mode = !isAuthenticated
-          ? "guest"
-          : rolesLoaded && isTeacher
-          ? "teacher"
-          : "student";
         console.log("[AppContainer] 안전장치: 강제 리다이렉트 시도");
         try {
           setHasRedirected(true);
-          navigation.reset({ index: 0, routes: roleRootRoutes(mode) });
+          navigation.reset({ index: 0, routes: [{ name: "TabNavigator" as never }] });
         } catch (error) {
           console.log("[AppContainer] 안전장치: 리다이렉트 실패:", error);
         }
@@ -391,7 +374,7 @@ export default function AppContainer() {
     }, 5000);
 
     return () => clearTimeout(safetyTimer);
-  }, [hasRedirected, forceUpdateInfo, navigation, isAuthenticated, rolesLoaded, isTeacher]);
+  }, [hasRedirected, forceUpdateInfo, navigation]);
 
   // 역할 ↔ 네비게이터 교정은 영속 컴포넌트 RoleNavigatorGuard(app/index.tsx)가 담당한다.
   // (AppContainer 는 리다이렉트 후 언마운트되어 스스로 교정할 수 없음)

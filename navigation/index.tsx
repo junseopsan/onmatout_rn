@@ -8,7 +8,6 @@ import { BackHandler, ToastAndroid } from "react-native";
 import { COLORS } from "../constants/Colors";
 import { pageList } from "./pages";
 import TabNavigator from "./TabNavigator";
-import TeacherTabNavigator from "./TeacherTabNavigator";
 import { RootStackParamList } from "./types";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -140,11 +139,6 @@ export default function AppNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="TeacherTabNavigator"
-        component={TeacherTabNavigator}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name="NewRecord"
         component={pageList.find((p) => p.name === "NewRecord")?.component!}
         options={pageList.find((p) => p.name === "NewRecord")?.options}
@@ -209,11 +203,6 @@ export default function AppNavigator() {
         name="Onboarding"
         component={pageList.find((p) => p.name === "Onboarding")?.component!}
         options={{ headerShown: false, gestureEnabled: false }}
-      />
-      <Stack.Screen
-        name="TeacherHome"
-        component={pageList.find((p) => p.name === "TeacherHome")?.component!}
-        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="TeacherStudioInvite"
@@ -335,6 +324,13 @@ export default function AppNavigator() {
         name="StudentRoutineDetail"
         component={
           pageList.find((p) => p.name === "StudentRoutineDetail")?.component!
+        }
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="TeacherStudioHome"
+        component={
+          pageList.find((p) => p.name === "TeacherStudioHome")?.component!
         }
         options={{ headerShown: false }}
       />

@@ -4,10 +4,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { RoleSheet } from "../../components/role/RoleSheet";
 import { StudioSwitcher } from "../../components/teacher/StudioSwitcher";
-import { NotificationBell } from "../../components/ui/NotificationBell";
-import { PageHeader } from "../../components/ui/PageHeader";
+import { DetailHeader } from "../../components/ui/DetailHeader";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
@@ -19,29 +17,40 @@ import { MembersBody } from "./members-body";
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Segment = "classes" | "members";
 
-// 선생님 클래스 탭: 공용 헤더 + [수업 | 수련생] 세그먼트로 두 본문을 전환한다.
-export default function TeacherClassesTabScreen() {
+// 내 요가원 (선생님 계정 전용) — 모드 전환 대신 클래스 탭 헤더/설정에서 들어오는 화면.
+// [수업 | 수련생] 세그먼트, 공유용 시퀀스, 초대 QR, 수업권 상품(원장)을 모아 둔다.
+export default function TeacherStudioHomeScreen() {
   const navigation = useNavigation<Nav>();
   const { activeStudio, isDirectorOfActive } = usePivotStudios();
   const [segment, setSegment] = useState<Segment>("classes");
-  const [roleSheetOpen, setRoleSheetOpen] = useState(false);
+
+  const hit = { top: 8, bottom: 8, left: 8, right: 8 };
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <PageHeader
-        eyebrowSlot={<StudioSwitcher />}
+      <DetailHeader
+        title="내 요가원"
+        onBack={() => navigation.goBack()}
         trailingSlot={
           <View style={styles.headerActions}>
             <TouchableOpacity
-              onPress={() => setRoleSheetOpen(true)}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              style={styles.headerIconBtn}
+              onPress={() => navigation.navigate("TeacherRoutineList")}
+              hitSlop={hit}
+              accessibilityLabel="공유용 시퀀스"
             >
-              <Ionicons
-                name="swap-horizontal-outline"
-                size={22}
-                color={COLORS.text}
-              />
+              <Ionicons name="list-outline" size={22} color={COLORS.text} />
             </TouchableOpacity>
+            {activeStudio ? (
+              <TouchableOpacity
+                style={styles.headerIconBtn}
+                onPress={() => navigation.navigate("TeacherStudioInvite")}
+                hitSlop={hit}
+                accessibilityLabel="초대 QR"
+              >
+                <Ionicons name="qr-code-outline" size={22} color={COLORS.text} />
+              </TouchableOpacity>
+            ) : null}
             {isDirectorOfActive && activeStudio ? (
               <TouchableOpacity
                 style={styles.headerIconBtn}
@@ -51,15 +60,19 @@ export default function TeacherClassesTabScreen() {
                     studioName: activeStudio.name,
                   })
                 }
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                hitSlop={hit}
+                accessibilityLabel="수업권 상품"
               >
                 <Ionicons name="ticket-outline" size={22} color={COLORS.text} />
               </TouchableOpacity>
             ) : null}
-            <NotificationBell />
           </View>
         }
       />
+
+      <View style={styles.switcherWrap}>
+        <StudioSwitcher />
+      </View>
 
       <View style={styles.segmentWrap}>
         <SegmentedControl<Segment>
@@ -73,20 +86,22 @@ export default function TeacherClassesTabScreen() {
       </View>
 
       {segment === "classes" ? <ClassesBody /> : <MembersBody />}
-
-      <RoleSheet visible={roleSheetOpen} onClose={() => setRoleSheetOpen(false)} />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  headerActions: { flexDirection: "row", alignItems: "center", gap: 6 },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 2 },
   headerIconBtn: {
     width: 36,
     height: 36,
     alignItems: "center",
     justifyContent: "center",
+  },
+  switcherWrap: {
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.sm,
   },
   segmentWrap: {
     paddingHorizontal: SPACING.lg,

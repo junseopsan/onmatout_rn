@@ -79,7 +79,7 @@ export default function YogaTalkThreadListScreen() {
   const navigation = useNavigation<Nav>();
   const { user } = useAuth();
   const { isTeacher } = useRoles();
-  const { activeStudio } = usePivotStudios();
+  const { activeStudio, studios: myStudios } = usePivotStudios();
   const { memberships, loaded: studiosLoaded } = useStudentStudios();
 
   const headerActions = (
@@ -152,20 +152,22 @@ export default function YogaTalkThreadListScreen() {
   const load = useCallback(async () => {
     if (!user?.id) return;
     try {
-      if (isTeacher) {
-        const t = await yogaTalkApi.listAsTeacher(user.id);
-        setThreads(t);
-      } else {
-        // student 모드: memberships 로드 대기 후 student_profile 기준으로 조회
-        if (!studiosLoaded) return;
-        const profileIds = memberships.map((m) => m.studentProfileId);
-        if (profileIds.length === 0) {
-          setThreads([]);
-          return;
-        }
-        const t = await yogaTalkApi.listAsStudent(profileIds);
-        setThreads(t);
-      }
+      // 모드 전환 없음 — 선생님 계정은 "내가 선생님인 대화"와 "내가 수련생인 대화"를 함께 본다.
+      if (!studiosLoaded) return;
+      const profileIds = memberships.map((m) => m.studentProfileId);
+      const [asTeacher, asStudent] = await Promise.all([
+        isTeacher ? yogaTalkApi.listAsTeacher(user.id) : Promise.resolve([]),
+        profileIds.length > 0
+          ? yogaTalkApi.listAsStudent(profileIds)
+          : Promise.resolve([]),
+      ]);
+      const merged = Array.from(
+        new Map([...asTeacher, ...asStudent].map((t) => [t.id, t])).values(),
+      );
+      merged.sort((a, b) =>
+        (b.last_activity_at ?? "").localeCompare(a.last_activity_at ?? ""),
+      );
+      setThreads(merged);
     } catch (e) {
       console.warn("[YogaTalkList] failed", e);
     } finally {
@@ -179,12 +181,13 @@ export default function YogaTalkThreadListScreen() {
 
   const loadRooms = useCallback(async () => {
     if (!user?.id) return;
-    // 선생님: 활성 요가원, 수련생: 가입한 요가원들
-    const studioList: { id: string; name: string }[] = isTeacher
-      ? activeStudioId
+    // 선생님 계정: 활성 요가원 + 가입한 요가원들, 수련생: 가입한 요가원들
+    const studioList: { id: string; name: string }[] = [
+      ...(isTeacher && activeStudioId
         ? [{ id: activeStudioId, name: activeStudioName ?? "요가원" }]
-        : []
-      : memberships.map((m) => ({ id: m.studio.id, name: m.studio.name }));
+        : []),
+      ...memberships.map((m) => ({ id: m.studio.id, name: m.studio.name })),
+    ];
     const uniq = Array.from(
       new Map(studioList.map((s) => [s.id, s] as const)).values(),
     );
@@ -366,7 +369,8 @@ export default function YogaTalkThreadListScreen() {
     navigation.navigate("ChatRoom", {
       roomId: r.id,
       title: r.scope === "studio" ? studioName : r.title || "그룹 대화",
-      asTeacher: isTeacher,
+      // 내가 선생님으로 속한 요가원의 방이면 선생님 시점
+      asTeacher: myStudios.some((st) => st.id === r.studio_id),
     });
   };
 
@@ -383,8 +387,8 @@ export default function YogaTalkThreadListScreen() {
     navigation.navigate("YogaTalkThread", {
       threadId: t.id,
       peerName: t.counterpart_name ?? undefined,
-      // 수련생 뷰어면 상대는 선생님 → 칩 즉시 표시(깜빡임 방지). 선생님 뷰어면 칩 없음.
-      peerRole: isTeacher ? undefined : "선생님",
+      // 이 대화에서 내가 수련생이면 상대는 선생님 → 칩 즉시 표시(깜빡임 방지).
+      peerRole: t.teacher_id === user?.id ? undefined : "선생님",
     });
   };
 
@@ -706,9 +710,10 @@ export default function YogaTalkThreadListScreen() {
   const renderThreadRow = (t: ThreadSummary) => {
     const name = t.counterpart_name ?? t.class_title ?? t.title ?? "대화";
     const lastMsg = t.last_message;
-    // 보낸 사람 판정은 내 역할 기준 — 선생님이면 teacher 발신이 내 메시지
+    // 보낸 사람 판정은 이 대화에서의 내 역할 기준
+    const iAmTeacherHere = t.teacher_id === user?.id;
     const fromMe = lastMsg
-      ? isTeacher
+      ? iAmTeacherHere
         ? lastMsg.sender_type === "teacher"
         : lastMsg.sender_type === "student"
       : false;
