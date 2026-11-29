@@ -21,6 +21,7 @@ import {
 import * as Clipboard from "expo-clipboard";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, ScrollView, Text, XStack, YStack } from "tamagui";
+import { MyAsanaPractice } from "../../components/asana/MyAsanaPractice";
 import { DetailHeader } from "../../components/ui/DetailHeader";
 import { COLORS } from "../../constants/Colors";
 import { CATEGORIES } from "../../constants/categories";
@@ -477,6 +478,14 @@ export default function AsanaDetailScreen() {
               </Text>
             </YStack>
           )}
+
+          {/* 내 수련 기록 — 이 아사나를 할 때마다 쌓이는 개인 기록 */}
+          {asana?.id ? (
+            <MyAsanaPractice
+              asanaId={asana.id}
+              asanaName={asana.sanskrit_name_kr}
+            />
+          ) : null}
 
           {/* 하단 여백 (너무 넓지 않게 적당히만 추가) */}
           <YStack height={60} />
