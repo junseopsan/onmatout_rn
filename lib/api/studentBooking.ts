@@ -17,15 +17,6 @@ export type StudioClass = {
   }[];
 };
 
-export type ClassBooking = {
-  id: string;
-  class_id: string;
-  student_id: string;
-  booking_date: string;
-  status: "booked" | "canceled" | "attended";
-  created_at: string;
-};
-
 export type StudentStudioMembership = {
   studentProfileId: string;
   teacherId: string;
@@ -57,7 +48,6 @@ export type StudioFullInfo = {
   photos: string[];
   hours_by_day: Record<string, string> | null;
   bank_account: string | null;
-  cancel_cutoff_hours: number;
   qna_enabled: boolean;
   ownerName: string | null;
 };
@@ -79,7 +69,7 @@ export const studentBookingApi = {
     const { data: studio, error } = await supabase
       .from("pivot_studios")
       .select(
-        "id, name, location, map_url, phone, hours_text, website_url, instagram_url, kakao_url, description, policy_text, pricing_text, pricing_image_url, policy_image_url, description_image_url, rules_image_url, photos, hours_by_day, bank_account, cancel_cutoff_hours, qna_enabled, owner_id",
+        "id, name, location, map_url, phone, hours_text, website_url, instagram_url, kakao_url, description, policy_text, pricing_text, pricing_image_url, policy_image_url, description_image_url, rules_image_url, photos, hours_by_day, bank_account, qna_enabled, owner_id",
       )
       .eq("id", studioId)
       .maybeSingle();
@@ -116,7 +106,6 @@ export const studentBookingApi = {
       hours_by_day:
         (studio.hours_by_day as Record<string, string> | null) ?? null,
       bank_account: (studio.bank_account as string | null) ?? null,
-      cancel_cutoff_hours: (studio.cancel_cutoff_hours as number | null) ?? 0,
       qna_enabled: (studio.qna_enabled as boolean | null) ?? false,
       ownerName,
     };
@@ -178,17 +167,6 @@ export const studentBookingApi = {
       .filter((x): x is StudentStudioMembership => x !== null);
   },
 
-  async listStudioClasses(studioId: string): Promise<StudioClass[]> {
-    const { data, error } = await supabase
-      .from("classes")
-      .select("*, class_schedules(*)")
-      .eq("studio_id", studioId)
-      .eq("is_active", true)
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return (data ?? []) as StudioClass[];
-  },
-
   // Classes the student has been assigned to by the 선생님/원장 via class_students
   async listMyEnrolledClasses(
     studentProfileId: string,
@@ -203,62 +181,6 @@ export const studentBookingApi = {
     return rows
       .map((r) => (Array.isArray(r.classes) ? r.classes[0] : r.classes))
       .filter((c): c is StudioClass => !!c && c.is_active !== false);
-  },
-
-  async listMyBookings(
-    studentProfileId: string,
-    fromDate: string,
-  ): Promise<ClassBooking[]> {
-    const { data, error } = await supabase
-      .from("class_bookings")
-      .select("*")
-      .eq("student_id", studentProfileId)
-      .gte("booking_date", fromDate)
-      .order("booking_date", { ascending: true });
-    if (error) throw error;
-    return (data ?? []) as ClassBooking[];
-  },
-
-  async book(input: {
-    classId: string;
-    studentProfileId: string;
-    bookingDate: string;
-  }) {
-    const { data, error } = await supabase
-      .from("class_bookings")
-      .insert({
-        class_id: input.classId,
-        student_id: input.studentProfileId,
-        booking_date: input.bookingDate,
-        status: "booked",
-      })
-      .select()
-      .single();
-    if (error) throw error;
-    return data as ClassBooking;
-  },
-
-  async cancel(bookingId: string) {
-    const { error } = await supabase
-      .from("class_bookings")
-      .update({ status: "canceled", updated_at: new Date().toISOString() })
-      .eq("id", bookingId);
-    if (error) throw error;
-  },
-
-  // 정원 체크 후 자동으로 booked / waitlisted 로 분기
-  async bookOrWaitlist(input: {
-    classId: string;
-    studentProfileId: string;
-    bookingDate: string;
-  }): Promise<ClassBooking> {
-    const { data, error } = await supabase.rpc("book_or_waitlist", {
-      p_class_id: input.classId,
-      p_student_profile_id: input.studentProfileId,
-      p_booking_date: input.bookingDate,
-    });
-    if (error) throw error;
-    return (Array.isArray(data) ? data[0] : data) as ClassBooking;
   },
 
   // 등록된 모든 클래스 + 메타 (정원 / 선생님 이름 / 클래스 스케줄)
@@ -289,21 +211,6 @@ export const studentBookingApi = {
     );
 
     return { classes, teacherNames };
-  },
-
-  // 특정 (class, date) 통계
-  async getClassDayStats(classId: string, bookingDate: string) {
-    const { data, error } = await supabase.rpc("class_day_stats", {
-      p_class_id: classId,
-      p_booking_date: bookingDate,
-    });
-    if (error) throw error;
-    const row = (Array.isArray(data) ? data[0] : data) as
-      | { booked_count: number; waitlist_count: number; my_status: string | null }
-      | null;
-    return (
-      row ?? { booked_count: 0, waitlist_count: 0, my_status: null }
-    );
   },
 
   async listMyAttendance(studentProfileId: string, limit = 30) {

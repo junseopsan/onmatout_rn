@@ -5,8 +5,6 @@ export type AppNotification = {
   user_id: string;
   type:
     | "yoga_talk"
-    | "booking_confirmed"
-    | "waitlist_promoted"
     | "student_invite"
     | "general";
   title: string;

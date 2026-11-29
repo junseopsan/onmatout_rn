@@ -52,7 +52,6 @@ export type RootStackParamList = {
   YogaAiAssistant: { initialQuestion?: string } | undefined;
   StudentRoutineList: undefined;
   StudentRoutineDetail: { routineId: string };
-  StudentClassSchedule: undefined;
   Asanas: undefined;
   Record: undefined;
   NewRecord: undefined;

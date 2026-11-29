@@ -47,14 +47,6 @@ function fmtKorean(iso: string) {
   return `${d.getMonth() + 1}월 ${d.getDate()}일 (${week[d.getDay()]})`;
 }
 
-type BookingRow = {
-  id: string;
-  status: "booked" | "waitlisted" | "attended" | "canceled";
-  booking_date: string;
-  created_at: string;
-  student: { id: string; name: string; phone: string | null } | null;
-};
-
 interface AttendanceSheetProps {
   visible: boolean;
   onClose: () => void;
@@ -74,7 +66,6 @@ export function AttendanceSheet({
   const [cls, setCls] = useState<
     (Class & { class_schedules?: ClassSchedule[] }) | null
   >(null);
-  const [bookings, setBookings] = useState<BookingRow[]>([]);
   const [members, setMembers] = useState<
     (ClassStudent & { student_profiles: StudentProfile })[]
   >([]);
@@ -93,11 +84,10 @@ export function AttendanceSheet({
 
   const load = useCallback(async () => {
     if (!classId) return;
-    const [c, m, a, b] = await Promise.all([
+    const [c, m, a] = await Promise.all([
       teacherApi.getClass(classId),
       teacherApi.listClassStudents(classId),
       teacherApi.listClassAttendance(classId, date),
-      teacherApi.listClassBookingsForDate(classId, date),
     ]);
     setCls(c);
     setMembers(m);
@@ -107,15 +97,6 @@ export function AttendanceSheet({
       map.set(row.student_id, row);
     }
     setAttendance(map);
-    setBookings(
-      (b as any[]).map((r) => ({
-        id: r.id,
-        status: r.status,
-        booking_date: r.booking_date,
-        created_at: r.created_at,
-        student: Array.isArray(r.student) ? r.student[0] : r.student,
-      })),
-    );
   }, [classId, date]);
 
   useEffect(() => {
@@ -266,42 +247,6 @@ export function AttendanceSheet({
           color={COLORS.error}
         />
       </View>
-
-      {loading ? null : bookings.length > 0 ? (
-        <View style={styles.bookingsBlock}>
-          <Text style={styles.bookingsTitle}>
-            신청{" "}
-            {bookings.filter(
-              (b) => b.status === "booked" || b.status === "attended",
-            ).length}
-            {bookings.some((b) => b.status === "waitlisted")
-              ? `, 대기 ${bookings.filter((b) => b.status === "waitlisted").length}`
-              : ""}
-          </Text>
-          <View style={styles.bookingsChips}>
-            {bookings.map((b) => (
-              <View
-                key={b.id}
-                style={[
-                  styles.bookingChip,
-                  b.status === "waitlisted" && styles.bookingChipWait,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.bookingChipText,
-                    b.status === "waitlisted" && styles.bookingChipWaitText,
-                  ]}
-                  numberOfLines={1}
-                >
-                  {b.student?.name ?? "수련생"}
-                  {b.status === "waitlisted" ? ", 대기" : ""}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      ) : null}
 
       <View style={styles.listArea}>
       {showSpinner ? (
@@ -491,33 +436,4 @@ const styles = StyleSheet.create({
   },
   emptyText: { color: COLORS.textSecondary, fontSize: 14, fontWeight: "600" },
   emptySub: { color: COLORS.textMuted, fontSize: 12 },
-  bookingsBlock: {
-    paddingVertical: 12,
-    marginTop: 4,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: COLORS.border,
-  },
-  bookingsTitle: {
-    color: COLORS.textSecondary,
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    marginBottom: 8,
-  },
-  bookingsChips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  bookingChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.4)",
-  },
-  bookingChipText: { color: COLORS.primary, fontSize: 12, fontWeight: "600" },
-  bookingChipWait: {
-    backgroundColor: "rgba(245, 158, 11, 0.12)",
-    borderColor: "rgba(245, 158, 11, 0.5)",
-  },
-  bookingChipWaitText: { color: COLORS.warning },
 });

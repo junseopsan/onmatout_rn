@@ -33,13 +33,6 @@ export default function DashboardScreen() {
 
         <View style={styles.quickRow}>
           <QuickAction
-            icon="calendar"
-            tint={COLORS.primary}
-            label="수업 신청"
-            sub="내 요가원 스케줄"
-            onPress={() => navigation.navigate("StudentClassSchedule")}
-          />
-          <QuickAction
             icon="create"
             tint={COLORS.chakraSacral}
             label="기록 쓰기"

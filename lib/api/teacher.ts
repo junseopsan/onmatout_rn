@@ -36,7 +36,6 @@ export type TeacherProfile = {
   studio_name: string | null;
   bio: string | null;
   location: string | null;
-  cancellation_hours_before: number;
 };
 
 export type StudentStatusHistory = {
@@ -586,7 +585,6 @@ export const teacherApi = {
     studio_name?: string | null;
     bio?: string | null;
     location?: string | null;
-    cancellation_hours_before?: number;
   }) {
     const { error } = await supabase
       .from("teacher_profiles")
@@ -596,7 +594,6 @@ export const teacherApi = {
           studio_name: input.studio_name ?? null,
           bio: input.bio ?? null,
           location: input.location ?? null,
-          cancellation_hours_before: input.cancellation_hours_before ?? 24,
         },
         { onConflict: "user_id" },
       );
@@ -655,20 +652,6 @@ export const teacherApi = {
       .single();
     if (error) throw error;
     return data as StudentProfile;
-  },
-
-  // 클래스/날짜별 신청자 + 대기자 명단
-  async listClassBookingsForDate(classId: string, date: string) {
-    const { data, error } = await supabase
-      .from("class_bookings")
-      .select("*, student:student_profiles!class_bookings_student_id_fkey(id, name, phone)")
-      .eq("class_id", classId)
-      .eq("booking_date", date)
-      .in("status", ["booked", "waitlisted", "attended"])
-      .order("status", { ascending: true })
-      .order("created_at", { ascending: true });
-    if (error) throw error;
-    return (data ?? []) as any[];
   },
 
   async listRoutineShares(routineId: string) {

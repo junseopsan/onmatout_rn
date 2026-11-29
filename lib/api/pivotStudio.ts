@@ -21,7 +21,6 @@ export type PivotStudio = {
   photos: string[];
   hours_by_day: Record<string, string> | null;
   bank_account: string | null;
-  cancel_cutoff_hours: number;
   qna_enabled: boolean;
   invite_code: string | null;
   created_at: string;
@@ -47,7 +46,6 @@ export type PivotStudioInput = {
   photos?: string[];
   hours_by_day?: Record<string, string> | null;
   bank_account?: string | null;
-  cancel_cutoff_hours?: number;
   qna_enabled?: boolean;
 };
 
@@ -167,7 +165,6 @@ export const pivotStudioApi = {
         photos: rest.photos ?? [],
         hours_by_day: rest.hours_by_day ?? null,
         bank_account: rest.bank_account ?? null,
-        cancel_cutoff_hours: rest.cancel_cutoff_hours ?? 0,
         qna_enabled: rest.qna_enabled ?? false,
       })
       .select()
@@ -206,8 +203,6 @@ export const pivotStudioApi = {
       patch.hours_by_day = input.hours_by_day;
     if (input.bank_account !== undefined)
       patch.bank_account = input.bank_account;
-    if (input.cancel_cutoff_hours !== undefined)
-      patch.cancel_cutoff_hours = input.cancel_cutoff_hours;
     if (input.qna_enabled !== undefined) patch.qna_enabled = input.qna_enabled;
     const { data, error } = await supabase
       .from("pivot_studios")

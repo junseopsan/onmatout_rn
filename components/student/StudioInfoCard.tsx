@@ -415,18 +415,6 @@ export function StudioInfoCard({ studio, memberships, plans = [] }: Props) {
                     resizeMode="contain"
                   />
                 ) : null}
-                {studio.cancel_cutoff_hours > 0 ? (
-                  <View style={[styles.ruleLine, { marginTop: 10 }]}>
-                    <Ionicons
-                      name="time-outline"
-                      size={14}
-                      color={COLORS.warning}
-                    />
-                    <Text style={styles.ruleText}>
-                      수업 시작 {studio.cancel_cutoff_hours}시간 전까지 취소 가능
-                    </Text>
-                  </View>
-                ) : null}
               </View>
             ) : !studio.bank_account ? (
               <View style={styles.emptyWrap}>

@@ -30,7 +30,6 @@ export default function TeacherProfileEditScreen() {
   const [studioName, setStudioName] = useState("");
   const [bio, setBio] = useState("");
   const [location, setLocation] = useState("");
-  const [cancellation, setCancellation] = useState("24");
 
   useEffect(() => {
     let mounted = true;
@@ -43,7 +42,6 @@ export default function TeacherProfileEditScreen() {
           setStudioName(p.studio_name ?? "");
           setBio(p.bio ?? "");
           setLocation(p.location ?? "");
-          setCancellation(String(p.cancellation_hours_before ?? 24));
         }
       })
       .catch(() => undefined)
@@ -55,11 +53,6 @@ export default function TeacherProfileEditScreen() {
 
   const submit = async () => {
     if (!user?.id) return;
-    const c = parseInt(cancellation, 10);
-    if (!Number.isFinite(c) || c < 0) {
-      Alert.alert("입력 확인", "취소 가능 시간을 0 이상 정수로 입력해 주세요.");
-      return;
-    }
     setSubmitting(true);
     try {
       await teacherApi.upsertTeacherProfile({
@@ -67,7 +60,6 @@ export default function TeacherProfileEditScreen() {
         studio_name: studioName.trim() || null,
         bio: bio.trim() || null,
         location: location.trim() || null,
-        cancellation_hours_before: c,
       });
       navigation.goBack();
     } catch (e: any) {
@@ -112,14 +104,6 @@ export default function TeacherProfileEditScreen() {
             value={location}
             onChangeText={setLocation}
             placeholder="예: 서울 강남구"
-          />
-          <PillInput
-            label="수련생 셀프 취소 가능 시간"
-            value={cancellation}
-            onChangeText={setCancellation}
-            placeholder="24"
-            keyboardType="numeric"
-            hint="수업 시작 N시간 전까지 수련생이 직접 취소할 수 있어요."
           />
           <View style={{ height: 100 }} />
         </ScrollView>

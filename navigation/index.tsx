@@ -339,13 +339,6 @@ export default function AppNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="StudentClassSchedule"
-        component={
-          pageList.find((p) => p.name === "StudentClassSchedule")?.component!
-        }
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name="TeacherStudioList"
         component={
           pageList.find((p) => p.name === "TeacherStudioList")?.component!

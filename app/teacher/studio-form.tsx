@@ -120,7 +120,6 @@ export default function TeacherStudioFormScreen() {
   const [description, setDescription] = useState("");
   const [policy, setPolicy] = useState("");
   const [pricing, setPricing] = useState("");
-  const [cancelCutoff, setCancelCutoff] = useState(0);
   const [qnaEnabled, setQnaEnabled] = useState(false);
 
   const [photos, setPhotos] = useState<string[]>([]);
@@ -155,7 +154,6 @@ export default function TeacherStudioFormScreen() {
           setDescription(s.description ?? "");
           setPolicy(s.policy_text ?? "");
           setPricing(s.pricing_text ?? "");
-          setCancelCutoff(s.cancel_cutoff_hours ?? 0);
           setQnaEnabled(s.qna_enabled ?? false);
           setPhotos(s.photos ?? []);
           setDescriptionImage(s.description_image_url ?? null);
@@ -250,7 +248,6 @@ export default function TeacherStudioFormScreen() {
         rules_image_url: null,
         policy_image_url: policyImage,
         pricing_image_url: pricingImage,
-        cancel_cutoff_hours: cancelCutoff,
         qna_enabled: qnaEnabled,
       };
       if (editing && studioId) {
@@ -512,38 +509,6 @@ export default function TeacherStudioFormScreen() {
               </View>
             );
           })}
-
-          <View style={{ height: SPACING.lg }} />
-          <Text style={styles.stepperLabel}>취소 마감 (수업 시작 전)</Text>
-          <View style={styles.stepperRow}>
-            <TouchableOpacity
-              style={styles.stepperBtn}
-              onPress={() => setCancelCutoff((v) => Math.max(0, v - 1))}
-              disabled={cancelCutoff <= 0}
-            >
-              <Ionicons
-                name="remove"
-                size={22}
-                color={cancelCutoff <= 0 ? COLORS.textMuted : COLORS.text}
-              />
-            </TouchableOpacity>
-            <View style={styles.stepperValue}>
-              <Text style={styles.stepperValueText}>
-                {cancelCutoff === 0 ? "제한 없음" : `${cancelCutoff}시간 전`}
-              </Text>
-            </View>
-            <TouchableOpacity
-              style={styles.stepperBtn}
-              onPress={() => setCancelCutoff((v) => Math.min(48, v + 1))}
-              disabled={cancelCutoff >= 48}
-            >
-              <Ionicons
-                name="add"
-                size={22}
-                color={cancelCutoff >= 48 ? COLORS.textMuted : COLORS.text}
-              />
-            </TouchableOpacity>
-          </View>
 
           <View style={{ height: SPACING.lg }} />
           <View style={styles.qnaRow}>
@@ -899,35 +864,6 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary,
   },
   timeCellText: { color: COLORS.text, fontSize: 14, fontWeight: "700" },
-  stepperLabel: {
-    color: COLORS.text,
-    fontSize: 13,
-    fontWeight: "600",
-    marginBottom: 8,
-    paddingHorizontal: 4,
-  },
-  stepperRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
-  stepperBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepperValue: {
-    flex: 1,
-    height: 48,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepperValueText: { color: COLORS.text, fontSize: 15, fontWeight: "700" },
   qnaRow: {
     flexDirection: "row",
     alignItems: "center",

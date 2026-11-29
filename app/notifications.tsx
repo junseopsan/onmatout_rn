@@ -33,8 +33,6 @@ const TYPE_META: Record<
   { icon: IoniconName; color: string }
 > = {
   yoga_talk: { icon: "chatbubble-ellipses-outline", color: COLORS.primary },
-  booking_confirmed: { icon: "checkmark-circle-outline", color: COLORS.success },
-  waitlist_promoted: { icon: "arrow-up-circle-outline", color: COLORS.warning },
   student_invite: { icon: "person-add-outline", color: COLORS.primary },
   general: { icon: "notifications-outline", color: COLORS.textSecondary },
 };

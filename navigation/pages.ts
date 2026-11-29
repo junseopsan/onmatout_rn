@@ -12,7 +12,6 @@ import AuthScreen from "../app/auth/index";
 import AuthMatchScreen from "../app/auth/match";
 import ScanInviteScreen from "../app/auth/scan-invite";
 import NicknameScreen from "../app/auth/nickname";
-import StudentClassScheduleScreen from "../app/student/class-schedule";
 import StudentRoutineDetailScreen from "../app/student/routine-detail";
 import StudentRoutineListScreen from "../app/student/routine-list";
 import StudentTeacherDetailScreen from "../app/student/teacher-detail";
@@ -350,11 +349,6 @@ export const pageList: PageConfig[] = [
   {
     name: "StudentRoutineDetail",
     component: StudentRoutineDetailScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "StudentClassSchedule",
-    component: StudentClassScheduleScreen,
     options: { headerShown: false },
   },
   {
