@@ -23,6 +23,7 @@ import Reanimated, { useAnimatedStyle, useDerivedValue, withTiming } from "react
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS } from "../../constants/Colors";
 import { TAB_BAR_COLLAPSE_SCALE, tabBarCollapse } from "../../lib/tabBarCollapse";
+import { FONT } from "../../constants/Typography";
 
 /** 탭바가 차지하는 바닥 공간(바 높이 + 아래 여백). 탭 화면들이 목록 아래 여백으로 쓴다 */
 export const TAB_BAR_HEIGHT = 90;
@@ -208,6 +209,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 11,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
 });

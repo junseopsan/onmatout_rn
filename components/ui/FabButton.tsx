@@ -7,6 +7,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 interface FabButtonProps {
   label: string;
@@ -66,13 +67,13 @@ const styles = StyleSheet.create({
   plus: {
     color: COLORS.white,
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     lineHeight: 20,
   },
   label: {
     color: COLORS.white,
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     marginTop: 0,
     letterSpacing: 0.3,
   },

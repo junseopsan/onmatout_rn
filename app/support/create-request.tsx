@@ -17,6 +17,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { supportAPI } from "../../lib/api/support";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
+import { FONT } from "../../constants/Typography";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -221,7 +222,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
   },
   placeholder: {
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginBottom: 12,
   },
@@ -266,17 +267,18 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 14,
     color: COLORS.textSecondary,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   categoryTextActive: {
     color: COLORS.primary,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   titleInput: {
     backgroundColor: COLORS.surface,
     borderRadius: 8,
     padding: 16,
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.text,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -286,6 +288,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 16,
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.text,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -293,6 +296,7 @@ const styles = StyleSheet.create({
   },
   charCount: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     marginTop: 8,
     textAlign: "right",
@@ -311,7 +315,7 @@ const styles = StyleSheet.create({
   },
   submitButtonText: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: "white",
   },
   submitButtonTextDisabled: {

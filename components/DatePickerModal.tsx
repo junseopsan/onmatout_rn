@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { COLORS } from "../constants/Colors";
+import { FONT } from "../constants/Typography";
 
 interface DatePickerModalProps {
   visible: boolean;
@@ -219,12 +220,12 @@ const styles = StyleSheet.create({
   },
   selectAllText: {
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.primary,
   },
   title: {
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
   },
   resetButton: {
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginBottom: 12,
   },
@@ -275,16 +276,16 @@ const styles = StyleSheet.create({
   yearText: {
     fontSize: 14,
     color: COLORS.text,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   monthText: {
     fontSize: 14,
     color: COLORS.text,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   selectedText: {
     color: "white",
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   footer: {
     flexDirection: "row",
@@ -305,7 +306,7 @@ const styles = StyleSheet.create({
   cancelText: {
     fontSize: 16,
     color: COLORS.text,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   confirmButton: {
     flex: 1,
@@ -318,6 +319,6 @@ const styles = StyleSheet.create({
   confirmText: {
     fontSize: 16,
     color: "white",
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
 });

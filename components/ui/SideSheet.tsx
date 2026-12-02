@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 
 interface SideSheetProps {
   visible: boolean;
@@ -93,7 +94,7 @@ const styles = StyleSheet.create({
   title: {
     color: COLORS.text,
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
   actionBtn: {
     flexDirection: "row",
@@ -107,6 +108,6 @@ const styles = StyleSheet.create({
   actionText: {
     color: COLORS.primary,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
 });

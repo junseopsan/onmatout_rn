@@ -1,5 +1,6 @@
 import { Label, styled, Input as TamaguiInput, YStack } from "tamagui";
 import { InputProps } from "./types";
+import { FONT } from "../../constants/Typography";
 
 const StyledInput = styled(TamaguiInput, {
   backgroundColor: "$surface",
@@ -30,13 +31,14 @@ const StyledInput = styled(TamaguiInput, {
 
 const StyledLabel = styled(Label, {
   fontSize: "$3",
-  fontWeight: "500",
+  fontFamily: FONT.sans,
   color: "$text",
   marginBottom: 8,
 });
 
 const ErrorText = styled(Label, {
   fontSize: "$2",
+  fontFamily: FONT.sansRegular,
   color: "$error",
   marginTop: 4,
 });

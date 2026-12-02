@@ -28,7 +28,7 @@ import { EditingBanner } from "../../components/ui/EditingBanner";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { chatApi, type ChatMessage, type ChatRoom } from "../../lib/api/chat";
 import { notifyYogaTalkRead } from "../../stores/yogaTalkBadgeStore";
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: SPACING.sm,
   },
-  loadingText: { color: COLORS.textSecondary, fontSize: 13 },
+  loadingText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular },
   rowOther: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   sender: {
     ...TEXT.micro,
     color: COLORS.textSecondary,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     maxWidth: 160,
   },
   roleChip: {
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   },
   roleChipText: {
     fontSize: 9,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     color: COLORS.primary,
     letterSpacing: 0.2,
   },
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(139, 92, 246, 0.12)",
     borderColor: COLORS.primary,
   },
-  helpfulText: { color: COLORS.textMuted, fontSize: 11, fontWeight: "700" },
+  helpfulText: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansBold },
   inputBar: {
     flexDirection: "row",
     alignItems: "flex-end",

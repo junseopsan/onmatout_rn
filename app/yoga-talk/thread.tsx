@@ -26,7 +26,7 @@ import { SessionRow } from "../../components/ui/SessionRow";
 import { SideSheet } from "../../components/ui/SideSheet";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import {
   yogaTalkApi,
@@ -700,7 +700,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: COLORS.border,
   },
-  attendLineText: { flex: 1, color: COLORS.textSecondary, fontSize: 12 },
+  attendLineText: { flex: 1, color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sansRegular },
   safe: { flex: 1, backgroundColor: COLORS.background },
   listContent: { padding: SPACING.lg, paddingBottom: SPACING.lg },
   dateRow: { alignItems: "center", marginVertical: SPACING.sm },
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(139, 92, 246, 0.12)",
     borderColor: COLORS.primary,
   },
-  helpfulText: { color: COLORS.textMuted, fontSize: 11, fontWeight: "700" },
+  helpfulText: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansBold },
   bubbleRow: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -813,6 +813,7 @@ const styles = StyleSheet.create({
   sheetEmpty: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     textAlign: "center",
     paddingVertical: 24,
   },

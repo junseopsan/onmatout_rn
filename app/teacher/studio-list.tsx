@@ -16,7 +16,7 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { SurfaceCard } from "../../components/ui/SurfaceCard";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { usePivotStudios } from "../../hooks/usePivotStudios";
 import { RootStackParamList } from "../../navigation/types";
 
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(139, 92, 246, 0.4)",
   },
-  activeBadgeText: { color: COLORS.primary, fontSize: 11, fontWeight: "700", marginTop: 1 },
+  activeBadgeText: { color: COLORS.primary, fontSize: 11, fontFamily: FONT.sansBold, marginTop: 1 },
   metaRow: { gap: 4 },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   metaText: { ...TEXT.caption, color: COLORS.textSecondary, flex: 1 },
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
   },
   actionPrimary: { backgroundColor: COLORS.primary, flex: 1 },
-  actionPrimaryText: { color: COLORS.white, fontSize: 13, fontWeight: "700" },
+  actionPrimaryText: { color: COLORS.white, fontSize: 13, fontFamily: FONT.sansBold },
   switchBtn: { marginTop: SPACING.sm },
   actionGhost: {
     flex: 1,
@@ -200,5 +200,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(139, 92, 246, 0.35)",
   },
-  actionGhostText: { color: COLORS.primary, fontSize: 13, fontWeight: "700" },
+  actionGhostText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
 });

@@ -33,6 +33,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useFavoriteAsanasDetail } from "../../hooks/useDashboard";
 import { RootStackParamList } from "../../navigation/types";
 import { AsanaCategory } from "../../types/asana";
+import { FONT } from "../../constants/Typography";
 
 const { width: screenWidth } = Dimensions.get("window");
 const CARD_GAP = 12;
@@ -528,6 +529,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     marginBottom: 24,
   },
@@ -577,6 +579,7 @@ const styles = StyleSheet.create({
   },
   endOfListText: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "center",
     opacity: 0.7,
@@ -589,6 +592,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.error,
     textAlign: "center",
     marginBottom: 16,
@@ -601,12 +605,14 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "center",
     marginBottom: 16,
   },
   emptySubText: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "center",
     marginTop: 8,
@@ -621,7 +627,7 @@ const styles = StyleSheet.create({
   retryButtonText: {
     fontSize: 14,
     color: "white",
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   categoryContainer: {
     paddingBottom: 12,
@@ -641,7 +647,7 @@ const styles = StyleSheet.create({
   },
   categoryText: {
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   searchInput: {
     backgroundColor: COLORS.surface,
@@ -649,6 +655,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.text,
     borderWidth: 1,
     borderColor: COLORS.surfaceDark,

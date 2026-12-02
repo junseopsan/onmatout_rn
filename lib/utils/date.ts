@@ -37,3 +37,25 @@ export function daysBetween(from: string, to: string): number {
   const b = new Date(`${to.slice(0, 10)}T00:00:00Z`).getTime();
   return Math.round((b - a) / DAY_MS);
 }
+
+// 화면에 보여 주는 짧은 날짜 (한국 시간). 올해면 "6월 23일", 다른 해면 "2025. 6. 23."
+export function shortDate(at: string | Date): string {
+  const day = kstDateString(at);
+  if (!day) return "";
+  const [y, m, d] = day.split("-").map(Number);
+  if (String(y) === kstToday().slice(0, 4)) return `${m}월 ${d}일`;
+  return `${y}. ${m}. ${d}.`;
+}
+
+// "방금", "5분 전", "3시간 전", "2일 전", 그보다 오래되면 짧은 날짜
+export function timeAgo(at: string | Date): string {
+  const diff = Date.now() - new Date(at).getTime();
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return "방금";
+  if (min < 60) return `${min}분 전`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return `${hr}시간 전`;
+  const day = Math.floor(hr / 24);
+  if (day < 7) return `${day}일 전`;
+  return shortDate(at);
+}

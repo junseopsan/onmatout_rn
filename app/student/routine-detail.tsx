@@ -21,7 +21,7 @@ import { SectionLabel } from "../../components/ui/SectionLabel";
 import { SurfaceCard } from "../../components/ui/SurfaceCard";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { studentRoutinesApi } from "../../lib/api/routines-student";
 import { teacherApi } from "../../lib/api/teacher";
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   section: { marginTop: SPACING.lg },
   seqTitle: {
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
   },
   importBtn: {
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   importBtnText: {
     color: COLORS.primary,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   itemsCard: { overflow: "hidden" },
   row: {
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   rowIndex: {
     color: COLORS.primary,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     width: 22,
     textAlign: "center",
   },
@@ -411,12 +411,12 @@ const styles = StyleSheet.create({
   gridFallback: {
     color: "#2D2421",
     fontSize: 28,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   gridName: {
     color: "#2D2421",
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     textAlign: "center",
     paddingTop: 2,
     paddingHorizontal: 2,
@@ -431,5 +431,5 @@ const styles = StyleSheet.create({
     maxWidth: 60,
     zIndex: 2,
   },
-  gridCatText: { color: COLORS.white, fontSize: 9, fontWeight: "700" },
+  gridCatText: { color: COLORS.white, fontSize: 9, fontFamily: FONT.sansBold },
 });

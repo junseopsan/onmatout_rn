@@ -33,6 +33,7 @@ import { teacherApi } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
 import type { StudentProfile } from "../../types/teacher";
 import { kstToday } from "../../lib/utils/date";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherMembershipCreate">;
@@ -188,7 +189,7 @@ export default function TeacherMembershipCreateScreen() {
             {student ? (
               <Text style={styles.studentLine}>
                 수련생:{" "}
-                <Text style={{ color: COLORS.text, fontWeight: "600" }}>
+                <Text style={{ color: COLORS.text, fontFamily: FONT.sansSemiBold }}>
                   {student.name}
                 </Text>
               </Text>
@@ -296,12 +297,13 @@ const styles = StyleSheet.create({
   studentLine: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     marginBottom: SPACING.md,
   },
   label: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     marginTop: SPACING.sm,
     marginBottom: SPACING.sm,
     paddingHorizontal: 4,
@@ -323,14 +325,14 @@ const styles = StyleSheet.create({
   planName: {
     color: COLORS.text,
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     marginBottom: 3,
   },
-  planMeta: { color: COLORS.textSecondary, fontSize: 12 },
+  planMeta: { color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sansRegular },
   planPrice: {
     color: COLORS.text,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   addPlanBtn: {
     flexDirection: "row",
@@ -346,7 +348,7 @@ const styles = StyleSheet.create({
   addPlanText: {
     color: COLORS.primary,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   radio: {
     width: 20,
@@ -373,7 +375,7 @@ const styles = StyleSheet.create({
     marginTop: SPACING.sm,
     paddingHorizontal: 4,
   },
-  endText: { color: COLORS.textSecondary, fontSize: 13 },
+  endText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular },
   submitWrap: {
     position: "absolute",
     left: SPACING.lg,

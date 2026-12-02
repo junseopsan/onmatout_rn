@@ -34,6 +34,7 @@ import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { RecordFormData } from "../../types/record";
 import { pickedDateString } from "../../lib/utils/date";
+import { FONT } from "../../constants/Typography";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -304,12 +305,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 32,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
   },
   content: {
@@ -337,24 +339,26 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginBottom: 12,
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
     letterSpacing: -0.5,
   },
   sectionSubtitle: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     marginBottom: 16,
     lineHeight: 20,
   },
   asanaCountText: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "right",
     marginTop: 8,
@@ -364,7 +368,7 @@ const styles = StyleSheet.create({
   },
   selectedAsanasTitle: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginBottom: 12,
   },
@@ -373,6 +377,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.text,
     minHeight: 120,
     textAlignVertical: "top",
@@ -381,6 +386,7 @@ const styles = StyleSheet.create({
   },
   characterCount: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "right",
     marginTop: 8,
@@ -408,10 +414,11 @@ const styles = StyleSheet.create({
   },
   stateLabel: {
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   stateSubtitleText: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "right",
     marginTop: 12,
@@ -441,7 +448,7 @@ const styles = StyleSheet.create({
   photoItem: {
     width: 78,
     height: 78,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -454,7 +461,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderStyle: "dashed",
   },
-  photoAddText: { color: COLORS.textSecondary, fontSize: 28, fontWeight: "300" },
+  photoAddText: { color: COLORS.textSecondary, fontSize: 28, fontFamily: FONT.sansRegular },
   photoRemoveBtn: {
     position: "absolute",
     top: 4,
@@ -466,5 +473,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  photoRemoveText: { color: COLORS.white, fontSize: 11, fontWeight: "700" },
+  photoRemoveText: { color: COLORS.white, fontSize: 11, fontFamily: FONT.sansBold },
 });

@@ -6,6 +6,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { notificationsApi } from "../../lib/api/notifications";
 import { RootStackParamList } from "../../navigation/types";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -67,6 +68,6 @@ const styles = StyleSheet.create({
   badgeText: {
     color: COLORS.white,
     fontSize: 9,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
 });

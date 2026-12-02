@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 interface ForceUpdateScreenProps {
   storeUrl: string;
@@ -103,14 +104,14 @@ const styles = StyleSheet.create({
   },
   updateTitle: {
     fontSize: 24,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
     textAlign: "center",
     marginBottom: 16,
   },
   updateDescription: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     textAlign: "center",
     marginBottom: 12,
@@ -118,6 +119,7 @@ const styles = StyleSheet.create({
   },
   updateSubDescription: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "center",
     marginBottom: 24,
@@ -137,13 +139,13 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     textAlign: "center",
     marginBottom: 4,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   versionNumber: {
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.primary,
     textAlign: "center",
   },
@@ -170,10 +172,11 @@ const styles = StyleSheet.create({
   updateButtonText: {
     color: "white",
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   updateFooter: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "center",
     fontStyle: "italic",

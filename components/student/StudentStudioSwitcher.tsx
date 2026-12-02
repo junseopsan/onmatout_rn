@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useStudentStudios } from "../../hooks/useStudentStudios";
 import { haptics } from "../../lib/haptics";
 import { RootStackParamList } from "../../navigation/types";
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     ...TEXT.captionMed,
     color: COLORS.text,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     maxWidth: 140,
   },
   list: { marginBottom: SPACING.md },
@@ -176,5 +176,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(139, 92, 246, 0.35)",
   },
-  addBtnText: { color: COLORS.primary, fontSize: 13, fontWeight: "700" },
+  addBtnText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
 });

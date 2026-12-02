@@ -9,6 +9,7 @@ import {
 import { COLORS } from "../../constants/Colors";
 import { LegalMarkdown } from "../../components/LegalMarkdown";
 import { legalAPI } from "../../lib/api/legal";
+import { FONT } from "../../constants/Typography";
 
 // 이용약관 — legal_documents(doc_key=terms_of_service)에서 조회.
 // 소스 하드코딩을 제거하고 서버 최신 문구를 렌더한다(BO에서 편집).
@@ -61,6 +62,7 @@ const styles = StyleSheet.create({
   },
   fallback: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     marginTop: 48,
     textAlign: "center",

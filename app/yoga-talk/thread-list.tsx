@@ -35,7 +35,7 @@ import { SearchBar } from "../../components/ui/SearchBar";
 import { Sheet } from "../../components/ui/Sheet";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { usePivotStudios } from "../../hooks/usePivotStudios";
 import { useRoles } from "../../hooks/useRoles";
@@ -51,7 +51,7 @@ import {
 import { yogaTalkApi, type ThreadSummary } from "../../lib/api/yogaTalk";
 import { supabase } from "../../lib/supabase";
 import { RootStackParamList } from "../../navigation/types";
-import { kstDateString } from "../../lib/utils/date";
+import { timeAgo } from "../../lib/utils/date";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Filter =
@@ -59,19 +59,6 @@ type Filter =
   | { kind: "unread" }
   | { kind: "folder"; id: string };
 type AddTarget = { type: FolderItemType; id: string; name: string };
-
-function ago(ts: string) {
-  const d = new Date(ts).getTime();
-  const diff = Date.now() - d;
-  const min = Math.floor(diff / 60000);
-  if (min < 1) return "방금";
-  if (min < 60) return `${min}분 전`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}시간 전`;
-  const day = Math.floor(hr / 24);
-  if (day < 7) return `${day}일 전`;
-  return kstDateString(ts);
-}
 
 // 1:1 대화의 읽음 상태 — 필터/뱃지 공통 사용
 function threadIsUnread(t: ThreadSummary, _isTeacher: boolean): boolean {
@@ -704,7 +691,7 @@ export default function YogaTalkThreadListScreen() {
         </View>
         <View style={styles.rowRight}>
           <Text style={styles.rowTime}>
-            {ago(digest?.created_at ?? r.last_activity_at ?? r.created_at)}
+            {timeAgo(digest?.created_at ?? r.last_activity_at ?? r.created_at)}
           </Text>
           {unread ? <View style={styles.unreadDot} /> : null}
         </View>
@@ -779,7 +766,7 @@ export default function YogaTalkThreadListScreen() {
         </View>
         <View style={styles.rowRight}>
           <Text style={styles.rowTime}>
-            {ago(t.last_activity_at ?? t.created_at)}
+            {timeAgo(t.last_activity_at ?? t.created_at)}
           </Text>
           {isUnread ? (
             <View style={styles.unreadDot} />
@@ -1365,7 +1352,7 @@ const styles = StyleSheet.create({
   omFabLabel: {
     color: COLORS.white,
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     letterSpacing: 0.3,
     marginTop: 1,
   },
@@ -1380,18 +1367,18 @@ const styles = StyleSheet.create({
     ...TEXT.bodyMed,
     color: COLORS.text,
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
-  rowNameUnread: { color: COLORS.text, fontWeight: "800" },
-  rowSub: { color: COLORS.textMuted, fontSize: 12 },
-  rowSubUnread: { color: COLORS.text, fontWeight: "700" },
-  receipt: { color: COLORS.textMuted, fontSize: 11, fontWeight: "700" },
+  rowNameUnread: { color: COLORS.text, fontFamily: FONT.sansBold },
+  rowSub: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sansRegular },
+  rowSubUnread: { color: COLORS.text, fontFamily: FONT.sansBold },
+  receipt: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansBold },
   receiptRead: { color: COLORS.primary },
   rowRight: {
     alignItems: "flex-end",
     gap: 4,
   },
-  rowTime: { color: COLORS.textMuted, fontSize: 11 },
+  rowTime: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansRegular },
   unreadDot: {
     width: 8,
     height: 8,
@@ -1432,7 +1419,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   chipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  chipText: { color: COLORS.textSecondary, fontSize: 13, fontWeight: "700" },
+  chipText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansBold },
   chipTextActive: { color: COLORS.white },
   chipBadge: {
     minWidth: 18,
@@ -1443,13 +1430,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  chipBadgeText: { color: COLORS.white, fontSize: 10, fontWeight: "800" },
-  unreadText: { fontWeight: "800" },
+  chipBadgeText: { color: COLORS.white, fontSize: 10, fontFamily: FONT.sansBold },
+  unreadText: { fontFamily: FONT.sansBold},
   pickerScroll: { maxHeight: 320 },
   folderCount: {
     color: COLORS.textSecondary,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     marginRight: 2,
   },
   manageBackRow: {
@@ -1461,7 +1448,7 @@ const styles = StyleSheet.create({
   manageBackText: {
     color: COLORS.textSecondary,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   detailActions: {
     flexDirection: "row",
@@ -1475,27 +1462,29 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingVertical: 8,
     paddingHorizontal: 14,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
   },
-  detailActionText: { color: COLORS.text, fontSize: 13, fontWeight: "700" },
+  detailActionText: { color: COLORS.text, fontSize: 13, fontFamily: FONT.sansBold },
   detailLabel: {
     color: COLORS.textSecondary,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     marginBottom: 4,
     paddingHorizontal: 2,
   },
   addTargetName: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     marginBottom: SPACING.sm,
   },
   addEmptyText: {
     color: COLORS.textMuted,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     paddingVertical: SPACING.md,
   },
   addFolderRow: {
@@ -1508,7 +1497,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: COLORS.text,
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   check: {
     width: 24,
@@ -1530,7 +1519,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
   },
-  newFolderText: { color: COLORS.primary, fontSize: 14, fontWeight: "700" },
+  newFolderText: { color: COLORS.primary, fontSize: 14, fontFamily: FONT.sansBold },
   roomAvatar: {
     width: 48,
     height: 48,
@@ -1570,12 +1559,13 @@ const styles = StyleSheet.create({
   sheetTitle: {
     color: COLORS.text,
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     marginBottom: 12,
   },
   sheetEmpty: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     textAlign: "center",
     paddingVertical: 24,
   },
@@ -1590,11 +1580,12 @@ const styles = StyleSheet.create({
   contactName: {
     color: COLORS.text,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   contactSub: {
     color: COLORS.textSecondary,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     marginTop: 2,
   },
 });

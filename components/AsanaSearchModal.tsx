@@ -17,6 +17,7 @@ import { Asana, asanasAPI } from "../lib/api/asanas";
 import { AsanaCategory } from "../types/asana";
 import { AsanaCard } from "./AsanaCard";
 import { TamaguiInputComponent } from "./ui/TamaguiInput";
+import { FONT } from "../constants/Typography";
 
 interface AsanaSearchModalProps {
   visible: boolean;
@@ -358,11 +359,12 @@ const styles = StyleSheet.create({
   },
   closeButtonText: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
   },
   title: {
     fontSize: 18,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
   },
   completeButton: {
@@ -373,7 +375,7 @@ const styles = StyleSheet.create({
   },
   completeButtonText: {
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: "white",
   },
   searchContainer: {
@@ -399,7 +401,7 @@ const styles = StyleSheet.create({
   },
   categoryText: {
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     textAlign: "center",
     lineHeight: 18,
   },
@@ -414,6 +416,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
   },
   emptyContainer: {
@@ -423,6 +426,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "center",
   },
@@ -455,7 +459,7 @@ const styles = StyleSheet.create({
   asanaCheckmarkText: {
     color: "white",
     fontSize: 10,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
   },
   loadingMoreContainer: {
     paddingVertical: 20,
@@ -463,6 +467,7 @@ const styles = StyleSheet.create({
   },
   loadingMoreText: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
   },
 });

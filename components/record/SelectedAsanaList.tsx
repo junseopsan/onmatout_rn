@@ -11,6 +11,7 @@ import {
 import { AsanaCard } from "../AsanaCard";
 import { Asana } from "../../lib/api/asanas";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 interface SelectedAsanaListProps {
   asanas: Asana[];
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
   removeButtonText: {
     color: "white",
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
 });
 

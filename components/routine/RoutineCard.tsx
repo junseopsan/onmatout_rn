@@ -6,6 +6,8 @@ import { COLORS } from "../../constants/Colors";
 import { getAsanaThumbnailSource } from "../../lib/asanaImages";
 import { haptics } from "../../lib/haptics";
 import { RoutineCommentsSheet } from "./RoutineCommentsSheet";
+import { FONT } from "../../constants/Typography";
+import { shortDate } from "../../lib/utils/date";
 
 export type RoutineCardRoutine = {
   id: string;
@@ -194,7 +196,7 @@ export function RoutineCard({
           </TouchableOpacity>
           <View style={{ flex: 1 }} />
           <Text style={styles.dateBottomRight}>
-            {routine.created_at.slice(0, 10)}
+            {shortDate(routine.created_at)}
           </Text>
         </View>
       </View>
@@ -214,7 +216,7 @@ export function RoutineCard({
 const styles = StyleSheet.create({
   card: {
     marginBottom: 12,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -227,7 +229,7 @@ const styles = StyleSheet.create({
     flex: 1,
     aspectRatio: 1,
     maxWidth: 72,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: "#FFFFFF",
     overflow: "hidden",
     padding: 4,
@@ -235,20 +237,20 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   heroImg: { width: "100%", height: "100%" },
-  heroFallback: { color: "#2D2421", fontSize: 18, fontWeight: "800" },
+  heroFallback: { color: "#2D2421", fontSize: 18, fontFamily: FONT.sansBold },
   heroMore: {
     backgroundColor: COLORS.surfaceDark,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  heroMoreText: { color: COLORS.textSecondary, fontSize: 13, fontWeight: "800" },
+  heroMoreText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansBold },
   heroEmpty: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     paddingVertical: 14,
   },
-  heroEmptyText: { color: COLORS.textMuted, fontSize: 12, fontWeight: "700" },
+  heroEmptyText: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sansBold },
   publicBadgeRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -266,7 +268,7 @@ const styles = StyleSheet.create({
   publicBadgeText: {
     color: COLORS.white,
     fontSize: 10,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     letterSpacing: 0.2,
   },
   body: { gap: 4 },
@@ -279,7 +281,7 @@ const styles = StyleSheet.create({
   creatorText: {
     color: COLORS.text,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     maxWidth: 160,
   },
   creatorDivider: {
@@ -288,7 +290,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.border,
     marginHorizontal: 6,
   },
-  metaText: { color: COLORS.textMuted, fontSize: 11, fontWeight: "600" },
+  metaText: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansSemiBold },
   countChip: {
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -297,12 +299,12 @@ const styles = StyleSheet.create({
     borderColor: "rgba(139, 92, 246, 0.45)",
     backgroundColor: "rgba(139, 92, 246, 0.14)",
   },
-  countChipText: { color: COLORS.primary, fontSize: 12, fontWeight: "700" },
+  countChipText: { color: COLORS.primary, fontSize: 12, fontFamily: FONT.sansBold },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   title: {
     color: COLORS.text,
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     letterSpacing: -0.1,
   },
   sharedChip: {
@@ -314,8 +316,8 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: "rgba(96, 165, 250, 0.16)",
   },
-  sharedChipText: { color: COLORS.info, fontSize: 10, fontWeight: "800" },
-  desc: { color: COLORS.textSecondary, fontSize: 12, lineHeight: 18 },
+  sharedChipText: { color: COLORS.info, fontSize: 10, fontFamily: FONT.sansBold },
+  desc: { color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sansRegular, lineHeight: 18 },
   footerRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -323,7 +325,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   likeBtn: { flexDirection: "row", alignItems: "center", gap: 4 },
-  likeText: { color: COLORS.textMuted, fontSize: 12, fontWeight: "700" },
+  likeText: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sansBold },
   likeTextActive: { color: COLORS.primary },
   commentStat: {
     flexDirection: "row",
@@ -334,12 +336,12 @@ const styles = StyleSheet.create({
   commentStatText: {
     color: COLORS.textSecondary,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   dateBottomRight: {
     color: COLORS.textMuted,
     fontSize: 11,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     textAlign: "right",
   },
 });

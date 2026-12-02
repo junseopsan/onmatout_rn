@@ -12,6 +12,7 @@ import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { kbApi, type KbCandidate } from "../../lib/api/kb";
 import { RootStackParamList } from "../../navigation/types";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -238,12 +239,12 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     marginBottom: SPACING.sm,
   },
-  count: { color: COLORS.primary, fontSize: 12, fontWeight: "800", marginBottom: 6 },
-  q: { color: COLORS.textSecondary, fontSize: 13, marginBottom: 4 },
-  a: { color: COLORS.text, fontSize: 14, lineHeight: 20 },
-  sheetQ: { color: COLORS.textSecondary, fontSize: 13, marginBottom: 6 },
-  sheetA: { color: COLORS.text, fontSize: 14, lineHeight: 21 },
-  dropWarn: { color: COLORS.warning, fontSize: 12, marginTop: 10, lineHeight: 17 },
-  safetyWarn: { color: COLORS.error, fontSize: 12, marginTop: 8, lineHeight: 17 },
+  count: { color: COLORS.primary, fontSize: 12, fontFamily: FONT.sansBold, marginBottom: 6 },
+  q: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular, marginBottom: 4 },
+  a: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansRegular, lineHeight: 20 },
+  sheetQ: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular, marginBottom: 6 },
+  sheetA: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansRegular, lineHeight: 21 },
+  dropWarn: { color: COLORS.warning, fontSize: 12, fontFamily: FONT.sansRegular, marginTop: 10, lineHeight: 17 },
+  safetyWarn: { color: COLORS.error, fontSize: 12, fontFamily: FONT.sansRegular, marginTop: 8, lineHeight: 17 },
   actions: { flexDirection: "row", gap: SPACING.sm, marginTop: SPACING.md },
 });

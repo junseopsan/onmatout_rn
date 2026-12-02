@@ -6,6 +6,7 @@ import { StyleSheet, Text, TouchableOpacity } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { RootStackParamList } from "../../navigation/types";
 import { Sheet } from "../ui/Sheet";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -46,6 +47,7 @@ const styles = StyleSheet.create({
   lead: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     lineHeight: 19,
     marginBottom: 16,
   },
@@ -58,10 +60,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: COLORS.primary,
   },
-  qrPrimaryText: { color: COLORS.white, fontSize: 16, fontWeight: "800" },
+  qrPrimaryText: { color: COLORS.white, fontSize: 16, fontFamily: FONT.sansBold },
   hint: {
     color: COLORS.textMuted,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     lineHeight: 17,
     marginTop: 18,
     textAlign: "center",

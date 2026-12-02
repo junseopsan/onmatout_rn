@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -61,7 +62,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.textSecondary,
   },
   labelActive: {

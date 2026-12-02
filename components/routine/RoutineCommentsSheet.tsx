@@ -21,19 +21,8 @@ import {
   type RoutineComment,
 } from "../../lib/api/routineComments";
 import { Avatar } from "../ui/Avatar";
-import { kstDateString } from "../../lib/utils/date";
-
-function ago(ts: string) {
-  const diff = Date.now() - new Date(ts).getTime();
-  const min = Math.floor(diff / 60000);
-  if (min < 1) return "방금";
-  if (min < 60) return `${min}분 전`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}시간 전`;
-  const day = Math.floor(hr / 24);
-  if (day < 7) return `${day}일 전`;
-  return kstDateString(ts);
-}
+import { timeAgo } from "../../lib/utils/date";
+import { FONT } from "../../constants/Typography";
 
 // 본문의 @닉네임 토큰을 강조 색으로 분리 렌더 (멘션 표시)
 function CommentBody({ content }: { content: string }) {
@@ -218,7 +207,7 @@ export function RoutineCommentsSheet({
             <Text style={styles.author} numberOfLines={1}>
               {c.author_name}
             </Text>
-            <Text style={styles.time}>{ago(c.created_at)}</Text>
+            <Text style={styles.time}>{timeAgo(c.created_at)}</Text>
           </View>
 
           {editing ? (
@@ -480,12 +469,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.surface,
   },
-  title: { color: COLORS.text, fontSize: 16, fontWeight: "800" },
+  title: { color: COLORS.text, fontSize: 16, fontFamily: FONT.sansBold },
   body: { flex: 1 },
   list: { padding: SPACING.lg, gap: SPACING.lg, flexGrow: 1 },
   empty: {
     color: COLORS.textMuted,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     textAlign: "center",
     marginTop: 48,
     lineHeight: 20,
@@ -503,7 +493,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
   },
-  replyBannerText: { flex: 1, color: COLORS.textSecondary, fontSize: 12 },
+  replyBannerText: { flex: 1, color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sansRegular },
   mentionBar: {
     borderTopWidth: 1,
     borderTopColor: COLORS.surface,
@@ -520,16 +510,16 @@ const styles = StyleSheet.create({
     flex: 1,
     color: COLORS.text,
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   rowMain: { flex: 1, gap: 2 },
   rowTop: { flexDirection: "row", alignItems: "center", gap: 6 },
-  author: { color: COLORS.text, fontSize: 13, fontWeight: "700", flexShrink: 1 },
-  time: { color: COLORS.textMuted, fontSize: 11 },
-  content: { color: COLORS.text, fontSize: 14, lineHeight: 20 },
-  mention: { color: COLORS.primary, fontWeight: "600" },
+  author: { color: COLORS.text, fontSize: 13, fontFamily: FONT.sansBold, flexShrink: 1 },
+  time: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansRegular },
+  content: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansRegular, lineHeight: 20 },
+  mention: { color: COLORS.primary, fontFamily: FONT.sansSemiBold },
   actions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 5 },
-  actionText: { color: COLORS.textMuted, fontSize: 12, fontWeight: "700" },
+  actionText: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sansBold },
   editBox: { gap: 8, marginTop: 2 },
   editInput: {
     backgroundColor: COLORS.surface,
@@ -540,11 +530,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     color: COLORS.text,
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     maxHeight: 120,
   },
   editActions: { flexDirection: "row", justifyContent: "flex-end", gap: 18 },
-  editCancel: { color: COLORS.textMuted, fontSize: 13, fontWeight: "700" },
-  editSave: { color: COLORS.primary, fontSize: 13, fontWeight: "800" },
+  editCancel: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sansBold },
+  editSave: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
   inputBar: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -565,6 +556,7 @@ const styles = StyleSheet.create({
     maxHeight: 100,
     color: COLORS.text,
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
   },
   sendBtn: {
     width: 38,

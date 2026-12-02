@@ -18,6 +18,7 @@ import { storageAPI } from "../../lib/api/storage";
 import { userAPI } from "../../lib/api/user";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
+import { FONT } from "../../constants/Typography";
 
 export default function ProfileInfoScreen() {
   const { user } = useAuth();
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
   },
   placeholder: {
@@ -410,7 +411,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 48,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: "white",
   },
   uploadingOverlay: {
@@ -427,7 +428,7 @@ const styles = StyleSheet.create({
   uploadingText: {
     color: "white",
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   editIconContainer: {
     position: "absolute",
@@ -452,12 +453,13 @@ const styles = StyleSheet.create({
   },
   avatarLabel: {
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginBottom: 4,
   },
   avatarDescription: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
   },
   // 개인정보 섹션
@@ -469,7 +471,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
   },
   infoItem: {
@@ -485,12 +487,12 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontSize: 16,
     color: COLORS.textSecondary,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   infoValue: {
     fontSize: 16,
     color: COLORS.text,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   infoValueContainer: {
     flexDirection: "row",
@@ -517,11 +519,12 @@ const styles = StyleSheet.create({
   bioSaveText: {
     color: COLORS.primary,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   bioInput: {
     color: COLORS.text,
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     lineHeight: 20,
     minHeight: 48,
     textAlignVertical: "top",
@@ -529,12 +532,13 @@ const styles = StyleSheet.create({
   },
   bioCount: {
     fontSize: 11,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textMuted,
     textAlign: "right",
   },
   arrowText: {
     fontSize: 18,
     color: COLORS.textSecondary,
-    fontWeight: "300",
+    fontFamily: FONT.sansRegular,
   },
 });

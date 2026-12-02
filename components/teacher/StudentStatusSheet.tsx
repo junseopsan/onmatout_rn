@@ -5,6 +5,7 @@ import { teacherApi } from "../../lib/api/teacher";
 import { Button } from "../ui/Button";
 import { PillInput } from "../ui/PillInput";
 import { Sheet } from "../ui/Sheet";
+import { FONT } from "../../constants/Typography";
 
 // 수련생 상태 변경(수련중/휴식/커스텀) 시트 — 회원 상세와 상태 내역 화면이 공유.
 export function StudentStatusSheet({
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   statusDot: { width: 12, height: 12, borderRadius: 6 },
-  statusOptText: { color: COLORS.text, fontSize: 16, fontWeight: "600" },
+  statusOptText: { color: COLORS.text, fontSize: 16, fontFamily: FONT.sansSemiBold },
   statusCustomRow: {
     flexDirection: "row",
     alignItems: "center",

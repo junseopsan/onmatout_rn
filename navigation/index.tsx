@@ -9,6 +9,7 @@ import { COLORS } from "../constants/Colors";
 import { pageList } from "./pages";
 import TabNavigator from "./TabNavigator";
 import { RootStackParamList } from "./types";
+import { FONT } from "../constants/Typography";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -85,7 +86,7 @@ export default function AppNavigator() {
         headerTitleStyle: {
           color: COLORS.text,
           fontSize: 18,
-          fontWeight: "600",
+          fontFamily: FONT.sansSemiBold,
         },
         headerTintColor: COLORS.text,
       })}

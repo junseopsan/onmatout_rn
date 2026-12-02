@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { SerifTitle } from "./SerifTitle";
 
 interface PageHeaderProps {
@@ -113,8 +113,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   trailingText: {
-    fontFamily: undefined,
+    fontFamily: FONT.sansBold,
     fontSize: 13,
-    fontWeight: "700",
   },
 });

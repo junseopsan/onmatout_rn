@@ -21,6 +21,7 @@ import StoryShareCard, {
   StorySequenceData,
   StoryStatsData,
 } from "./StoryShareCard";
+import { FONT } from "../constants/Typography";
 
 type StoryShareModalProps =
   | {
@@ -212,7 +213,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
   },
   closeBtn: {
@@ -231,6 +232,7 @@ const styles = StyleSheet.create({
   },
   hint: {
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "center",
     marginBottom: 12,
@@ -254,6 +256,7 @@ const styles = StyleSheet.create({
   linkText: {
     flex: 1,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
   },
   copyBtn: {
@@ -267,7 +270,7 @@ const styles = StyleSheet.create({
   },
   copyBtnText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.primary,
   },
   copyBtnTextOn: {
@@ -289,7 +292,7 @@ const styles = StyleSheet.create({
   },
   shareButtonText: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: "#fff",
   },
 });

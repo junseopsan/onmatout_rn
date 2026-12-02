@@ -1,6 +1,7 @@
 import React from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 interface LoadingProps {
   size?: "small" | "large";
@@ -36,6 +37,7 @@ export const Loading: React.FC<LoadingProps> = ({
           style={{
             marginTop: 12,
             fontSize: 16,
+            fontFamily: FONT.sansRegular,
             color: COLORS.textSecondary,
             textAlign: "center",
           }}

@@ -23,11 +23,12 @@ import { SessionRow } from "../../components/ui/SessionRow";
 import { SideSheet } from "../../components/ui/SideSheet";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { useRoles } from "../../hooks/useRoles";
 import { yogaAIApi, type YogaAskResponse } from "../../lib/api/yogaAI";
 import { RootStackParamList } from "../../navigation/types";
+import { shortDate } from "../../lib/utils/date";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "YogaAiAssistant">;
@@ -610,7 +611,7 @@ export default function YogaTalkAiAssistantScreen() {
                   key={s.threadId || "_legacy"}
                   iconName={active ? "chatbubble" : "chatbubble-outline"}
                   title={s.title}
-                  subtitle={`${s.count}개 메시지, ${s.lastAt.slice(0, 10)}`}
+                  subtitle={`${s.count}개 메시지, ${shortDate(s.lastAt)}`}
                   active={active}
                   onPress={() => openSession(s.threadId)}
                   onRename={isLegacy ? undefined : () => openRename(s)}
@@ -652,6 +653,7 @@ const styles = StyleSheet.create({
   introText: {
     color: COLORS.white,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     lineHeight: 20,
     textAlign: "center",
   },
@@ -675,7 +677,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   disclaimerRow: {
     flexDirection: "row",
@@ -688,6 +690,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: COLORS.textSecondary,
     fontSize: 11,
+    fontFamily: FONT.sansRegular,
     lineHeight: 16,
   },
   turn: { marginBottom: SPACING.lg },
@@ -718,7 +721,7 @@ const styles = StyleSheet.create({
   aContent: {
     flex: 1,
     backgroundColor: COLORS.surface,
-    borderRadius: 14,
+    borderRadius: 16,
     borderTopLeftRadius: 4,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -745,6 +748,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: COLORS.warning,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     lineHeight: 18,
   },
   sourceRow: {
@@ -766,7 +770,7 @@ const styles = StyleSheet.create({
   sourceChipText: {
     color: COLORS.textSecondary,
     fontSize: 11,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   feedbackRow: {
     flexDirection: "row",
@@ -796,7 +800,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.md,
     backgroundColor: COLORS.surface,
-    borderRadius: 14,
+    borderRadius: 16,
     borderTopLeftRadius: 4,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -840,6 +844,7 @@ const styles = StyleSheet.create({
   sheetEmpty: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     textAlign: "center",
     paddingVertical: 24,
   },

@@ -6,6 +6,7 @@ import { COLORS } from "../constants/Colors";
 import { formatDate } from "../lib/utils/dateFormatter";
 import { getAsanaFullImageSource } from "../lib/asanaImages";
 import { Record } from "../types/record";
+import { FONT } from "../constants/Typography";
 
 interface SimpleRecordCardProps {
   record: Record;
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: COLORS.primary + "22",
   },
-  attendBadgeText: { color: COLORS.primary, fontSize: 10, fontWeight: "700" },
+  attendBadgeText: { color: COLORS.primary, fontSize: 10, fontFamily: FONT.sansBold },
   container: {
     backgroundColor: COLORS.surface,
     borderRadius: 12,
@@ -163,7 +164,7 @@ const styles = StyleSheet.create({
   overlayText: {
     color: "white",
     fontSize: 10,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
   },
   placeholderImage: {
     width: 50,
@@ -180,11 +181,12 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
   },
   memoText: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     lineHeight: 20,
   },

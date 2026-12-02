@@ -8,6 +8,7 @@ import {
   type RoutineComment,
 } from "../../lib/api/routineComments";
 import { Avatar } from "../ui/Avatar";
+import { FONT } from "../../constants/Typography";
 
 interface Props {
   routineId: string;
@@ -93,10 +94,10 @@ export function RoutineCommentsPreview({
 const styles = StyleSheet.create({
   wrap: { marginTop: SPACING.lg, paddingHorizontal: 4, gap: 8 },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  header: { fontSize: 14, fontWeight: "600", color: COLORS.textSecondary },
-  viewAll: { fontSize: 12, fontWeight: "700", color: COLORS.primary },
-  empty: { fontSize: 12, color: COLORS.textMuted, lineHeight: 18 },
+  header: { fontSize: 14, fontFamily: FONT.sansSemiBold, color: COLORS.textSecondary },
+  viewAll: { fontSize: 12, fontFamily: FONT.sansBold, color: COLORS.primary },
+  empty: { fontSize: 12, fontFamily: FONT.sansRegular, color: COLORS.textMuted, lineHeight: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  rowText: { flex: 1, fontSize: 13, color: COLORS.text, lineHeight: 18 },
-  rowAuthor: { fontWeight: "700", color: COLORS.text },
+  rowText: { flex: 1, fontSize: 13, fontFamily: FONT.sansRegular, color: COLORS.text, lineHeight: 18 },
+  rowAuthor: { fontFamily: FONT.sansBold, color: COLORS.text },
 });

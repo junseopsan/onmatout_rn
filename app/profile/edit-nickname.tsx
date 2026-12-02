@@ -19,6 +19,7 @@ import { useNicknameAvailability } from "../../hooks/useNicknameAvailability";
 import { userAPI } from "../../lib/api/user";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
+import { FONT } from "../../constants/Typography";
 
 export default function EditNicknameScreen() {
   const [nickname, setNickname] = useState("");
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
   },
   placeholder: {
@@ -248,6 +249,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     lineHeight: 24,
     marginBottom: 32,
@@ -258,12 +260,13 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginBottom: 8,
   },
   characterCount: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "right",
     marginTop: 4,
@@ -276,12 +279,13 @@ const styles = StyleSheet.create({
   },
   guidelinesTitle: {
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginBottom: 8,
   },
   guidelinesText: {
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     lineHeight: 20,
     marginBottom: 4,
@@ -304,6 +308,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
   },
 });

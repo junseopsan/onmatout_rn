@@ -12,6 +12,7 @@ import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
 import { teacherApi, type StudentStatusHistory } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherMemberStatusHistory">;
@@ -235,12 +236,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   main: { flex: 1, gap: 2 },
-  label: { fontSize: 14, fontWeight: "800" },
-  sub: { color: COLORS.textSecondary, fontSize: 12, fontWeight: "600" },
+  label: { fontSize: 14, fontFamily: FONT.sansBold },
+  sub: { color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sansSemiBold },
   date: {
     color: COLORS.textMuted,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     fontVariant: ["tabular-nums"],
   },
 });

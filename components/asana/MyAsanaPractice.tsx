@@ -13,6 +13,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useAsanaLogMutations, useAsanaLogs } from "../../hooks/useAsanaLogs";
 import type { AsanaPracticeLog } from "../../lib/api/asanaLogs";
 import { haptics } from "../../lib/haptics";
+import { FONT } from "../../constants/Typography";
 
 const FEELINGS = [
   { value: 1, label: "힘들었어요" },
@@ -272,14 +273,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: SPACING.md,
   },
-  title: { fontSize: 20, fontWeight: "700", color: COLORS.text },
+  title: { fontSize: 20, fontFamily: FONT.sansBold, color: COLORS.text },
   summary: {
     color: COLORS.primary,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     marginBottom: SPACING.md,
   },
-  muted: { color: COLORS.textMuted, fontSize: 14, lineHeight: 21, flex: 1 },
+  muted: { color: COLORS.textMuted, fontSize: 14, fontFamily: FONT.sansRegular, lineHeight: 21, flex: 1 },
   loginBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -305,18 +306,19 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
     marginTop: 6,
   },
-  rowDate: { color: COLORS.text, fontSize: 14, fontWeight: "600" },
-  rowMeta: { color: COLORS.textSecondary, fontSize: 13, marginTop: 2 },
+  rowDate: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansSemiBold },
+  rowMeta: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular, marginTop: 2 },
   rowNote: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     lineHeight: 19,
     marginTop: 4,
   },
   fieldLabel: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     marginBottom: SPACING.sm,
     paddingHorizontal: 4,
   },

@@ -3,6 +3,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 
 // 메시지 인라인 수정 중 안내 — 입력창 위에 표시.
 // 카카오톡식: 좌측 액센트 바 + "메시지 수정" 라벨 + 원문 미리보기 + 우측 상단 닫기.
@@ -55,10 +56,10 @@ const styles = StyleSheet.create({
   label: {
     color: COLORS.primary,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     letterSpacing: 0.2,
   },
-  body: { color: COLORS.text, fontSize: 13 },
+  body: { color: COLORS.text, fontSize: 13, fontFamily: FONT.sansRegular },
   closeBtn: {
     alignSelf: "flex-start",
     paddingTop: 9,

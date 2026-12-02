@@ -1,6 +1,7 @@
 import React from "react";
 import { Platform, StyleSheet, TextInput, ViewStyle } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 interface SearchBarProps {
   value: string;
@@ -43,6 +44,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 0,
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.text,
     borderWidth: 1,
     borderColor: COLORS.surfaceDark,

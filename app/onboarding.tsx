@@ -16,6 +16,7 @@ import { Button } from "../components/ui/Button";
 import { COLORS } from "../constants/Colors";
 import { SPACING } from "../constants/Design";
 import { RootStackParamList } from "../navigation/types";
+import { FONT } from "../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -163,7 +164,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     paddingHorizontal: SPACING.lg,
   },
-  skipText: { color: COLORS.textSecondary, fontSize: 14, fontWeight: "600" },
+  skipText: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansSemiBold },
   slide: {
     flex: 1,
     alignItems: "flex-start",
@@ -180,14 +181,14 @@ const styles = StyleSheet.create({
   kicker: {
     color: COLORS.primary,
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     letterSpacing: 3,
     marginBottom: SPACING.sm,
   },
   title: {
     color: COLORS.text,
     fontSize: 34,
-    fontWeight: "900",
+    fontFamily: FONT.sansBold,
     lineHeight: 44,
     letterSpacing: -0.5,
     marginBottom: SPACING.md,
@@ -195,6 +196,7 @@ const styles = StyleSheet.create({
   desc: {
     color: COLORS.textSecondary,
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     lineHeight: 26,
   },
   roleCards: {
@@ -204,7 +206,7 @@ const styles = StyleSheet.create({
   },
   roleCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 14,
+    borderRadius: 16,
     padding: SPACING.md,
     borderLeftWidth: 3,
     borderLeftColor: COLORS.primary,
@@ -212,10 +214,10 @@ const styles = StyleSheet.create({
   roleCardLabel: {
     color: COLORS.text,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     marginBottom: 4,
   },
-  roleCardDesc: { color: COLORS.textSecondary, fontSize: 13, lineHeight: 18 },
+  roleCardDesc: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular, lineHeight: 18 },
   dots: {
     flexDirection: "row",
     justifyContent: "center",

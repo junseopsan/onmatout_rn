@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { COLORS } from "../constants/Colors";
+import { FONT } from "../constants/Typography";
 
 interface SimpleDatePickerProps {
   selectedDate: Date;
@@ -276,10 +277,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     color: COLORS.text,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   inputIcon: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     marginLeft: 8,
   },
@@ -305,11 +307,11 @@ const styles = StyleSheet.create({
   arrowText: {
     fontSize: 24,
     color: COLORS.text,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   headerText: {
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
   },
   weekDaysRow: {
@@ -323,7 +325,7 @@ const styles = StyleSheet.create({
   },
   weekDayText: {
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.textSecondary,
   },
   sundayText: {
@@ -349,14 +351,15 @@ const styles = StyleSheet.create({
   },
   dayText: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.text,
   },
   selectedDayText: {
     color: "white",
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   todayText: {
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.primary,
   },
   disabledDayText: {

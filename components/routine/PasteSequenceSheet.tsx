@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { normalizeText } from "../../hooks/useAsanas";
 import type { Asana } from "../../lib/api/asanas";
 import { getAsanaThumbnailSource } from "../../lib/asanaImages";
@@ -260,13 +260,13 @@ const styles = StyleSheet.create({
   matchedText: {
     ...TEXT.captionMed,
     color: COLORS.primary,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     flex: 1,
   },
   exactName: {
     ...TEXT.captionMed,
     color: COLORS.text,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     flexShrink: 1,
   },
   okBadge: {
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: "rgba(16, 185, 129, 0.14)",
   },
-  okBadgeText: { fontSize: 10, fontWeight: "800", color: COLORS.success },
+  okBadgeText: { fontSize: 10, fontFamily: FONT.sansBold, color: COLORS.success },
   noMatch: {
     ...TEXT.caption,
     color: COLORS.textMuted,

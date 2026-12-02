@@ -5,6 +5,7 @@ import { formatPhone } from "../../lib/format";
 import type { StudentProfile } from "../../types/teacher";
 import { Avatar } from "../ui/Avatar";
 import { StatusChip, type StatusKind } from "../ui/StatusChip";
+import { FONT } from "../../constants/Typography";
 
 interface StudentRowProps {
   student: StudentProfile;
@@ -95,17 +96,18 @@ const styles = StyleSheet.create({
   name: {
     color: COLORS.text,
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     flexShrink: 1,
   },
   meta: {
     color: COLORS.textSecondary,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
   },
   phoneInline: {
     color: COLORS.textSecondary,
     fontSize: 13,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   teacherBadge: {
     backgroundColor: "rgba(96, 165, 250, 0.18)",
@@ -114,7 +116,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     marginLeft: 2,
   },
-  teacherBadgeText: { color: COLORS.info, fontSize: 10, fontWeight: "800" },
+  teacherBadgeText: { color: COLORS.info, fontSize: 10, fontFamily: FONT.sansBold },
   unlinkedBadge: {
     backgroundColor: COLORS.surfaceDark,
     borderRadius: 999,
@@ -124,5 +126,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  unlinkedBadgeText: { color: COLORS.textMuted, fontSize: 10, fontWeight: "800" },
+  unlinkedBadgeText: { color: COLORS.textMuted, fontSize: 10, fontFamily: FONT.sansBold },
 });

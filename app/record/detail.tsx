@@ -24,6 +24,7 @@ import { getAsanaThumbnailSource } from "../../lib/asanaImages";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { AsanaCategory } from "../../types/asana";
+import { FONT } from "../../constants/Typography";
 
 type RecordDetailRouteProp = RouteProp<RootStackParamList, "RecordDetail">;
 
@@ -219,7 +220,7 @@ export default function RecordDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 28,
-                                fontWeight: "bold",
+                                fontFamily: FONT.sansBold,
                                 color: COLORS.textSecondary,
                               }}
                             >
@@ -257,7 +258,7 @@ export default function RecordDetailScreen() {
                             <Text
                               style={{
                                 fontSize: 11,
-                                fontWeight: "bold",
+                                fontFamily: FONT.sansBold,
                                 color: "white",
                               }}
                             >
@@ -273,7 +274,7 @@ export default function RecordDetailScreen() {
                         <Text
                           style={{
                             fontSize: 14,
-                            fontWeight: "bold",
+                            fontFamily: FONT.sansBold,
                             color: "#FFFFFF",
                             marginBottom: 4,
                           }}
@@ -286,6 +287,7 @@ export default function RecordDetailScreen() {
                         <Text
                           style={{
                             fontSize: 12,
+                            fontFamily: FONT.sansRegular,
                             color: "#E0E0E0",
                             fontStyle: "italic",
                           }}
@@ -377,7 +379,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
   },
   menuButton: {
@@ -407,7 +409,7 @@ const styles = StyleSheet.create({
   },
   recordTitle: {
     fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
     marginBottom: 12,
     lineHeight: 32,
@@ -420,12 +422,12 @@ const styles = StyleSheet.create({
   dateText: {
     fontSize: 14,
     color: COLORS.textSecondary,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   timeText: {
     fontSize: 14,
     color: COLORS.textSecondary,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   asanasSection: {
     marginBottom: 24,
@@ -438,7 +440,7 @@ const styles = StyleSheet.create({
   },
   asanasTitle: {
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     flex: 1,
   },
@@ -450,7 +452,7 @@ const styles = StyleSheet.create({
   },
   asanaCountText: {
     fontSize: 12,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: "white",
   },
   asanasGrid: {
@@ -470,7 +472,7 @@ const styles = StyleSheet.create({
   },
   statesTitle: {
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
   },
   statesContainer: {
@@ -486,7 +488,7 @@ const styles = StyleSheet.create({
   },
   stateText: {
     fontSize: 14,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   memoCard: {
     marginTop: 12,
@@ -500,11 +502,12 @@ const styles = StyleSheet.create({
   memoTitle: {
     // 수련한 아사나 / 수련 상태 섹션 타이틀과 동일한 스타일
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
   },
   memoContent: {
     fontSize: 15,
+    fontFamily: FONT.sansRegular,
     color: COLORS.text,
     lineHeight: 22,
   },
@@ -518,7 +521,7 @@ const styles = StyleSheet.create({
   photoTile: {
     width: "32%",
     aspectRatio: 1,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: COLORS.surface,
   },
   bottomSpacer: {

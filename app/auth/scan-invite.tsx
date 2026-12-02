@@ -14,6 +14,7 @@ import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
 import { haptics } from "../../lib/haptics";
 import { RootStackParamList } from "../../navigation/types";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -98,14 +99,14 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingHorizontal: 40,
   },
-  msg: { color: COLORS.textSecondary, fontSize: 14, textAlign: "center" },
+  msg: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansRegular, textAlign: "center" },
   btn: {
     paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.primary,
     borderRadius: 999,
   },
-  btnText: { color: COLORS.white, fontSize: 14, fontWeight: "800" },
+  btnText: { color: COLORS.white, fontSize: 14, fontFamily: FONT.sansBold },
   cameraWrap: { flex: 1, position: "relative" },
   frame: {
     position: "absolute",
@@ -123,7 +124,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     color: COLORS.white,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     textAlign: "center",
     paddingHorizontal: 24,
     textShadowColor: "rgba(0,0,0,0.6)",

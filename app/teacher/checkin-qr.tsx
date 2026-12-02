@@ -11,6 +11,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { usePivotStudios } from "../../hooks/usePivotStudios";
 import { CHECKIN_QR_PREFIX, checkinApi, kstToday } from "../../lib/api/checkin";
 import { teacherApi } from "../../lib/api/teacher";
+import { FONT } from "../../constants/Typography";
 
 const ROTATE_MS = 30_000; // 30초마다 새 QR (서버에서 90초 동안 유효)
 const POLL_MS = 8_000; // 오늘 출석 목록 새로고침
@@ -125,8 +126,8 @@ export default function TeacherCheckinQrScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
   body: { alignItems: "center", padding: SPACING.lg, paddingBottom: SPACING.xxl },
-  studio: { color: COLORS.text, fontSize: 22, fontWeight: "800", marginTop: SPACING.md },
-  guide: { color: COLORS.textSecondary, fontSize: 14, marginTop: SPACING.sm, textAlign: "center" },
+  studio: { color: COLORS.text, fontSize: 22, fontFamily: FONT.sansBold, marginTop: SPACING.md },
+  guide: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansRegular, marginTop: SPACING.sm, textAlign: "center" },
   qrBox: {
     marginTop: SPACING.xl,
     padding: SPACING.lg,
@@ -134,8 +135,8 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
   },
   qrPlaceholder: { width: 240, height: 240, alignItems: "center", justifyContent: "center" },
-  timer: { color: COLORS.textMuted, fontSize: 13, marginTop: SPACING.md },
-  error: { color: COLORS.error, fontSize: 13, textAlign: "center" },
+  timer: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sansRegular, marginTop: SPACING.md },
+  error: { color: COLORS.error, fontSize: 13, fontFamily: FONT.sansRegular, textAlign: "center" },
   listCard: {
     alignSelf: "stretch",
     marginTop: SPACING.xl,
@@ -145,7 +146,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  listTitle: { color: COLORS.text, fontSize: 15, fontWeight: "700", marginBottom: SPACING.sm },
-  name: { color: COLORS.text, fontSize: 14, paddingVertical: 3 },
-  muted: { color: COLORS.textMuted, fontSize: 12 },
+  listTitle: { color: COLORS.text, fontSize: 15, fontFamily: FONT.sansBold, marginBottom: SPACING.sm },
+  name: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansRegular, paddingVertical: 3 },
+  muted: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sansRegular },
 });

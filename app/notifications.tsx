@@ -24,7 +24,8 @@ import {
   type AppNotification,
 } from "../lib/api/notifications";
 import { RootStackParamList } from "../navigation/types";
-import { kstDateString } from "../lib/utils/date";
+import { timeAgo } from "../lib/utils/date";
+import { FONT } from "../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -37,18 +38,6 @@ const TYPE_META: Record<
   student_invite: { icon: "person-add-outline", color: COLORS.primary },
   general: { icon: "notifications-outline", color: COLORS.textSecondary },
 };
-
-function ago(ts: string) {
-  const diff = Date.now() - new Date(ts).getTime();
-  const min = Math.floor(diff / 60000);
-  if (min < 1) return "방금";
-  if (min < 60) return `${min}분 전`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}시간 전`;
-  const day = Math.floor(hr / 24);
-  if (day < 7) return `${day}일 전`;
-  return kstDateString(ts);
-}
 
 export default function NotificationsScreen() {
   const navigation = useNavigation<Nav>();
@@ -188,7 +177,7 @@ export default function NotificationsScreen() {
                       {n.body}
                     </Text>
                   ) : null}
-                  <Text style={styles.rowTime}>{ago(n.created_at)}</Text>
+                  <Text style={styles.rowTime}>{timeAgo(n.created_at)}</Text>
                 </View>
                 {!n.read_at ? <View style={styles.unreadDot} /> : null}
               </TouchableOpacity>
@@ -215,15 +204,16 @@ const styles = StyleSheet.create({
   rowTitle: {
     color: COLORS.text,
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
-  rowTitleUnread: { fontWeight: "800" },
+  rowTitleUnread: { fontFamily: FONT.sansBold},
   rowBody: {
     color: COLORS.textSecondary,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     lineHeight: 17,
   },
-  rowTime: { color: COLORS.textMuted, fontSize: 11, marginTop: 2 },
+  rowTime: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansRegular, marginTop: 2 },
   unreadDot: {
     width: 8,
     height: 8,

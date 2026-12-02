@@ -70,7 +70,7 @@ export function SurfaceCard({
 const styles = StyleSheet.create({
   base: {
     backgroundColor: COLORS.surface,
-    borderRadius: 10, // 살짝 깎인 모서리만 — 너무 둥글지 않게
+    borderRadius: 12, // 살짝 깎인 모서리만 — 너무 둥글지 않게
     borderWidth: 1,
     borderColor: COLORS.border,
   },

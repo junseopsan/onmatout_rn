@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 
 interface EmptyStateProps {
   /** @deprecated 빈 상태 아이콘은 더 이상 렌더링하지 않는다. (호출부 호환을 위해 prop 만 유지) */
@@ -59,5 +59,5 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
     borderRadius: RADIUS.pill,
   },
-  actionText: { color: COLORS.white, fontSize: 14, fontWeight: "700" },
+  actionText: { color: COLORS.white, fontSize: 14, fontFamily: FONT.sansBold },
 });

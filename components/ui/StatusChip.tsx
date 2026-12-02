@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, View, ViewStyle } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 export type StatusKind = "active" | "paused" | "archived" | "no_pass";
 
@@ -84,6 +85,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  textSm: { fontSize: 11, fontWeight: "700" },
-  textMd: { fontSize: 12, fontWeight: "700" },
+  textSm: { fontSize: 11, fontFamily: FONT.sansBold },
+  textMd: { fontSize: 12, fontFamily: FONT.sansBold },
 });

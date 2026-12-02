@@ -26,6 +26,7 @@ import { storageAPI } from "../../lib/api/storage";
 import { teacherApi } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
 import type { StudentProfile } from "../../types/teacher";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "ChatRoomEdit">;
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: COLORS.background,
   },
-  photoHint: { color: COLORS.textSecondary, fontSize: 12, marginTop: SPACING.sm },
+  photoHint: { color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sansRegular, marginTop: SPACING.sm },
   memberHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
     paddingHorizontal: 4,
   },
-  label: { color: COLORS.text, fontSize: 13, fontWeight: "600" },
+  label: { color: COLORS.text, fontSize: 13, fontFamily: FONT.sansSemiBold },
   inviteBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -339,7 +340,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.primary,
   },
-  inviteBtnText: { color: COLORS.primary, fontSize: 13, fontWeight: "700" },
+  inviteBtnText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -351,17 +352,18 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginBottom: SPACING.sm,
   },
-  name: { flex: 1, color: COLORS.text, fontSize: 15, fontWeight: "600" },
+  name: { flex: 1, color: COLORS.text, fontSize: 15, fontFamily: FONT.sansSemiBold },
   ownerBadge: {
     color: COLORS.primary,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   search: { marginBottom: SPACING.sm },
   inviteScroll: { maxHeight: 360 },
   noResult: {
     color: COLORS.textMuted,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     paddingVertical: SPACING.lg,
     paddingHorizontal: 4,
   },

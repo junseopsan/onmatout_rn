@@ -27,6 +27,7 @@ import { teacherApi, type StudentProfileWithSummary } from "../../lib/api/teache
 import { haptics } from "../../lib/haptics";
 import { RootStackParamList } from "../../navigation/types";
 import { addDays } from "../../lib/utils/date";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -301,20 +302,20 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   arrow: { padding: 4 },
-  dateText: { color: COLORS.text, fontSize: 16, fontWeight: "700" },
+  dateText: { color: COLORS.text, fontSize: 16, fontFamily: FONT.sansBold },
   summary: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.gutter,
     marginBottom: SPACING.md,
   },
-  summaryText: { color: COLORS.textSecondary, fontSize: 14 },
-  summaryNum: { color: COLORS.primary, fontWeight: "800", fontSize: 18 },
+  summaryText: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansRegular },
+  summaryNum: { color: COLORS.primary, fontFamily: FONT.sansBold, fontSize: 18 },
   searchWrap: { paddingHorizontal: SPACING.gutter, marginBottom: SPACING.md },
   list: { paddingHorizontal: SPACING.gutter, paddingBottom: SPACING.xxl },
   right: { alignItems: "flex-end", gap: 4 },
-  passText: { color: COLORS.textMuted, fontSize: 11 },
+  passText: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansRegular },
   doneBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -324,7 +325,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  doneText: { color: COLORS.white, fontSize: 12, fontWeight: "700" },
+  doneText: { color: COLORS.white, fontSize: 12, fontFamily: FONT.sansBold },
   checkBtn: {
     borderWidth: 1,
     borderColor: COLORS.primary,
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  checkBtnText: { color: COLORS.primary, fontSize: 12, fontWeight: "700" },
-  muted: { color: COLORS.textMuted, fontSize: 13, paddingVertical: SPACING.sm },
-  hint: { color: COLORS.textMuted, fontSize: 12, marginTop: SPACING.lg, textAlign: "center" },
+  checkBtnText: { color: COLORS.primary, fontSize: 12, fontFamily: FONT.sansBold },
+  muted: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sansRegular, paddingVertical: SPACING.sm },
+  hint: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sansRegular, marginTop: SPACING.lg, textAlign: "center" },
 });

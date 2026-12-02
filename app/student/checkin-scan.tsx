@@ -11,6 +11,7 @@ import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { checkinApi, parseCheckinQr, type CheckInResult } from "../../lib/api/checkin";
 import { haptics } from "../../lib/haptics";
+import { FONT } from "../../constants/Typography";
 
 type View_ = { kind: "scan" } | { kind: "busy" } | { kind: "done"; r: CheckInResult } | { kind: "error"; message: string };
 
@@ -119,8 +120,8 @@ export default function StudentCheckinScanScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: SPACING.md, paddingHorizontal: 40 },
-  title: { color: COLORS.text, fontSize: 22, fontWeight: "800", textAlign: "center" },
-  sub: { color: COLORS.textSecondary, fontSize: 15, textAlign: "center", lineHeight: 22 },
+  title: { color: COLORS.text, fontSize: 22, fontFamily: FONT.sansBold, textAlign: "center" },
+  sub: { color: COLORS.textSecondary, fontSize: 15, fontFamily: FONT.sansRegular, textAlign: "center", lineHeight: 22 },
   btn: { marginTop: SPACING.lg, minWidth: 160 },
   cameraWrap: { flex: 1, position: "relative" },
   frame: {
@@ -139,7 +140,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     color: COLORS.white,
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     textAlign: "center",
     paddingHorizontal: 24,
     textShadowColor: "rgba(0,0,0,0.6)",

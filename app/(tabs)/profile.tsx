@@ -23,7 +23,7 @@ import { FabButton } from "../../components/ui/FabButton";
 import { MyStudioCard } from "../../components/student/MyStudioCard";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { useProfileStats } from "../../hooks/useDashboard";
 import { useRoles } from "../../hooks/useRoles";
@@ -363,16 +363,16 @@ const styles = StyleSheet.create({
     ...TEXT.micro,
     color: COLORS.primary,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
   userName: {
     fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
   },
   title: {
     fontSize: 32,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
   },
   headerButtons: {
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   },
   profileImageText: {
     fontSize: 16,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: "white",
   },
   settingsButton: {
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 40,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: "white",
   },
   avatarImage: {
@@ -452,12 +452,13 @@ const styles = StyleSheet.create({
   },
   nickname: {
     fontSize: 28,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
     marginBottom: 8,
   },
   phoneNumber: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
   },
   igHero: {
@@ -481,7 +482,7 @@ const styles = StyleSheet.create({
   igAvatarText: {
     color: "#fff",
     fontSize: 32,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   igStats: {
     flex: 1,
@@ -492,11 +493,12 @@ const styles = StyleSheet.create({
   igStatNumber: {
     color: COLORS.text,
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   igStatLabel: {
     color: COLORS.textSecondary,
     fontSize: 11,
+    fontFamily: FONT.sansRegular,
     marginTop: 2,
   },
   igBioSection: {
@@ -507,16 +509,18 @@ const styles = StyleSheet.create({
   igDisplayName: {
     color: COLORS.text,
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   igBio: {
     color: COLORS.text,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     lineHeight: 18,
   },
   igBioPlaceholder: {
     color: COLORS.textMuted,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     fontStyle: "italic",
   },
   igActionsRow: {
@@ -540,7 +544,7 @@ const styles = StyleSheet.create({
   igActionText: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   statsSection: {
     marginTop: 0,
@@ -560,12 +564,13 @@ const styles = StyleSheet.create({
   },
   statNumber: {
     fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.primary,
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "center",
   },
@@ -584,7 +589,7 @@ const styles = StyleSheet.create({
   },
   storyShareButtonText: {
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.primary,
   },
   shareIconBtn: {
@@ -622,7 +627,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
   },
   recordsSection: {
@@ -635,6 +640,7 @@ const styles = StyleSheet.create({
   },
   emptyRecordsText: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "center",
   },
@@ -661,6 +667,6 @@ const styles = StyleSheet.create({
   logoutButtonText: {
     color: "white",
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
 });

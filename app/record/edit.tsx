@@ -28,6 +28,7 @@ import { storageAPI } from "../../lib/api/storage";
 import { RootStackParamList } from "../../navigation/types";
 import { RecordFormData } from "../../types/record";
 import { pickedDateString } from "../../lib/utils/date";
+import { FONT } from "../../constants/Typography";
 
 type EditRecordRouteProp = RouteProp<RootStackParamList, "EditRecord">;
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -354,7 +355,7 @@ const styles = StyleSheet.create({
   closeButtonText: {
     fontSize: 18,
     color: COLORS.textSecondary,
-    fontWeight: "300",
+    fontFamily: FONT.sansRegular,
   },
   content: {
     flex: 1,
@@ -377,6 +378,7 @@ const styles = StyleSheet.create({
   },
   asanaCountText: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "right",
     marginTop: 8,
@@ -386,7 +388,7 @@ const styles = StyleSheet.create({
   },
   selectedAsanasTitle: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginBottom: 12,
   },
@@ -395,6 +397,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.text,
     minHeight: 120,
     textAlignVertical: "top",
@@ -403,6 +406,7 @@ const styles = StyleSheet.create({
   },
   characterCount: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "right",
     marginTop: 8,
@@ -430,10 +434,11 @@ const styles = StyleSheet.create({
   },
   stateLabel: {
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   stateSubtitleText: {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "right",
     marginTop: 12,
@@ -459,7 +464,7 @@ const styles = StyleSheet.create({
   photoItem: {
     width: 78,
     height: 78,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -472,7 +477,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderStyle: "dashed",
   },
-  photoAddText: { color: COLORS.textSecondary, fontSize: 28, fontWeight: "300" },
+  photoAddText: { color: COLORS.textSecondary, fontSize: 28, fontFamily: FONT.sansRegular },
   photoRemoveBtn: {
     position: "absolute",
     top: 4,
@@ -484,5 +489,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  photoRemoveText: { color: COLORS.white, fontSize: 11, fontWeight: "700" },
+  photoRemoveText: { color: COLORS.white, fontSize: 11, fontFamily: FONT.sansBold },
 });

@@ -34,6 +34,7 @@ import { userAPI } from "../lib/api/user";
 import { getCurrentCoords } from "../lib/location";
 import { RootStackParamList } from "../navigation/types";
 import { useAuthStore } from "../stores/authStore";
+import { FONT } from "../constants/Typography";
 
 export default function SettingsScreen() {
   const { user } = useAuth();
@@ -713,7 +714,7 @@ export default function SettingsScreen() {
 
             <Text style={styles.tInfoNote}>
               선생님이 되면 &quot;내 요가원&quot;에서 요가원 정보를 등록하고
-              출석, 수련권을<Text style={{ fontSize: 12 }}>{"\n"}</Text>{" "}
+              출석, 수련권을<Text style={{ fontSize: 12, fontFamily: FONT.sansRegular }}>{"\n"}</Text>{" "}
               관리할 수 있어요.
             </Text>
 
@@ -758,7 +759,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 24,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
   },
   placeholder: {
@@ -779,7 +780,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     color: COLORS.textSecondary,
     letterSpacing: 0.6,
   },
@@ -787,7 +788,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderRadius: 14,
+    borderRadius: 16,
     marginBottom: 8,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -801,17 +802,18 @@ const styles = StyleSheet.create({
   settingText: {
     fontSize: 16,
     color: COLORS.text,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   settingDescription: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     marginTop: 4,
   },
   arrowText: {
     fontSize: 18,
     color: COLORS.textSecondary,
-    fontWeight: "300",
+    fontFamily: FONT.sansRegular,
   },
   tInfoBackdrop: {
     flex: 1,
@@ -842,11 +844,12 @@ const styles = StyleSheet.create({
   tInfoTitle: {
     color: COLORS.text,
     fontSize: 20,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
   tInfoSub: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     marginTop: 4,
     textAlign: "center",
   },
@@ -865,11 +868,12 @@ const styles = StyleSheet.create({
     flex: 1,
     color: COLORS.text,
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   tInfoNote: {
     color: COLORS.textMuted,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     lineHeight: 17,
     textAlign: "center",
     marginBottom: 16,
@@ -893,7 +897,7 @@ const styles = StyleSheet.create({
   tInfoBtnCancelText: {
     color: COLORS.text,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   tInfoBtnGo: {
     backgroundColor: COLORS.primary,
@@ -901,7 +905,7 @@ const styles = StyleSheet.create({
   tInfoBtnGoText: {
     color: COLORS.white,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
   dangerItem: {
     borderWidth: 1,
@@ -910,7 +914,7 @@ const styles = StyleSheet.create({
   },
   dangerText: {
     color: "#F87171",
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   dangerDescription: {
     color: "#FCA5A5",
@@ -922,6 +926,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#FF6B6B",
     marginTop: 4,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
 });

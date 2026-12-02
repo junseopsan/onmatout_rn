@@ -7,6 +7,7 @@ import { Asana, asanasAPI } from "../lib/api/asanas";
 import { getAsanaThumbnailSource } from "../lib/asanaImages";
 import { haptics } from "../lib/haptics";
 import { AsanaCategory } from "../types/asana";
+import { FONT } from "../constants/Typography";
 
 interface AsanaCardProps {
   asana: Asana;
@@ -155,7 +156,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     zIndex: 2,
   },
-  catBadgeText: { color: COLORS.white, fontSize: 11, fontWeight: "700" },
+  catBadgeText: { color: COLORS.white, fontSize: 11, fontFamily: FONT.sansBold },
   favBtn: {
     position: "absolute",
     top: 8,
@@ -167,7 +168,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     zIndex: 2,
   },
-  favIcon: { fontSize: 18, color: "#B0A89D" },
+  favIcon: { fontSize: 18, fontFamily: FONT.sansRegular, color: "#B0A89D" },
   favIconActive: { color: "#EF4444" },
   imageWrap: {
     flex: 1,
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  imageFallbackText: { color: "#7B6F65", fontSize: 32, fontWeight: "300" },
+  imageFallbackText: { color: "#7B6F65", fontSize: 32, fontFamily: FONT.sansRegular },
   footer: { alignItems: "center", paddingTop: 10 },
   name: {
     color: "#2D2421",
@@ -201,7 +202,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     letterSpacing: 1.1,
     textTransform: "uppercase",
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     textAlign: "center",
   },
 });

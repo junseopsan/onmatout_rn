@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 interface SnackbarProps {
   visible: boolean;
@@ -175,7 +176,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: "white",
     fontSize: 14,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
     lineHeight: 20,
   },
   actionButton: {
@@ -188,7 +189,7 @@ const styles = StyleSheet.create({
   actionText: {
     color: "white",
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   closeButton: {
     marginLeft: 8,

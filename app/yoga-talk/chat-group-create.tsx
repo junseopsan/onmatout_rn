@@ -26,6 +26,7 @@ import { storageAPI } from "../../lib/api/storage";
 import { teacherApi } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
 import type { StudentProfile } from "../../types/teacher";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "ChatGroupCreate">;
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
   label: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     marginTop: SPACING.md,
     marginBottom: SPACING.sm,
     paddingHorizontal: 4,
@@ -304,12 +305,14 @@ const styles = StyleSheet.create({
   photoHint: {
     color: COLORS.textSecondary,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     marginTop: SPACING.sm,
   },
   search: { marginBottom: SPACING.sm },
   noResult: {
     color: COLORS.textMuted,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     paddingVertical: SPACING.lg,
     paddingHorizontal: 4,
   },
@@ -325,7 +328,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   rowOn: { borderColor: COLORS.primary },
-  name: { flex: 1, color: COLORS.text, fontSize: 15, fontWeight: "600" },
+  name: { flex: 1, color: COLORS.text, fontSize: 15, fontFamily: FONT.sansSemiBold },
   check: {
     width: 24,
     height: 24,

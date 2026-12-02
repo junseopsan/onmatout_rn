@@ -6,6 +6,7 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { COLORS } from "../constants/Colors";
+import { FONT } from "../constants/Typography";
 
 type Block =
   | { type: "h2"; text: string }
@@ -89,26 +90,28 @@ export function LegalMarkdown({ body }: { body: string }) {
 const styles = StyleSheet.create({
   h2: {
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginTop: 24,
     marginBottom: 12,
   },
   h3: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginTop: 16,
     marginBottom: 8,
   },
   p: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     lineHeight: 24,
     marginBottom: 12,
   },
   pMuted: {
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     lineHeight: 22,
     marginBottom: 12,
@@ -124,6 +127,7 @@ const styles = StyleSheet.create({
   },
   bullet: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     lineHeight: 24,
     marginRight: 8,
@@ -131,6 +135,7 @@ const styles = StyleSheet.create({
   liText: {
     flex: 1,
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     lineHeight: 24,
   },

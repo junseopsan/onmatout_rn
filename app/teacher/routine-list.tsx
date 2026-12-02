@@ -18,7 +18,7 @@ import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { studentRoutinesApi } from "../../lib/api/routines-student";
 import { teacherApi } from "../../lib/api/teacher";
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   draftAccessText: {
     color: COLORS.textSecondary,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   draftHeader: {
     flexDirection: "row",
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   draftHeaderText: {
     color: COLORS.text,
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
   segmentTab: {
     flexDirection: "row",
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontSize: 12,
   },
-  segmentTextActive: { color: COLORS.white, fontWeight: "700" as const },
+  segmentTextActive: { color: COLORS.white, fontFamily: FONT.sansBold },
   list: { paddingHorizontal: SPACING.gutter, paddingBottom: SPACING.xxl },
   metaRow: { flexDirection: "row" }, // legacy unused
   metaItem: { flexDirection: "row" }, // legacy unused
@@ -322,13 +322,13 @@ const styles = StyleSheet.create({
   eyebrow: { ...TEXT.eyebrow, color: COLORS.textSecondary },
   cardTopRow: { flexDirection: "row" }, // legacy, unused
   cardTopRight: { flexDirection: "row" }, // legacy, unused
-  dateText: { color: COLORS.textMuted, fontSize: 11 },
+  dateText: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansRegular },
   previewRow: { flexDirection: "row" }, // legacy, unused
   previewThumb: { width: 36, height: 36 }, // legacy
   previewImg: { width: "100%", height: "100%" },
-  previewFallback: { color: "#2D2421", fontSize: 16, fontWeight: "700" },
+  previewFallback: { color: "#2D2421", fontSize: 16, fontFamily: FONT.sansBold },
   previewMore: { backgroundColor: COLORS.surfaceDark },
-  previewMoreText: { color: COLORS.textSecondary, fontSize: 11 },
+  previewMoreText: { color: COLORS.textSecondary, fontSize: 11, fontFamily: FONT.sansRegular },
   meta: { ...TEXT.micro, color: COLORS.textMuted, fontSize: 12 },
   publicChip: {
     flexDirection: "row",
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   publicChipText: {
     color: COLORS.primary,
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     letterSpacing: 0.3,
   },
 });

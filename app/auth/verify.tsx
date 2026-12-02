@@ -18,6 +18,7 @@ import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { useRoleStore } from "../../stores/roleStore";
 import { generateNickname } from "../../lib/utils/nicknameGenerator";
+import { FONT } from "../../constants/Typography";
 
 export default function VerifyScreen() {
   const [code, setCode] = useState("");
@@ -242,7 +243,7 @@ export default function VerifyScreen() {
             <Text
               style={{
                 fontSize: 32,
-                fontWeight: "bold",
+                fontFamily: FONT.sansBold,
                 color: COLORS.text,
                 marginBottom: 8,
               }}
@@ -252,6 +253,7 @@ export default function VerifyScreen() {
             <Text
               style={{
                 fontSize: 16,
+                fontFamily: FONT.sansRegular,
                 color: COLORS.textSecondary,
                 textAlign: "center",
                 marginBottom: 16,
@@ -270,7 +272,7 @@ export default function VerifyScreen() {
               style={{
                 fontSize: 16,
                 color: COLORS.primary,
-                fontWeight: "600",
+                fontFamily: FONT.sansSemiBold,
                 marginTop: 8,
               }}
             >
@@ -290,6 +292,7 @@ export default function VerifyScreen() {
               style={{ marginBottom: 24 }}
               inputStyle={{
                 fontSize: 24,
+                fontFamily: FONT.sansRegular,
                 textAlign: "center",
                 // 입력된 숫자는 약간만 간격을 주고,
                 // placeholder 가 지나치게 벌어져 보이지 않도록 작은 값 사용
@@ -311,6 +314,7 @@ export default function VerifyScreen() {
             <Text
               style={{
                 fontSize: 14,
+                fontFamily: FONT.sansRegular,
                 color: COLORS.textSecondary,
                 marginBottom: 8,
               }}

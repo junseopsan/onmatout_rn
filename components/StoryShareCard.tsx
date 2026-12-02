@@ -6,6 +6,7 @@ import { COLORS } from "../constants/Colors";
 import { getAsanaThumbnailSource } from "../lib/asanaImages";
 import { formatDateLetter } from "../lib/utils/dateFormatter";
 import { Record } from "../types/record";
+import { FONT } from "../constants/Typography";
 
 /** 인스타 스토리 비율 9:16. 논리 픽셀 기준, 캡처 시 PixelRatio 적용 */
 export const STORY_CARD_WIDTH = 360;
@@ -347,12 +348,13 @@ const styles = StyleSheet.create({
   },
   appName: {
     fontSize: 22,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
     letterSpacing: 1,
   },
   subtitle: {
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     marginTop: 4,
   },
@@ -365,7 +367,7 @@ const styles = StyleSheet.create({
   },
   statsUserName: {
     fontSize: 26,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
   },
   statsContent: {
@@ -377,6 +379,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     marginBottom: 8,
   },
@@ -385,11 +388,12 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: 44,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     color: COLORS.primary,
   },
   statLabel: {
     fontSize: 15,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     marginTop: 4,
   },
@@ -401,13 +405,13 @@ const styles = StyleSheet.create({
   },
   recordAppName: {
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
     letterSpacing: 1,
   },
   recordSubtitle: {
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: COLORS.text,
     marginTop: 2,
   },
@@ -425,7 +429,7 @@ const styles = StyleSheet.create({
   },
   recordAsanaThumbBase: {
     padding: 4,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: "#FFFFFF",
     justifyContent: "center",
     alignItems: "center",
@@ -455,6 +459,7 @@ const styles = StyleSheet.create({
   },
   recordMemo: {
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     color: COLORS.text,
     lineHeight: 19,
     maxHeight: 340,
@@ -480,10 +485,11 @@ const styles = StyleSheet.create({
   },
   recordStateChipText: {
     fontSize: 12,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   recordSignature: {
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "right",
   },
@@ -525,7 +531,7 @@ const styles = StyleSheet.create({
   },
   seqTitle: {
     fontSize: 27,
-    fontWeight: "900",
+    fontFamily: FONT.sansBold,
     color: "#FFFFFF",
     textAlign: "center",
     letterSpacing: -0.4,
@@ -563,13 +569,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     zIndex: 2,
   },
-  seqNumText: { color: "#FFFFFF", fontSize: 9, fontWeight: "800" },
+  seqNumText: { color: "#FFFFFF", fontSize: 9, fontFamily: FONT.sansBold },
   seqImg: { width: "100%", height: "100%" },
-  seqFallback: { color: "#2D2421", fontSize: 22, fontWeight: "600" },
+  seqFallback: { color: "#2D2421", fontSize: 22, fontFamily: FONT.sansSemiBold },
   seqName: {
     color: "rgba(255,255,255,0.82)",
     fontSize: 10,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     textAlign: "center",
     marginTop: 5,
   },
@@ -587,7 +593,7 @@ const styles = StyleSheet.create({
   seqFooterMeta: {
     color: "rgba(255,255,255,0.5)",
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     letterSpacing: 0.5,
   },
   bottomBar: {

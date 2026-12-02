@@ -21,6 +21,7 @@ import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
 import { teacherApi } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherMemberEdit">;
@@ -234,11 +235,11 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
     paddingHorizontal: 4,
   },
-  consentText: { color: COLORS.text, fontSize: 13, flex: 1 },
+  consentText: { color: COLORS.text, fontSize: 13, fontFamily: FONT.sansRegular, flex: 1 },
   label: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     marginTop: SPACING.sm,
     marginBottom: SPACING.sm,
     paddingHorizontal: 4,

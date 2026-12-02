@@ -36,6 +36,7 @@ import type { Asana } from "../../lib/api/asanas";
 import { teacherApi } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
 import type { AsanaCategory } from "../../types/asana";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherRoutineCreate">;
@@ -662,7 +663,7 @@ function FilterChip({
       activeOpacity={0.7}
     >
       <Text
-        style={[styles.chipText, active && { color: COLORS.white, fontWeight: "700" }]}
+        style={[styles.chipText, active && { color: COLORS.white, fontFamily: FONT.sansBold }]}
       >
         {label}
       </Text>
@@ -685,11 +686,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  iconText: { color: COLORS.text, fontSize: 20, fontWeight: "500" },
+  iconText: { color: COLORS.text, fontSize: 20, fontFamily: FONT.sans },
   backGlyph: {
     color: COLORS.text,
     fontSize: 36,
-    fontWeight: "300",
+    fontFamily: FONT.sansRegular,
     lineHeight: 36,
     marginTop: -4,
   },
@@ -705,7 +706,7 @@ const styles = StyleSheet.create({
   titleInput: {
     color: COLORS.text,
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     textAlign: "center",
     paddingVertical: 10,
   },
@@ -723,13 +724,14 @@ const styles = StyleSheet.create({
   slotsLabel: {
     color: COLORS.textSecondary,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     letterSpacing: 1.4,
     textTransform: "uppercase",
   },
   slotsHint: {
     color: COLORS.textMuted,
     fontSize: 10,
+    fontFamily: FONT.sansRegular,
     fontStyle: "italic",
   },
   slotsContent: { paddingHorizontal: 16 },
@@ -756,7 +758,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 4,
   },
-  slotEmptyText: { color: COLORS.textMuted, fontSize: 10 },
+  slotEmptyText: { color: COLORS.textMuted, fontSize: 10, fontFamily: FONT.sansRegular },
   slotImgWrap: {
     flex: 1,
     width: "100%",
@@ -772,7 +774,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  slotFallbackText: { color: "#2D2421", fontSize: 24, fontWeight: "600" },
+  slotFallbackText: { color: "#2D2421", fontSize: 24, fontFamily: FONT.sansSemiBold },
   slotFooter: {
     alignItems: "center",
     paddingTop: 2,
@@ -780,7 +782,7 @@ const styles = StyleSheet.create({
   slotName: {
     color: "#2D2421",
     fontSize: 9,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     paddingHorizontal: 2,
   },
   slotCatBadge: {
@@ -796,7 +798,7 @@ const styles = StyleSheet.create({
   slotCatBadgeText: {
     color: COLORS.white,
     fontSize: 9,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   slotDelete: {
     position: "absolute",
@@ -826,7 +828,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(139, 92, 246, 0.35)",
   },
-  pasteBtnText: { color: COLORS.primary, fontSize: 13, fontWeight: "700" },
+  pasteBtnText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
   carouselWrap: { flex: 1, justifyContent: "center", paddingVertical: 12 },
   chipsRowWrap: { paddingBottom: 4 },
   noResults: {
@@ -838,6 +840,7 @@ const styles = StyleSheet.create({
   noResultsText: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     textAlign: "center",
   },
   card: {
@@ -855,12 +858,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     zIndex: 2,
   },
-  cardBadgeText: { color: COLORS.white, fontSize: 11, fontWeight: "700" },
+  cardBadgeText: { color: COLORS.white, fontSize: 11, fontFamily: FONT.sansBold },
   cardImg: { flex: 1, width: "100%" },
   cardFallbackText: {
     color: COLORS.text,
     fontSize: 48,
-    fontWeight: "300",
+    fontFamily: FONT.sansRegular,
     textAlign: "center",
     marginTop: 60,
   },
@@ -875,7 +878,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     letterSpacing: 1.2,
     textTransform: "uppercase",
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   bottomBar: { paddingVertical: 8, paddingBottom: 12 },
   filtersScroll: { paddingHorizontal: 16, gap: 8 },
@@ -888,7 +891,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     marginRight: 8,
   },
-  chipText: { color: COLORS.text, fontSize: 13 },
+  chipText: { color: COLORS.text, fontSize: 13, fontFamily: FONT.sansRegular },
   visRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -896,7 +899,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 10,
   },
-  visLabel: { color: COLORS.textSecondary, fontSize: 13, fontWeight: "600" },
+  visLabel: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansSemiBold },
   segmented: {
     flexDirection: "row",
     backgroundColor: COLORS.surface,
@@ -914,7 +917,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   segBtnOn: { backgroundColor: "rgba(139, 92, 246, 0.14)" },
-  segText: { color: COLORS.textSecondary, fontSize: 12, fontWeight: "700" },
+  segText: { color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sansBold },
   segTextOn: { color: COLORS.primary },
   actionRow: {
     flexDirection: "row",

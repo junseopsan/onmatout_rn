@@ -26,7 +26,7 @@ import { StatusChip, type StatusKind } from "../../components/ui/StatusChip";
 import { SurfaceCard } from "../../components/ui/SurfaceCard";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { usePivotStudios } from "../../hooks/usePivotStudios";
 import { pivotStudioApi } from "../../lib/api/pivotStudio";
@@ -776,7 +776,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 14,
   },
-  menuText: { color: COLORS.text, fontSize: 16, fontWeight: "600" },
+  menuText: { color: COLORS.text, fontSize: 16, fontFamily: FONT.sansSemiBold },
   content: {
     paddingHorizontal: SPACING.gutter,
     paddingTop: SPACING.sm,
@@ -789,7 +789,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
-  statusLinkText: { ...TEXT.bodyMed, color: COLORS.text, fontWeight: "700" },
+  statusLinkText: { ...TEXT.bodyMed, color: COLORS.text, fontFamily: FONT.sansBold },
   statusLinkSub: {
     ...TEXT.caption,
     color: COLORS.textSecondary,
@@ -814,12 +814,12 @@ const styles = StyleSheet.create({
   heroAvatarText: {
     color: COLORS.white,
     fontSize: 26,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
   heroName: {
     color: COLORS.text,
     fontSize: 20,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     flexShrink: 1,
   },
   heroNameRow: {
@@ -855,7 +855,7 @@ const styles = StyleSheet.create({
   linkChipText: {
     color: COLORS.success,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   contactRow: {
     flexDirection: "row",
@@ -865,7 +865,7 @@ const styles = StyleSheet.create({
   contactText: {
     color: COLORS.text,
     fontSize: 14,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
     flex: 1,
   },
   memoBlock: {
@@ -880,6 +880,7 @@ const styles = StyleSheet.create({
   memo: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     lineHeight: 19,
     flex: 1,
   },
@@ -898,7 +899,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   statusDot: { width: 10, height: 10, borderRadius: 5 },
-  statusOptText: { color: COLORS.text, fontSize: 16, fontWeight: "600" },
+  statusOptText: { color: COLORS.text, fontSize: 16, fontFamily: FONT.sansSemiBold },
   statusCustomRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -925,6 +926,7 @@ const styles = StyleSheet.create({
   qrHint: {
     color: COLORS.textMuted,
     fontSize: 11,
+    fontFamily: FONT.sansRegular,
   },
   inviteHead: {
     flexDirection: "row",
@@ -934,7 +936,7 @@ const styles = StyleSheet.create({
   inviteCardLabel: {
     color: COLORS.textSecondary,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     letterSpacing: 1.2,
     textTransform: "uppercase",
   },
@@ -953,7 +955,7 @@ const styles = StyleSheet.create({
   inviteShareFullText: {
     color: COLORS.primary,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
   metaLabel: { ...TEXT.caption, color: COLORS.textSecondary, width: 90 },
   promoteRow: { flexDirection: "row", alignItems: "center", gap: SPACING.md },
@@ -971,7 +973,7 @@ const styles = StyleSheet.create({
   talkBtnLabel: {
     color: COLORS.white,
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     letterSpacing: 0.2,
   },
   empty: { ...TEXT.caption, color: COLORS.textSecondary },
@@ -984,7 +986,7 @@ const styles = StyleSheet.create({
   sectionActionText: {
     color: COLORS.white,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   mContextLine: {
     ...TEXT.caption,
@@ -1023,12 +1025,12 @@ const styles = StyleSheet.create({
   studioChipText: {
     color: COLORS.textSecondary,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   mClassTitle: {
     color: COLORS.text,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     flex: 1,
   },
   holdRow: {
@@ -1046,7 +1048,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: "rgba(245, 158, 11, 0.16)",
   },
-  pausedChipText: { color: COLORS.warning, fontSize: 11, fontWeight: "700" },
+  pausedChipText: { color: COLORS.warning, fontSize: 11, fontFamily: FONT.sansBold },
   holdBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -1058,7 +1060,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  holdBtnText: { color: COLORS.text, fontSize: 12, fontWeight: "700" },
+  holdBtnText: { color: COLORS.text, fontSize: 12, fontFamily: FONT.sansBold },
   mAttendanceLink: {
     flexDirection: "row",
     alignItems: "center",
@@ -1071,7 +1073,7 @@ const styles = StyleSheet.create({
   mAttendanceLinkText: {
     color: COLORS.primary,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     flex: 1,
   },
   mHead: {
@@ -1091,12 +1093,12 @@ const styles = StyleSheet.create({
   mTypePillText: {
     color: COLORS.primary,
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   mDateRange: {
     color: COLORS.textMuted,
     fontSize: 11,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   progressTrack: {
     height: 6,
@@ -1112,7 +1114,7 @@ const styles = StyleSheet.create({
   mValue: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   mTitle: { ...TEXT.caption, color: COLORS.textSecondary, marginBottom: 4 },
   mMeta: { ...TEXT.caption, color: COLORS.textSecondary, marginTop: 4 },
@@ -1125,7 +1127,7 @@ const styles = StyleSheet.create({
   linkIcon: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: "rgba(139, 92, 246, 0.14)",
     alignItems: "center",
     justifyContent: "center",
@@ -1133,11 +1135,12 @@ const styles = StyleSheet.create({
   linkTitle: {
     color: COLORS.text,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   linkSub: {
     color: COLORS.textSecondary,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     marginTop: 2,
   },
   attendanceRow: {
@@ -1159,7 +1162,7 @@ const styles = StyleSheet.create({
   attendanceDate: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     flex: 1,
   },
   attendancePill: {
@@ -1169,7 +1172,7 @@ const styles = StyleSheet.create({
   },
   attendancePillText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
   deductedMini: {
     flexDirection: "row",
@@ -1179,6 +1182,6 @@ const styles = StyleSheet.create({
   deductedMiniText: {
     color: COLORS.primary,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
 });

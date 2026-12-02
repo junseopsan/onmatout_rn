@@ -28,7 +28,7 @@ import { Sheet } from "../../components/ui/Sheet";
 import { SurfaceCard } from "../../components/ui/SurfaceCard";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { teacherApi } from "../../lib/api/teacher";
 import { getAsanaThumbnailSource } from "../../lib/asanaImages";
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
   rowIndex: {
     color: COLORS.primary,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     width: 22,
     textAlign: "center",
   },
@@ -664,12 +664,12 @@ const styles = StyleSheet.create({
   gridFallback: {
     color: "#2D2421",
     fontSize: 28,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   gridName: {
     color: "#2D2421",
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     textAlign: "center",
     paddingTop: 2,
     paddingHorizontal: 2,
@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
     maxWidth: 60,
     zIndex: 2,
   },
-  gridCatText: { color: COLORS.white, fontSize: 9, fontWeight: "700" },
+  gridCatText: { color: COLORS.white, fontSize: 9, fontFamily: FONT.sansBold },
   muted: { ...TEXT.body, color: COLORS.textSecondary, lineHeight: 22 },
   inlinePrimary: {
     flexDirection: "row",
@@ -696,7 +696,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     marginTop: SPACING.md,
   },
-  inlinePrimaryText: { color: COLORS.white, fontSize: 14, fontWeight: "700" },
+  inlinePrimaryText: { color: COLORS.white, fontSize: 14, fontFamily: FONT.sansBold },
   shareRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -706,7 +706,7 @@ const styles = StyleSheet.create({
   },
   shareMiniHeader: {
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.textSecondary,
     marginBottom: 8,
   },
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
   headerShareCount: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   menuBackdrop: {
     flex: 1,
@@ -752,7 +752,7 @@ const styles = StyleSheet.create({
   menuItemText: {
     color: COLORS.text,
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   menuDivider: {
     height: StyleSheet.hairlineWidth,
@@ -777,7 +777,7 @@ const styles = StyleSheet.create({
   },
   segText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.textMuted,
     letterSpacing: 0.3,
   },
@@ -793,7 +793,7 @@ const styles = StyleSheet.create({
   shareGroupHeaderText: {
     ...TEXT.micro,
     color: COLORS.textSecondary,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     letterSpacing: 1.2,
     textTransform: "uppercase",
   },
@@ -805,7 +805,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: SPACING.sm,
   },
-  shareHeadTitle: { fontSize: 17, fontWeight: "800", color: COLORS.text },
+  shareHeadTitle: { fontSize: 17, fontFamily: FONT.sansBold, color: COLORS.text },
   shareHeadDesc: {
     ...TEXT.caption,
     color: COLORS.textSecondary,
@@ -823,7 +823,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(139, 92, 246, 0.4)",
   },
-  storyBtnText: { color: COLORS.primary, fontSize: 12, fontWeight: "700" },
+  storyBtnText: { color: COLORS.primary, fontSize: 12, fontFamily: FONT.sansBold },
   targetRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -841,7 +841,7 @@ const styles = StyleSheet.create({
   targetTag: {
     ...TEXT.micro,
     color: COLORS.primary,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     backgroundColor: "rgba(139, 92, 246, 0.12)",
     paddingHorizontal: 8,
     paddingVertical: 4,

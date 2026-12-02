@@ -32,6 +32,7 @@ import {
 import { storageAPI } from "../../lib/api/storage";
 import { formatValidDays } from "../../lib/format";
 import { RootStackParamList } from "../../navigation/types";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherMembershipPlans">;
@@ -511,14 +512,14 @@ const styles = StyleSheet.create({
   studioLine: {
     color: COLORS.textSecondary,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     marginBottom: SPACING.sm,
   },
   card: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: COLORS.surfaceDark,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: COLORS.border,
     padding: SPACING.lg,
@@ -528,19 +529,19 @@ const styles = StyleSheet.create({
   cardThumb: {
     width: 48,
     height: 48,
-    borderRadius: 10,
+    borderRadius: 12,
     marginRight: SPACING.md,
     backgroundColor: COLORS.surface,
   },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 8 },
-  planName: { color: COLORS.text, fontSize: 15, fontWeight: "800" },
+  planName: { color: COLORS.text, fontSize: 15, fontFamily: FONT.sansBold },
   typeChip: {
     backgroundColor: "rgba(139, 92, 246, 0.16)",
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  typeChipText: { color: COLORS.primary, fontSize: 11, fontWeight: "700" },
+  typeChipText: { color: COLORS.primary, fontSize: 11, fontFamily: FONT.sansBold },
   offChip: {
     backgroundColor: COLORS.surface,
     borderRadius: 999,
@@ -549,16 +550,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  offChipText: { color: COLORS.textMuted, fontSize: 11, fontWeight: "700" },
+  offChipText: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansBold },
   planSummary: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     marginTop: 5,
   },
   planPrice: {
     color: COLORS.text,
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     marginTop: 3,
   },
   cardActions: { flexDirection: "row", gap: 4, marginLeft: 8 },
@@ -566,7 +568,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     marginBottom: SPACING.sm,
     paddingHorizontal: 4,
   },
@@ -617,7 +619,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  stepperValueText: { color: COLORS.text, fontSize: 16, fontWeight: "700" },
+  stepperValueText: { color: COLORS.text, fontSize: 16, fontFamily: FONT.sansBold },
   infoBox: {
     backgroundColor: COLORS.surface,
     borderRadius: RADIUS.md,
@@ -628,7 +630,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: SPACING.md,
   },
-  infoBoxText: { color: COLORS.textSecondary, fontSize: 14 },
+  infoBoxText: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansRegular },
   activeToggle: {
     flexDirection: "row",
     alignItems: "center",
@@ -636,5 +638,5 @@ const styles = StyleSheet.create({
     marginTop: SPACING.md,
     paddingVertical: 8,
   },
-  activeToggleText: { color: COLORS.text, fontSize: 13, fontWeight: "600" },
+  activeToggleText: { color: COLORS.text, fontSize: 13, fontFamily: FONT.sansSemiBold },
 });

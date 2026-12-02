@@ -21,7 +21,7 @@ import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import {
   studentRoutinesApi,
@@ -244,6 +244,6 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontSize: 13,
   },
-  segmentTextActive: { color: COLORS.white, fontWeight: "700" as const },
+  segmentTextActive: { color: COLORS.white, fontFamily: FONT.sansBold },
   list: { paddingHorizontal: SPACING.gutter, paddingBottom: TAB_BAR_HEIGHT + 96 },
 });

@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 
 interface RenameDialogProps {
   visible: boolean;
@@ -95,7 +96,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 320,
     backgroundColor: COLORS.surface,
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -104,13 +105,14 @@ const styles = StyleSheet.create({
   title: {
     color: COLORS.text,
     fontSize: 15,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
   input: {
     backgroundColor: COLORS.surfaceDark,
     color: COLORS.text,
     fontSize: 14,
-    borderRadius: 10,
+    fontFamily: FONT.sansRegular,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderWidth: 1,
@@ -130,6 +132,6 @@ const styles = StyleSheet.create({
   },
   btnCancel: { backgroundColor: COLORS.surfaceDark },
   btnSave: { backgroundColor: COLORS.primary },
-  btnCancelText: { color: COLORS.text, fontWeight: "700", fontSize: 13 },
-  btnSaveText: { color: COLORS.white, fontWeight: "800", fontSize: 13 },
+  btnCancelText: { color: COLORS.text, fontFamily: FONT.sansBold, fontSize: 13 },
+  btnSaveText: { color: COLORS.white, fontFamily: FONT.sansBold, fontSize: 13 },
 });

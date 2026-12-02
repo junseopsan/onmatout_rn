@@ -3,6 +3,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 
 interface FormHeaderProps {
   title: string;
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: COLORS.surface,
   },
-  iconText: { color: COLORS.text, fontSize: 20, fontWeight: "500" },
+  iconText: { color: COLORS.text, fontSize: 20, fontFamily: FONT.sans },
   titlePill: {
     flex: 1,
     backgroundColor: COLORS.surface,
@@ -81,7 +82,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 38,
   },
-  titleText: { color: COLORS.text, fontSize: 15, fontWeight: "600" },
+  titleText: { color: COLORS.text, fontSize: 15, fontFamily: FONT.sansSemiBold },
   actionBtn: {
     height: 38,
     paddingHorizontal: SPACING.lg,
@@ -91,5 +92,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   actionBtnDisabled: { backgroundColor: COLORS.surface },
-  actionText: { color: COLORS.white, fontSize: 14, fontWeight: "700" },
+  actionText: { color: COLORS.white, fontSize: 14, fontFamily: FONT.sansBold },
 });

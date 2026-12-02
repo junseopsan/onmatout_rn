@@ -18,6 +18,7 @@ import { SPACING } from "../../constants/Design";
 import { teacherApi, type AttendanceWithClass } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
 import type { Attendance } from "../../types/teacher";
+import { FONT } from "../../constants/Typography";
 
 const DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -286,7 +287,7 @@ const styles = StyleSheet.create({
     marginHorizontal: SPACING.lg,
     marginBottom: SPACING.sm,
     backgroundColor: COLORS.surface,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: COLORS.border,
     paddingVertical: 14,
@@ -297,10 +298,10 @@ const styles = StyleSheet.create({
   rateValue: {
     color: COLORS.primary,
     fontSize: 26,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     fontVariant: ["tabular-nums"],
   },
-  rateLabel: { color: COLORS.textSecondary, fontSize: 11, fontWeight: "600" },
+  rateLabel: { color: COLORS.textSecondary, fontSize: 11, fontFamily: FONT.sansSemiBold },
   summaryDivider: {
     width: StyleSheet.hairlineWidth,
     alignSelf: "stretch",
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
     marginHorizontal: SPACING.lg,
     marginBottom: SPACING.md,
     backgroundColor: COLORS.surface,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: COLORS.border,
     padding: 14,
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
   trendTitle: {
     color: COLORS.textSecondary,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     marginBottom: 12,
   },
   trendBars: {
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
   trendCount: {
     color: COLORS.textMuted,
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     height: 12,
   },
   trendBarTrack: {
@@ -349,10 +350,10 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     minHeight: 3,
   },
-  trendLabel: { color: COLORS.textMuted, fontSize: 10, fontWeight: "600" },
+  trendLabel: { color: COLORS.textMuted, fontSize: 10, fontFamily: FONT.sansSemiBold },
   statBlock: { flex: 1, alignItems: "center", gap: 2 },
-  statValue: { fontSize: 16, fontWeight: "800", marginTop: 2 },
-  statLabel: { color: COLORS.textSecondary, fontSize: 10, fontWeight: "600" },
+  statValue: { fontSize: 16, fontFamily: FONT.sansBold, marginTop: 2 },
+  statLabel: { color: COLORS.textSecondary, fontSize: 10, fontFamily: FONT.sansSemiBold },
   list: { paddingHorizontal: SPACING.lg },
   row: {
     flexDirection: "row",
@@ -367,7 +368,7 @@ const styles = StyleSheet.create({
   },
   dot: { width: 6, height: 6, borderRadius: 3, alignSelf: "flex-start", marginTop: 5 },
   rowMain: { flex: 1, gap: 3 },
-  date: { color: COLORS.text, fontSize: 13, fontWeight: "700" },
+  date: { color: COLORS.text, fontSize: 13, fontFamily: FONT.sansBold },
   classLine: {
     flexDirection: "row",
     alignItems: "center",
@@ -377,12 +378,13 @@ const styles = StyleSheet.create({
   className: {
     color: COLORS.textSecondary,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     maxWidth: 150,
   },
   classTime: {
     color: COLORS.textMuted,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     fontVariant: ["tabular-nums"],
   },
   pill: {
@@ -390,11 +392,11 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 999,
   },
-  pillText: { fontSize: 11, fontWeight: "800" },
+  pillText: { fontSize: 11, fontFamily: FONT.sansBold },
   deductedMini: { flexDirection: "row", alignItems: "center", gap: 2 },
   deductedMiniText: {
     color: COLORS.primary,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
   },
 });

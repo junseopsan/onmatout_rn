@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -91,7 +92,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 4,
     paddingHorizontal: 4,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   rowActive: {
     backgroundColor: "rgba(139, 92, 246, 0.10)",
@@ -108,11 +109,12 @@ const styles = StyleSheet.create({
   title: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   subtitle: {
     color: COLORS.textMuted,
     fontSize: 11,
+    fontFamily: FONT.sansRegular,
     marginTop: 2,
   },
 });

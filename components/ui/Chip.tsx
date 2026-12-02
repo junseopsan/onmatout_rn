@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 
 interface ChipProps {
   label: string;
@@ -43,7 +44,7 @@ export function Chip({
         style={[
           size === "sm" ? styles.textSm : styles.textMd,
           active
-            ? { color: COLORS.white, fontWeight: "700" }
+            ? { color: COLORS.white, fontFamily: FONT.sansBold }
             : { color: COLORS.text },
         ]}
       >
@@ -73,6 +74,6 @@ const styles = StyleSheet.create({
     minHeight: 28,
     minWidth: 36,
   },
-  textSm: { fontSize: 12, fontWeight: "500" },
-  textMd: { fontSize: 14, fontWeight: "500" },
+  textSm: { fontSize: 12, fontFamily: FONT.sans },
+  textMd: { fontSize: 14, fontFamily: FONT.sans },
 });

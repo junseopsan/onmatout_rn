@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import React from "react";
 import { StyleSheet, Text, View, ViewStyle } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 const AVATAR_COLORS = [
   "#8B5CF6", // primary
@@ -66,7 +67,7 @@ export function Avatar({
         style,
       ]}
     >
-      <Text style={[styles.text, { fontSize: size * 0.4 }]}>{initial}</Text>
+      <Text style={[styles.text, { fontSize: size * 0.4, fontFamily: FONT.sansRegular }]}>{initial}</Text>
     </View>
   );
 }
@@ -78,6 +79,6 @@ const styles = StyleSheet.create({
   },
   text: {
     color: COLORS.white,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
 });

@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { FONT } from "../constants/Typography";
 
 interface Props {
   children: ReactNode;
@@ -111,13 +112,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: "#ffffff",
     marginBottom: 12,
     textAlign: "center",
   },
   message: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: "#cccccc",
     marginBottom: 24,
     textAlign: "center",
@@ -132,7 +134,7 @@ const styles = StyleSheet.create({
   },
   detailsTitle: {
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     color: "#ffffff",
     marginTop: 8,
     marginBottom: 4,
@@ -152,7 +154,7 @@ const styles = StyleSheet.create({
   buttonText: {
     color: "#ffffff",
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
 });
 

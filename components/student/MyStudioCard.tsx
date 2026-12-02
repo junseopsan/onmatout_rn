@@ -11,6 +11,7 @@ import { studentBookingApi, type MyMembershipInfo } from "../../lib/api/studentB
 import { RootStackParamList } from "../../navigation/types";
 import { ConnectTeacherSheet } from "./ConnectTeacherSheet";
 import { StudentStudioSwitcher } from "./StudentStudioSwitcher";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -128,9 +129,9 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   rowMuted: { paddingVertical: SPACING.md },
-  connectText: { flex: 1, color: COLORS.textSecondary, fontSize: 13 },
+  connectText: { flex: 1, color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular },
   left: { flex: 1, flexDirection: "row", alignItems: "center", gap: SPACING.sm, minWidth: 0 },
-  pass: { color: COLORS.text, fontSize: 14, fontWeight: "700", flexShrink: 0 },
+  pass: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansBold, flexShrink: 0 },
   qrBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -141,5 +142,5 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
   },
   qrBtnDone: { backgroundColor: "transparent", borderWidth: 1, borderColor: COLORS.primary },
-  qrText: { color: COLORS.white, fontSize: 13, fontWeight: "700" },
+  qrText: { color: COLORS.white, fontSize: 13, fontFamily: FONT.sansBold },
 });

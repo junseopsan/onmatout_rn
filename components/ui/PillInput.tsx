@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 
 interface PillInputProps extends Omit<TextInputProps, "style"> {
   label?: string;
@@ -87,17 +88,17 @@ const styles = StyleSheet.create({
   label: {
     color: COLORS.text,
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     marginBottom: SPACING.sm,
     paddingHorizontal: 4,
   },
   required: {
     color: COLORS.error,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   box: {
     backgroundColor: COLORS.surface,
-    borderRadius: 10,
+    borderRadius: 12,
     paddingHorizontal: SPACING.lg,
     paddingVertical: Platform.OS === "ios" ? 12 : 8,
     borderWidth: 1.5,
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
   },
   boxMulti: {
     backgroundColor: COLORS.surface,
-    borderRadius: 10,
+    borderRadius: 12,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     minHeight: 90,
@@ -120,26 +121,29 @@ const styles = StyleSheet.create({
   suffix: {
     color: COLORS.textSecondary,
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
     marginLeft: 6,
   },
   input: {
     color: COLORS.text,
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     lineHeight: 20,
     height: 24,
     padding: 0,
   },
-  inputMulti: { color: COLORS.text, fontSize: 16, padding: 0, minHeight: 60 },
+  inputMulti: { color: COLORS.text, fontSize: 16, fontFamily: FONT.sansRegular, padding: 0, minHeight: 60 },
   hint: {
     color: COLORS.textSecondary,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     marginTop: SPACING.xs,
     paddingHorizontal: 4,
   },
   error: {
     color: COLORS.error,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     marginTop: SPACING.xs,
     paddingHorizontal: 4,
   },

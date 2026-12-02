@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
-import { TEXT } from "../../constants/Typography";
+import { FONT, TEXT } from "../../constants/Typography";
 import { SerifTitle } from "./SerifTitle";
 
 type Trailing =
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   backGlyph: {
     color: COLORS.text,
     fontSize: 36,
-    fontWeight: "300",
+    fontFamily: FONT.sansRegular,
     lineHeight: 36,
     marginTop: -4,
   },
@@ -189,6 +189,7 @@ const styles = StyleSheet.create({
   titleSerif: {
     textAlign: "center",
     fontSize: 18,
+    fontFamily: FONT.sansRegular,
   },
   titleSans: {
     ...TEXT.uiTitle,
@@ -206,7 +207,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontFamily: FONT.sansBold,
     color: COLORS.primary,
     letterSpacing: 0.2,
   },

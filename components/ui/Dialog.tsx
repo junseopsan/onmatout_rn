@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 interface DialogButton {
   text: string;
@@ -172,13 +173,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: "bold",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
     textAlign: "center",
     marginBottom: 8,
   },
   message: {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     textAlign: "center",
     lineHeight: 24,
@@ -211,16 +213,16 @@ const styles = StyleSheet.create({
   defaultButtonText: {
     color: "white",
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
   cancelButtonText: {
     color: COLORS.text,
     fontSize: 16,
-    fontWeight: "500",
+    fontFamily: FONT.sans,
   },
   destructiveButtonText: {
     color: "white",
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: FONT.sansSemiBold,
   },
 });

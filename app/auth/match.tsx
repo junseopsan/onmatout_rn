@@ -19,6 +19,7 @@ import { COLORS } from "../../constants/Colors";
 import { useAuth } from "../../hooks/useAuth";
 import { isStudioInviteCode, studentApi } from "../../lib/api/student";
 import { RootStackParamList } from "../../navigation/types";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -158,13 +159,14 @@ const styles = StyleSheet.create({
   title: {
     color: COLORS.text,
     fontSize: 24,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     marginTop: 8,
     marginBottom: 8,
   },
   subtitle: {
     color: COLORS.textSecondary,
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     lineHeight: 20,
     marginBottom: 24,
   },
@@ -179,15 +181,16 @@ const styles = StyleSheet.create({
   cardEyebrow: {
     color: COLORS.textSecondary,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     marginBottom: 4,
   },
   cardName: {
     color: COLORS.text,
     fontSize: 20,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     marginBottom: 4,
   },
-  cardMeta: { color: COLORS.textSecondary, fontSize: 13 },
+  cardMeta: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular },
   qrPrimary: {
     flexDirection: "row",
     alignItems: "center",
@@ -197,12 +200,12 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: COLORS.primary,
   },
-  qrPrimaryText: { color: COLORS.white, fontSize: 16, fontWeight: "800" },
+  qrPrimaryText: { color: COLORS.white, fontSize: 16, fontFamily: FONT.sansBold },
   matchSection: { marginTop: 24 },
   sectionLabel: {
     color: COLORS.textSecondary,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     letterSpacing: 0.5,
     marginBottom: 10,
   },
@@ -213,11 +216,11 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 24,
   },
-  connectingText: { color: COLORS.textSecondary, fontSize: 14 },
+  connectingText: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansRegular },
   skipBtn: {
     alignItems: "center",
     paddingVertical: 16,
     marginTop: 20,
   },
-  skipText: { color: COLORS.textSecondary, fontSize: 14 },
+  skipText: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansRegular },
 });

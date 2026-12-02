@@ -8,6 +8,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 type Variant = "primary" | "secondary" | "outline" | "destructive";
 type Size = "small" | "medium" | "large";
@@ -133,7 +134,7 @@ export const Button: React.FC<ButtonProps> = ({
             style={[
               {
                 fontSize: s.fontSize,
-                fontWeight: "700",
+                fontFamily: FONT.sansBold,
                 color: textColor,
                 textAlign: "center",
               },

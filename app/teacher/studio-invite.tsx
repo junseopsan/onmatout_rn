@@ -19,6 +19,7 @@ import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { usePivotStudios } from "../../hooks/usePivotStudios";
 import { RootStackParamList } from "../../navigation/types";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -97,6 +98,7 @@ const styles = StyleSheet.create({
   subtitle: {
     color: COLORS.textSecondary,
     fontSize: 14,
+    fontFamily: FONT.sansRegular,
     lineHeight: 20,
     marginBottom: SPACING.lg,
   },
@@ -109,6 +111,7 @@ const styles = StyleSheet.create({
   qrHint: {
     color: COLORS.textSecondary,
     fontSize: 13,
+    fontFamily: FONT.sansRegular,
     marginTop: SPACING.md,
     textAlign: "center",
   },
@@ -123,5 +126,5 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.primary,
   },
-  shareText: { color: COLORS.white, fontSize: 15, fontWeight: "700" },
+  shareText: { color: COLORS.white, fontSize: 15, fontFamily: FONT.sansBold },
 });

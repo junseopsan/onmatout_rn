@@ -28,6 +28,7 @@ import { usePivotStudios } from "../../hooks/usePivotStudios";
 import { pivotStudioApi } from "../../lib/api/pivotStudio";
 import { storageAPI } from "../../lib/api/storage";
 import { RootStackParamList } from "../../navigation/types";
+import { FONT } from "../../constants/Typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherStudioForm">;
@@ -632,7 +633,7 @@ export default function TeacherStudioFormScreen() {
                 <Text
                   style={[
                     styles.timeCellText,
-                    selected && { color: COLORS.primary, fontWeight: "800" },
+                    selected && { color: COLORS.primary, fontFamily: FONT.sansBold },
                   ]}
                 >
                   {t}
@@ -772,7 +773,7 @@ const styles = StyleSheet.create({
   },
   bigLabel: {
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
     color: COLORS.text,
     letterSpacing: 0,
     textTransform: "none",
@@ -793,9 +794,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  dayBadgeText: { fontSize: 14, fontWeight: "700" },
+  dayBadgeText: { fontSize: 14, fontFamily: FONT.sansBold },
   timeChips: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
-  tilde: { color: COLORS.textMuted, fontSize: 14 },
+  tilde: { color: COLORS.textMuted, fontSize: 14, fontFamily: FONT.sansRegular },
   timeChip: {
     flex: 1,
     flexDirection: "row",
@@ -808,7 +809,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  timeChipText: { color: COLORS.text, fontSize: 14, fontWeight: "700" },
+  timeChipText: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansBold },
   closedChip: {
     flex: 1,
     flexDirection: "row",
@@ -822,7 +823,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderDark,
     borderStyle: "dashed",
   },
-  closedChipText: { color: COLORS.textMuted, fontSize: 13, fontWeight: "700" },
+  closedChipText: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sansBold },
   dayToggle: {
     minWidth: 52,
     alignItems: "center",
@@ -841,7 +842,7 @@ const styles = StyleSheet.create({
   dayToggleText: {
     color: COLORS.textSecondary,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FONT.sansBold,
   },
   dayToggleTextOn: { color: COLORS.primary },
   timeGrid: {
@@ -863,7 +864,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(139, 92, 246, 0.12)",
     borderColor: COLORS.primary,
   },
-  timeCellText: { color: COLORS.text, fontSize: 14, fontWeight: "700" },
+  timeCellText: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansBold },
   qnaRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -873,10 +874,11 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     padding: SPACING.lg,
   },
-  qnaTitle: { color: COLORS.text, fontSize: 15, fontWeight: "700" },
+  qnaTitle: { color: COLORS.text, fontSize: 15, fontFamily: FONT.sansBold },
   qnaDesc: {
     color: COLORS.textSecondary,
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     lineHeight: 17,
     marginTop: 4,
   },

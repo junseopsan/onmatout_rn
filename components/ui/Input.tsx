@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Text, TextInput, TextStyle, View, ViewStyle } from "react-native";
 import { COLORS } from "../../constants/Colors";
+import { FONT } from "../../constants/Typography";
 
 interface InputProps {
   label?: string;
@@ -42,7 +43,7 @@ export const Input: React.FC<InputProps> = ({
 
   const labelStyle: TextStyle = {
     fontSize: 14,
-    fontWeight: "500" as const,
+    fontFamily: FONT.sans,
     color: COLORS.text,
     marginBottom: 8,
   };
@@ -63,12 +64,14 @@ export const Input: React.FC<InputProps> = ({
 
   const textInputStyle: TextStyle = {
     fontSize: 16,
+    fontFamily: FONT.sansRegular,
     color: disabled ? COLORS.textSecondary : COLORS.text,
     ...inputStyle,
   };
 
   const errorStyle: TextStyle = {
     fontSize: 12,
+    fontFamily: FONT.sansRegular,
     lineHeight: 16,
     color: COLORS.error,
     marginTop: 4,
