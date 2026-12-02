@@ -13,7 +13,7 @@
 //          SUPABASE_ANON_KEY (선택)
 //
 // 모델: Embedding = text-embedding-3-small (1536-dim)
-//      LLM       = gpt-4o-mini
+//      LLM       = gpt-4o-mini (기존 질문 답변), COACH_MODEL (코치, 기본 gpt-4.1)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -26,6 +26,9 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const EMBED_MODEL = "text-embedding-3-small";
 const EMBED_DIM = 1536;
 const LLM_MODEL = "gpt-4o-mini";
+// 코치(기록 기반 답변, 기록 한마디)는 안전 지시를 더 잘 지키는 상위 모델을 쓴다.
+// 그 모델을 쓸 수 없으면(이름 변경, 권한 등) 기본 모델로 한 번 더 시도한다.
+const COACH_MODEL = Deno.env.get("COACH_MODEL") ?? "gpt-4.1";
 const MAX_TOKENS = 800;
 const MATCH_THRESHOLD = 0.3;
 const MATCH_COUNT = 6;
@@ -187,17 +190,34 @@ const describeRecords = async (admin: any, rows: PracticeRow[]): Promise<string[
   });
 };
 
-const chat = async (messages: { role: string; content: string }[], maxTokens: number): Promise<string> => {
+const chat = async (
+  messages: { role: string; content: string }[],
+  maxTokens: number,
+  model: string = LLM_MODEL,
+): Promise<string> => {
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENAI_API_KEY}` },
-    body: JSON.stringify({ model: LLM_MODEL, max_tokens: maxTokens, messages }),
+    body: JSON.stringify({ model, max_tokens: maxTokens, messages }),
   });
   if (!r.ok) throw new Error(`llm failed (${r.status}): ${await r.text()}`);
   const j = await r.json();
   const text = j?.choices?.[0]?.message?.content ?? "";
   if (!text) throw new Error("empty answer");
   return text;
+};
+
+// 코치용: 상위 모델로 답하고, 실패하면 기본 모델로 다시 시도한다. 어떤 모델이 답했는지도 돌려준다.
+const coachChat = async (
+  messages: { role: string; content: string }[],
+  maxTokens: number,
+): Promise<{ text: string; model: string }> => {
+  try {
+    return { text: await chat(messages, maxTokens, COACH_MODEL), model: COACH_MODEL };
+  } catch (e) {
+    console.warn(`coach model ${COACH_MODEL} failed, falling back:`, e instanceof Error ? e.message : e);
+    return { text: await chat(messages, maxTokens, LLM_MODEL), model: LLM_MODEL };
+  }
 };
 
 const json = (body: unknown, status = 200) =>
@@ -359,7 +379,7 @@ Deno.serve(async (req) => {
       const lines = await describeRecords(admin, [rec as PracticeRow, ...((before ?? []) as PracticeRow[])]);
       // 이 기록의 통증만 본다 (기록 한마디는 그 날 기록에 대한 말이므로)
       const pains = painParts([rec as PracticeRow], "0000-00-00");
-      const raw = await chat(
+      const { text: raw, model: usedModel } = await coachChat(
         [
           { role: "system", content: RECORD_COMMENT_PROMPT + painInstruction(pains) },
           {
@@ -374,7 +394,7 @@ Deno.serve(async (req) => {
         .from("practice_records")
         .update({ ai_comment: comment.trim(), ai_comment_at: new Date().toISOString() })
         .eq("id", recordId);
-      return json({ comment: comment.trim() });
+      return json({ comment: comment.trim(), model: usedModel });
     }
 
     const coach = body?.coach === true;
@@ -424,6 +444,7 @@ Deno.serve(async (req) => {
 
     // 3) 답변. 코치 모드면 최근 수련 기록과 이 대화의 앞선 문답을 함께 준다.
     let answer: string;
+    let usedModel = LLM_MODEL;
     if (coach) {
       const { data: recs } = await adminClient
         .from("practice_records")
@@ -451,7 +472,7 @@ Deno.serve(async (req) => {
           ]);
       }
       const context = docs.map((d, i) => `[${i + 1}] ${d.title}\n${d.content}`).join("\n\n---\n\n");
-      const raw = await chat(
+      const coached = await coachChat(
         [
           { role: "system", content: COACH_SYSTEM_PROMPT + painInstruction(pains) },
           {
@@ -463,7 +484,8 @@ Deno.serve(async (req) => {
         ],
         MAX_TOKENS,
       );
-      answer = plain(raw) + painNotice(pains);
+      usedModel = coached.model;
+      answer = plain(coached.text) + painNotice(pains);
     } else {
       answer = await generateAnswer(question, docs);
     }
@@ -508,6 +530,7 @@ Deno.serve(async (req) => {
         safety_notice_required: flags.safety_notice_required,
         should_recommend_teacher: flags.should_recommend_teacher,
         log_id: logRow?.id ?? null,
+        model: usedModel,
       }),
       {
         status: 200,
