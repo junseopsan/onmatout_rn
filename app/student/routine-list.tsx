@@ -28,6 +28,7 @@ import {
 } from "../../lib/api/routines-student";
 import { haptics } from "../../lib/haptics";
 import { RootStackParamList } from "../../navigation/types";
+import { useRoles } from "../../hooks/useRoles";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -36,6 +37,7 @@ type Tab = "shared" | "discover";
 export default function StudentRoutineListScreen() {
   const navigation = useNavigation<Nav>();
   const { user } = useAuth();
+  const { isTeacher } = useRoles();
   const [tab, setTab] = useState<Tab>("discover");
   const collapsing = useCollapsingTop(true);
   const [shared, setShared] = useState<RoutineSummary[]>([]);
@@ -111,6 +113,14 @@ export default function StudentRoutineListScreen() {
             setTab("shared");
           }}
         />
+        {isTeacher ? (
+          <SegmentTab
+            label="공유 관리"
+            icon="paper-plane"
+            active={false}
+            onPress={() => navigation.navigate("TeacherRoutineList")}
+          />
+        ) : null}
       </View>
       </CollapsingTop>
 

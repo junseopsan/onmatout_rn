@@ -52,6 +52,7 @@ import { yogaTalkApi, type ThreadSummary } from "../../lib/api/yogaTalk";
 import { supabase } from "../../lib/supabase";
 import { RootStackParamList } from "../../navigation/types";
 import { timeAgo } from "../../lib/utils/date";
+import { StudioSwitcher } from "../../components/teacher/StudioSwitcher";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Filter =
@@ -76,6 +77,16 @@ export default function YogaTalkThreadListScreen() {
 
   const headerActions = (
     <View style={styles.headerActions}>
+      {isTeacher ? (
+        <TouchableOpacity
+          onPress={() => navigation.navigate("TeacherStudioHome")}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={styles.newBtn}
+          accessibilityLabel="수련생 관리"
+        >
+          <Ionicons name="people-outline" size={22} color={COLORS.text} />
+        </TouchableOpacity>
+      ) : null}
       {isTeacher && activeStudio ? (
         <TouchableOpacity
           onPress={() =>
@@ -786,7 +797,7 @@ export default function YogaTalkThreadListScreen() {
     return (
       <View style={styles.safe}>
         <CollapsingTop collapsing={collapsing}>
-          <PageHeader trailingSlot={headerActions} />
+          <PageHeader eyebrowSlot={isTeacher ? <StudioSwitcher /> : undefined} trailingSlot={headerActions} />
         </CollapsingTop>
         <ActivityIndicator color={COLORS.primary} style={{ marginTop: collapsing.topH + 80 }} />
       </View>
@@ -799,7 +810,7 @@ export default function YogaTalkThreadListScreen() {
     <View style={styles.safe}>
       {/* 헤더와 필터 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-        <PageHeader trailingSlot={headerActions} />
+        <PageHeader eyebrowSlot={isTeacher ? <StudioSwitcher /> : undefined} trailingSlot={headerActions} />
         {filterBar}
       </CollapsingTop>
 

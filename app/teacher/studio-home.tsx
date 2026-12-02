@@ -14,8 +14,7 @@ import { MembersBody } from "./members-body";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-// 내 요가원 (선생님 계정 전용) — 수련 탭, 설정에서 들어오는 화면.
-// 수련생 명단, 공유용 시퀀스, 초대를 모아 둔다.
+// 수련생 관리 (선생님 계정 전용): 요가톡 탭과 설정에서 들어온다. 수련생 명단과 초대.
 export default function TeacherStudioHomeScreen() {
   const navigation = useNavigation<Nav>();
   const { activeStudio } = usePivotStudios();
@@ -25,18 +24,10 @@ export default function TeacherStudioHomeScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <DetailHeader
-        title="내 요가원"
+        title="수련생"
         onBack={() => navigation.goBack()}
         trailingSlot={
           <View style={styles.headerActions}>
-            <TouchableOpacity
-              style={styles.headerIconBtn}
-              onPress={() => navigation.navigate("TeacherRoutineList")}
-              hitSlop={hit}
-              accessibilityLabel="공유용 시퀀스"
-            >
-              <Ionicons name="list-outline" size={22} color={COLORS.text} />
-            </TouchableOpacity>
             {activeStudio ? (
               <TouchableOpacity
                 style={styles.headerIconBtn}

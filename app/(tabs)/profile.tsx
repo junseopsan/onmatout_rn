@@ -26,7 +26,6 @@ import { SPACING } from "../../constants/Design";
 import { FONT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { useProfileStats } from "../../hooks/useDashboard";
-import { useRoles } from "../../hooks/useRoles";
 import { addDays, kstDateString, kstToday } from "../../lib/utils/date";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
@@ -35,7 +34,6 @@ export default function ProfileScreen() {
   const collapsing = useCollapsingTop(true);
   const { isAuthenticated, loading } = useAuth();
   const { user } = useAuthStore();
-  const { isTeacher } = useRoles();
   const queryClient = useQueryClient();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -145,17 +143,6 @@ export default function ProfileScreen() {
       <View style={styles.header}>
         <MyStudioCard />
         <View style={styles.headerButtons}>
-          {/* 선생님 계정만: 내가 운영하는 요가원 관리로 이동 */}
-          {isTeacher ? (
-            <TouchableOpacity
-              style={[styles.settingsButton, styles.studioButton]}
-              activeOpacity={0.85}
-              onPress={() => navigation.navigate("TeacherStudioHome")}
-              accessibilityLabel="내 요가원 관리"
-            >
-              <Ionicons name="business" size={18} color={COLORS.primary} />
-            </TouchableOpacity>
-          ) : null}
           <NotificationBell />
           <TouchableOpacity
             style={styles.settingsButton}
@@ -359,10 +346,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.gutter,
     paddingTop: SPACING.sm,
     paddingBottom: SPACING.lg,
-  },
-  studioButton: {
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
-    borderColor: "rgba(139, 92, 246, 0.4)",
   },
   headerButtons: {
     flexDirection: "row",

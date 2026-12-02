@@ -507,9 +507,9 @@ export default function SettingsScreen() {
                 onPress={() => navigation.navigate("TeacherStudioHome" as any)}
               >
                 <View style={styles.settingContent}>
-                  <Text style={styles.settingText}>내 요가원</Text>
+                  <Text style={styles.settingText}>수련생 관리</Text>
                   <Text style={styles.settingDescription}>
-                    수련생을 관리하고 초대해요.
+                    수련생 명단을 보고 초대해요. 요가톡 탭에서도 들어갈 수 있어요.
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
@@ -712,7 +712,7 @@ export default function SettingsScreen() {
             </View>
 
             <Text style={styles.tInfoNote}>
-              선생님이 되면 &quot;내 요가원&quot;에서 요가원 정보를 등록하고
+              선생님이 되면 요가원 정보를 등록하고 요가톡 탭에서
               수련생을 초대할 수 있어요.
             </Text>
 
