@@ -29,6 +29,9 @@ import { useRoles } from "../../hooks/useRoles";
 import { yogaAIApi, type YogaAskResponse } from "../../lib/api/yogaAI";
 import { RootStackParamList } from "../../navigation/types";
 import { shortDate } from "../../lib/utils/date";
+import { SendBodySummarySheet } from "../../components/record/SendBodySummarySheet";
+import { useStudentStudios } from "../../hooks/useStudentStudios";
+import { Button } from "../../components/ui/Button";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "YogaAiAssistant">;
@@ -174,6 +177,8 @@ export default function YogaTalkAiAssistantScreen() {
   const route = useRoute<R>();
   const { user } = useAuth();
   const { isTeacher } = useRoles();
+  const { memberships } = useStudentStudios();
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const initialQuestion = route.params?.initialQuestion;
   // 진입할 때마다 시간대/역할 기반으로 셔플된 추천 질문 4개
   const suggestions = useMemo(
@@ -453,6 +458,15 @@ export default function YogaTalkAiAssistantScreen() {
                   </TouchableOpacity>
                 ))}
               </View>
+              {memberships.length > 0 ? (
+                <Button
+                  title="최근 몸 상태를 선생님께 보내기"
+                  variant="secondary"
+                  onPress={() => setSummaryOpen(true)}
+                  prefix={<Ionicons name="paper-plane-outline" size={16} color={COLORS.text} />}
+                  style={{ alignSelf: "stretch", marginTop: SPACING.md }}
+                />
+              ) : null}
               <View style={styles.disclaimerRow}>
                 <Ionicons
                   name="information-circle-outline"
@@ -644,6 +658,13 @@ export default function YogaTalkAiAssistantScreen() {
         initialValue={renameDraft}
         onCancel={() => setRenamingSession(null)}
         onSubmit={submitRename}
+      />
+      <SendBodySummarySheet
+        visible={summaryOpen}
+        onClose={() => setSummaryOpen(false)}
+        onSent={(threadId, studioName) =>
+          navigation.navigate("YogaTalkThread", { threadId, peerName: studioName })
+        }
       />
     </SafeAreaView>
   );
