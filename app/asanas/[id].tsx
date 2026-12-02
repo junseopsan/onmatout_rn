@@ -357,11 +357,33 @@ export default function AsanaDetailScreen() {
 
         {/* 내용 영역 */}
         <YStack padding="$6" backgroundColor={COLORS.background}>
-          <XStack alignItems="center" gap="$1" marginBottom="$4">
-            <Ionicons name="copy-outline" size={12} color={COLORS.textMuted} />
-            <Text fontSize={12} color={COLORS.textMuted}>
-              이름이나 의미를 탭하면 복사돼요
-            </Text>
+          <XStack alignItems="center" justifyContent="space-between" marginBottom="$3">
+            <XStack alignItems="center" gap="$1" flex={1}>
+              <Ionicons name="copy-outline" size={12} color={COLORS.textMuted} />
+              <Text fontSize={12} color={COLORS.textMuted}>
+                이름이나 의미를 탭하면 복사돼요
+              </Text>
+            </XStack>
+            {/* AI 에게 이 동작 묻기: 누르면 대화 시트가 열린다 */}
+            {asana?.sanskrit_name_kr ? (
+              <XStack
+                alignItems="center"
+                gap={4}
+                paddingHorizontal={11}
+                height={32}
+                borderRadius={16}
+                backgroundColor={COLORS.primary}
+                pressStyle={{ opacity: 0.8 }}
+                onPress={openCoach}
+                accessibilityRole="button"
+                accessibilityLabel="AI에게 이 동작 물어보기"
+              >
+                <Ionicons name="sparkles" size={13} color={COLORS.white} />
+                <Text fontSize={13} fontWeight="800" color={COLORS.white}>
+                  AI
+                </Text>
+              </XStack>
+            ) : null}
           </XStack>
 
           {/* 제목 섹션 */}
@@ -382,40 +404,18 @@ export default function AsanaDetailScreen() {
               >
                 {asana?.sanskrit_name_kr || "아사나"}
               </Text>
-              <YStack alignItems="flex-end" gap="$2">
-                {/* AI 에게 이 동작 묻기: 누르면 대화 시트가 열린다 */}
-                {asana?.sanskrit_name_kr ? (
-                  <XStack
-                    alignItems="center"
-                    gap={4}
-                    paddingHorizontal={11}
-                    height={32}
-                    borderRadius={16}
-                    backgroundColor={COLORS.primary}
-                    pressStyle={{ opacity: 0.8 }}
-                    onPress={openCoach}
-                    accessibilityRole="button"
-                    accessibilityLabel="AI에게 이 동작 물어보기"
-                  >
-                    <Ionicons name="sparkles" size={13} color={COLORS.white} />
-                    <Text fontSize={13} fontWeight="800" color={COLORS.white}>
-                      AI
-                    </Text>
-                  </XStack>
-                ) : null}
-                <XStack
-                  backgroundColor="transparent"
-                  paddingHorizontal="$4"
-                  paddingVertical="$2"
-                  borderRadius="$3"
-                  borderWidth={1.5}
-                  borderColor="$text"
-                >
-                  <Text fontSize={14} fontWeight="800" color="$text">
-                    {getLevelText(asana?.level || "1")}
-                  </Text>
-                </XStack>
-              </YStack>
+              <XStack
+                backgroundColor="transparent"
+                paddingHorizontal="$4"
+                paddingVertical="$2"
+                borderRadius="$3"
+                borderWidth={1.5}
+                borderColor="$text"
+              >
+                <Text fontSize={14} fontWeight="800" color="$text">
+                  {getLevelText(asana?.level || "1")}
+                </Text>
+              </XStack>
             </XStack>
 
             <Text
