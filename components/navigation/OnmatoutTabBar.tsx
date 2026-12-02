@@ -106,13 +106,13 @@ export function OnmatoutTabBar({ state, descriptors, navigation }: BottomTabBarP
     >
       {/* 유리 배경 — 뒤 콘텐츠가 흐리게 비친다. 그 위 옅은 어둠으로 글자 대비 유지. 안드로이드는 반투명 색만 */}
       {Platform.OS === "ios" ? (
-        <BlurView pointerEvents="none" intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
+        <BlurView pointerEvents="none" intensity={60} tint="dark" style={StyleSheet.absoluteFill} />
       ) : null}
       <View
         pointerEvents="none"
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: Platform.OS === "ios" ? "rgba(10, 10, 10, 0.45)" : "rgba(23, 23, 23, 0.92)" },
+          { backgroundColor: Platform.OS === "ios" ? "rgba(10, 10, 10, 0.78)" : "rgba(23, 23, 23, 0.92)" },
         ]}
       />
       {/* 활성 칩 — 아이템보다 뒤에 그린다 */}
