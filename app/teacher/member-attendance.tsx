@@ -218,6 +218,11 @@ export default function TeacherMemberAttendanceScreen() {
                     {classTimeFor(a) ? (
                       <Text style={styles.classTime}>{classTimeFor(a)}</Text>
                     ) : null}
+                    {!a.classes ? (
+                      <Text style={styles.classTime}>
+                        {(a as any).source === "student_qr" ? "QR 출석" : "선생님이 출석 처리"}
+                      </Text>
+                    ) : null}
                   </View>
                 </View>
                 <View

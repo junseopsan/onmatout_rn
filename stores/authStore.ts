@@ -1,742 +1,393 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import type { Session } from "@supabase/supabase-js";
 import { create } from "zustand";
 import { authAPI } from "../lib/api/auth";
 import { userAPI } from "../lib/api/user";
-import { getCurrentSession, getCurrentUser, supabase } from "../lib/supabase";
+import { unregisterPushTokenForDevice } from "../lib/pushTokens";
+import { queryClient } from "../lib/queryClient";
+import { supabase } from "../lib/supabase";
 import {
   AuthState,
   EmailLoginCredentials,
   LoginCredentials,
   User,
+  UserProfile,
   VerifyCredentials,
 } from "../types/auth";
 import { useRoleStore } from "./roleStore";
 import { useStudentStudioStore } from "./studentStudioStore";
 import { useStudioStore } from "./studioStore";
 
+// 로그인 상태의 기준은 Supabase 세션 하나뿐이다 (supabase-js 가 기기에 저장하고 스스로 갱신한다).
+// 이 스토어는 그 세션을 따라가며 화면에 필요한 값(user, 프로필)만 들고 있는다.
+//  - 초기화는 앱 전체에서 한 번만 돈다 (initialize 를 여러 번 불러도 같은 작업을 기다린다).
+//  - 세션이 사라지면(SIGNED_OUT, 토큰 만료) 바로 로그아웃 상태가 된다.
+//  - 프로필은 따로 캐시해 두어, 통신이 느려도 시작 화면에서 이름이 바로 보인다.
+
+/** found: 닉네임 있는 프로필 / missing: 프로필이나 닉네임이 없음(신규) / error: 조회 실패(알 수 없음) */
+export type ProfileStatus = "unknown" | "found" | "missing" | "error";
+
+const PROFILE_CACHE_KEY = "auth.profile.v1";
+// 예전 버전이 세션과 사용자를 따로 복사해 두던 키. 더 쓰지 않으며 보이면 지운다.
+const LEGACY_KEYS = ["user", "session"];
+const INIT_TIMEOUT_MS = 8000;
+
 interface AuthStore extends AuthState {
-  // Additional state
+  /** 첫 세션 확인이 끝났는가 (끝나기 전에는 loading 이 true) */
+  initialized: boolean;
+  profileStatus: ProfileStatus;
   phoneNumber: string | null;
 
-  // Actions
   initialize: () => Promise<void>;
   setUser: (user: User | null) => void;
-  setSession: (session: any | null) => void;
+  setSession: (session: Session | null) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   clearError: () => void;
-  setPhoneNumber: (phone: string) => void;
-  resetAuth: () => void;
-  clearSession: () => Promise<void>;
-  clearUser: () => void;
   signOut: () => Promise<void>;
+  /** signOut 과 같다 (회원 탈퇴 뒤 정리 등 예전 호출부 호환) */
+  clearSession: () => Promise<void>;
   signInWithEmail: (credentials: EmailLoginCredentials) => Promise<boolean>;
   signInWithPhone: (credentials: LoginCredentials) => Promise<boolean>;
   verifyOTP: (credentials: VerifyCredentials) => Promise<boolean>;
   saveUserProfile: (nickname: string) => Promise<boolean>;
-  getUserProfile: () => Promise<any>;
+  getUserProfile: () => Promise<UserProfile | null>;
+  /** 서버에서 프로필을 다시 읽어 profileStatus 를 갱신한다 */
+  refreshProfile: () => Promise<ProfileStatus>;
 }
 
-export const useAuthStore = create<AuthStore>((set, get) => ({
-  // Initial state
-  user: null,
-  session: null,
-  loading: true,
-  error: null,
-  phoneNumber: null,
+const hasNickname = (p: Partial<UserProfile> | null | undefined) =>
+  !!p?.name && p.name.trim() !== "" && p.name !== "null";
 
-  // Actions
-  saveUserProfile: async (nickname: string) => {
+type ProfileResult =
+  | { status: "found"; profile: UserProfile }
+  | { status: "missing" }
+  | { status: "error" };
+
+// 조회 실패와 "프로필 없음"을 구분한다. 구분하지 않으면 통신이 잠깐 끊긴 기존 회원을
+// 신규 회원으로 보고 닉네임을 새로 만들어 덮어쓰게 된다.
+async function fetchProfile(userId: string): Promise<ProfileResult> {
+  try {
+    const { data, error } = await supabase
+      .from("user_profiles")
+      .select("*")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error) return { status: "error" };
+    if (!data || !hasNickname(data)) return { status: "missing" };
+    return { status: "found", profile: data as UserProfile };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+async function readProfileCache(userId: string): Promise<UserProfile | null> {
+  try {
+    const raw = await AsyncStorage.getItem(PROFILE_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { userId: string; profile: UserProfile };
+      return parsed.userId === userId && hasNickname(parsed.profile) ? parsed.profile : null;
+    }
+    // 예전 버전의 "user" 복사본에 프로필이 있으면 한 번만 이어받는다
+    const legacy = await AsyncStorage.getItem("user");
+    if (legacy) {
+      const u = JSON.parse(legacy) as { id?: string; profile?: UserProfile };
+      if (u?.id === userId && hasNickname(u.profile)) return u.profile as UserProfile;
+    }
+  } catch {
+    // 캐시는 없어도 된다
+  }
+  return null;
+}
+
+async function writeProfileCache(userId: string, profile: UserProfile | null) {
+  try {
+    if (profile) await AsyncStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify({ userId, profile }));
+    else await AsyncStorage.removeItem(PROFILE_CACHE_KEY);
+  } catch {
+    // 캐시는 없어도 된다
+  }
+}
+
+const toUser = (session: Session, profile: UserProfile | null): User =>
+  ({ ...session.user, profile: profile ?? undefined }) as unknown as User;
+
+// 계정이 바뀌거나 로그아웃될 때 이전 계정의 흔적을 지운다
+function resetAccountScopedState() {
+  useRoleStore.getState().reset();
+  useStudioStore.getState().reset();
+  useStudentStudioStore.getState().reset();
+  queryClient.clear();
+}
+
+let initPromise: Promise<void> | null = null;
+let listenerRegistered = false;
+// 같은 사용자의 세션 반영이 겹치면(로그인 직후 verifyOTP 와 인증 이벤트) 한 번만 한다
+let applying: { userId: string; promise: Promise<ProfileStatus> } | null = null;
+
+export const useAuthStore = create<AuthStore>((set, get) => {
+  const clearLocal = async () => {
+    const hadUser = !!get().user;
+    set({ user: null, session: null, profileStatus: "unknown", phoneNumber: null, error: null });
+    if (hadUser) resetAccountScopedState();
     try {
-      console.log("사용자 프로필 저장 시작:", nickname);
+      await AsyncStorage.multiRemove([PROFILE_CACHE_KEY, ...LEGACY_KEYS]);
+    } catch {
+      // 지우지 못해도 다음 로그인 때 덮어쓴다
+    }
+  };
 
-      const currentUser = get().user;
-      if (!currentUser) {
-        return false;
-      }
+  /** 세션을 스토어에 반영하고 프로필까지 맞춘다. 캐시된 프로필이 있으면 먼저 보여 준다. */
+  const applySession = (session: Session, opts: { waitForProfile: boolean }): Promise<ProfileStatus> => {
+    const userId = session.user.id;
+    if (applying?.userId === userId) return applying.promise;
 
-      // 임시 사용자 ID인지 확인 (temp_로 시작)
-      if (currentUser.id.startsWith("temp_")) {
-        console.log("임시 사용자 - 로컬에만 저장");
+    const run = async (): Promise<ProfileStatus> => {
+      const previousId = get().user?.id;
+      if (previousId && previousId !== userId) resetAccountScopedState();
 
-        // 임시 사용자에 대해서는 로컬에만 저장
-        const updatedUser = {
-          ...currentUser,
-          profile: {
-            ...currentUser.profile,
-            name: nickname,
-            id: currentUser.id,
-            user_id: currentUser.id,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          } as any,
-        };
-
-        set({ user: updatedUser });
-        console.log("임시 사용자 프로필 로컬 저장 완료:", updatedUser);
-        return true;
-      }
-
-      // 실제 사용자인 경우 Supabase에 저장
-      const response = await userAPI.upsertUserProfile(currentUser.id, {
-        name: nickname,
+      const cached = await readProfileCache(userId);
+      const hadProfile = get().user?.id === userId && hasNickname(get().user?.profile);
+      set({
+        session,
+        // 이미 같은 사용자의 프로필을 들고 있으면 user 객체를 갈아끼우지 않는다
+        user: hadProfile ? get().user : toUser(session, cached),
+        profileStatus: cached || hadProfile ? "found" : "unknown",
       });
 
-      if (response.success) {
-        console.log("사용자 프로필 저장 성공:", response.data);
-
-        // 사용자 정보 즉시 업데이트
-        const updatedUser = {
-          ...currentUser,
-          profile: {
-            ...currentUser.profile,
-            name: nickname, // 닉네임 직접 설정
-            ...(response.data || {}), // 서버에서 반환된 데이터가 있으면 병합
-            updated_at: new Date().toISOString(), // 업데이트 시간 설정
-          } as any, // 타입 호환성을 위해 any로 캐스팅
-        };
-
-        set({ user: updatedUser });
-        console.log("사용자 정보 업데이트 완료:", updatedUser);
-        console.log("업데이트된 프로필:", updatedUser.profile);
-
-        return true;
-      } else {
-        console.log("사용자 프로필 저장 실패:", response.message);
-        return false;
-      }
-    } catch (error) {
-      console.log("사용자 프로필 저장 오류:", error);
-      return false;
-    }
-  },
-
-  getUserProfile: async () => {
-    try {
-      console.log("사용자 프로필 조회 시작");
-
-      const currentUser = get().user;
-      if (!currentUser) {
-        console.log("현재 사용자 없음");
-        return null;
-      }
-
-      // 이미 프로필이 있으면 캐시된 데이터 반환
-      if (currentUser.profile && currentUser.profile.name) {
-        console.log("캐시된 프로필 사용:", currentUser.profile);
-        return currentUser.profile;
-      }
-
-      console.log("사용자 프로필 조회 시작:", currentUser.id);
-      const response = await userAPI.getUserProfile(currentUser.id);
-
-      if (response.success) {
-        console.log("사용자 프로필 조회 성공:", response.data);
-        return response.data;
-      } else {
-        console.log("사용자 프로필 조회 실패:", response.message);
-        return null;
-      }
-    } catch (error) {
-      console.log("사용자 프로필 조회 오류:", error);
-      return null;
-    }
-  },
-
-  initialize: async () => {
-    try {
-      console.log("Auth initialization 시작");
-      set({ loading: true, error: null });
-
-      // 타임아웃 설정 (10초)
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(
-          () => reject(new Error("Auth initialization timeout")),
-          10000
-        );
-      });
-
-      const initPromise = (async () => {
-        // 먼저 로컬 스토리지에서 사용자 정보 복원 시도
-        try {
-          const storedUser = await AsyncStorage.getItem("user");
-          const storedSession = await AsyncStorage.getItem("session");
-
-          console.log("로컬 스토리지에서 복원:", {
-            hasUser: !!storedUser,
-            hasSession: !!storedSession,
-          });
-
-          if (storedUser) {
-            const user = JSON.parse(storedUser);
-            const session = storedSession ? JSON.parse(storedSession) : null;
-
-            console.log("복원된 사용자:", user?.id);
-
-            // 로컬 스토리지에서 복원한 후 서버에서 최신 프로필 가져오기
-            if (user?.id) {
-              try {
-                const userProfile = await userAPI.getUserProfile(user.id);
-                console.log("최신 사용자 프로필:", userProfile);
-
-                if (
-                  userProfile.success &&
-                  userProfile.data &&
-                  userProfile.data.name &&
-                  userProfile.data.name.trim() !== "" &&
-                  userProfile.data.name !== "null"
-                ) {
-                  set({
-                    user: { ...user, profile: userProfile.data } as any,
-                    session: session,
-                    loading: false,
-                  });
-                } else {
-                  set({
-                    user: { ...user, profile: user.profile || null } as any,
-                    session: session,
-                    loading: false,
-                  });
-                }
-              } catch (profileError) {
-                console.log(
-                  "프로필 조회 실패, 로컬 데이터 사용:",
-                  profileError
-                );
-                set({
-                  user: user as any,
-                  session: session,
-                  loading: false,
-                });
-              }
-            } else {
-              set({
-                user: user as any,
-                session: session,
-                loading: false,
-              });
-            }
-
-            console.log("로컬 스토리지에서 사용자 정보 복원 완료");
-            return;
-          }
-        } catch (storageError) {
-          console.log("로컬 스토리지 복원 실패:", storageError);
+      const sync = async (): Promise<ProfileStatus> => {
+        const result = await fetchProfile(userId);
+        if (get().user?.id !== userId) return get().profileStatus; // 그 사이 로그아웃했거나 계정이 바뀜
+        if (result.status === "found") {
+          set({ user: toUser(get().session ?? session, result.profile), profileStatus: "found" });
+          await writeProfileCache(userId, result.profile);
+          return "found";
         }
+        if (result.status === "missing") {
+          set({ user: toUser(get().session ?? session, null), profileStatus: "missing" });
+          await writeProfileCache(userId, null);
+          return "missing";
+        }
+        // 조회 실패: 알고 있던 프로필이 있으면 그대로 둔다
+        const known = hasNickname(get().user?.profile);
+        set({ profileStatus: known ? "found" : "error" });
+        return known ? "found" : "error";
+      };
 
-        // 로컬 스토리지에 사용자 정보가 없으면 Supabase 세션 확인
-        const session = await getCurrentSession();
-        console.log("=== Supabase 세션 확인 ===");
-        console.log("세션 존재:", !!session);
+      // 캐시가 있으면 기다리지 않고 뒤에서 최신으로 맞춘다 (시작이 빨라진다)
+      if (!opts.waitForProfile && (cached || hadProfile)) {
+        sync().catch(() => undefined);
+        return "found";
+      }
+      return sync();
+    };
 
-        if (session) {
-          const user = await getCurrentUser();
-          console.log("Supabase 사용자:", user);
+    const promise = run().finally(() => {
+      if (applying?.promise === promise) applying = null;
+    });
+    applying = { userId, promise };
+    return promise;
+  };
 
-          if (user) {
-            try {
-              const userProfile = await userAPI.getUserProfile(user.id);
-              console.log("사용자 프로필:", userProfile);
+  const registerListener = () => {
+    if (listenerRegistered) return;
+    listenerRegistered = true;
+    supabase.auth.onAuthStateChange((event, session) => {
+      // 이 콜백 안에서 supabase 를 바로 호출하면 잠금이 걸릴 수 있어 다음 틱으로 미룬다
+      setTimeout(() => {
+        if (event === "INITIAL_SESSION") return; // initialize 가 처리한다
+        if (event === "SIGNED_OUT" || !session) {
+          clearLocal();
+          return;
+        }
+        if (event === "TOKEN_REFRESHED" || get().user?.id === session.user.id) {
+          // 토큰만 바뀐 경우: user 객체는 그대로 둔다 (갈아끼우면 화면 전체가 다시 그려진다)
+          set({ session });
+          return;
+        }
+        applySession(session, { waitForProfile: false }).catch(() => undefined);
+      }, 0);
+    });
+  };
 
-              if (
-                userProfile.success &&
-                userProfile.data &&
-                userProfile.data.name &&
-                userProfile.data.name.trim() !== "" &&
-                userProfile.data.name !== "null"
-              ) {
-                set({
-                  user: { ...user, profile: userProfile.data } as any,
-                  session,
-                  loading: false,
-                });
-              } else {
-                set({
-                  user: { ...user, profile: null } as any,
-                  session,
-                  loading: false,
-                });
-              }
-            } catch (profileError) {
-              set({
-                user: { ...user, profile: null } as any,
-                session,
-                loading: false,
-              });
-            }
-          } else {
-            set({
-              user: null,
-              session,
-              loading: false,
-            });
+  const doSignOut = async () => {
+    set({ loading: true, error: null });
+    try {
+      // 이 기기의 푸시 토큰부터 지운다 (로그인 상태일 때만 지울 수 있다)
+      const userId = get().user?.id;
+      if (userId) {
+        await Promise.race([
+          unregisterPushTokenForDevice(userId),
+          new Promise((resolve) => setTimeout(resolve, 3000)),
+        ]);
+      }
+      // 통신이 안 되면 서버 로그아웃은 실패하고 기기에 세션이 남는다.
+      // 그 경우에도 기기의 세션은 반드시 지워야 다음 실행 때 다시 로그인되지 않는다.
+      const { error } = await supabase.auth.signOut();
+      if (error) await supabase.auth.signOut({ scope: "local" });
+    } catch {
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    } finally {
+      await clearLocal();
+      set({ loading: false });
+    }
+  };
+
+  return {
+    user: null,
+    session: null,
+    loading: true,
+    error: null,
+    initialized: false,
+    profileStatus: "unknown",
+    phoneNumber: null,
+
+    initialize: () => {
+      if (initPromise) return initPromise;
+      initPromise = (async () => {
+        registerListener();
+        try {
+          // 기기에 저장된 세션을 읽는다 (만료됐으면 supabase-js 가 갱신을 시도한다).
+          // 통신이 아주 느릴 때 시작 화면에 갇히지 않게 시간 제한을 둔다.
+          const result = await Promise.race([
+            supabase.auth.getSession(),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), INIT_TIMEOUT_MS)),
+          ]);
+          const session = result?.data?.session ?? null;
+          if (session) {
+            await Promise.race([
+              applySession(session, { waitForProfile: false }),
+              new Promise((resolve) => setTimeout(resolve, INIT_TIMEOUT_MS)),
+            ]);
+          } else if (result) {
+            // 세션이 확실히 없다 → 로그아웃 상태. (시간 초과면 판단을 미루고 인증 이벤트를 기다린다)
+            await clearLocal();
           }
-        } else {
-          console.log("세션 없음 - 로그인 필요, 강제 로그아웃");
-          await AsyncStorage.removeItem("user");
-          await AsyncStorage.removeItem("session");
-          set({
-            user: null,
-            session: null,
-            loading: false,
-          });
+        } catch {
+          // 세션을 읽지 못했다. 로그인 화면으로 갈 수 있게 로딩만 끝낸다.
+        } finally {
+          AsyncStorage.multiRemove(LEGACY_KEYS).catch(() => undefined);
+          set({ loading: false, initialized: true });
         }
       })();
+      return initPromise;
+    },
 
-      // 타임아웃과 함께 실행
-      await Promise.race([initPromise, timeoutPromise]);
-
-      // 인증 상태 구독으로 세션/유저 자동 동기화 (앱 생명주기 동안 1회 설정)
-      // TOKEN_REFRESHED 는 백그라운드 복귀 시마다 발화하므로 프로필 재조회 없이
-      // 세션만 갱신 — 매번 user 객체를 갈아끼우면 구독 컴포넌트들이 리렌더되어
-      // "화면이 재시작된 듯한" 체감을 유발함.
-      supabase.auth.onAuthStateChange(async (event, session) => {
-        try {
-          if (event === "SIGNED_OUT") {
-            await AsyncStorage.removeItem("user");
-            await AsyncStorage.removeItem("session");
-            set({ session: null, user: null, loading: false });
-            return;
-          }
-
-          if (event === "TOKEN_REFRESHED") {
-            if (session) {
-              await AsyncStorage.setItem("session", JSON.stringify(session));
-              set({ session });
-            }
-            return;
-          }
-
-          // SIGNED_IN / USER_UPDATED / INITIAL_SESSION 등: 세션이 있으면 프로필까지 동기화
-          const nextUser = session?.user ?? null;
-          if (!session || !nextUser) {
-            return;
-          }
-
-          try {
-            const userProfile = await userAPI.getUserProfile(nextUser.id);
-            const hasValidProfile =
-              userProfile.success &&
-              userProfile.data &&
-              userProfile.data.name &&
-              userProfile.data.name.trim() !== "" &&
-              userProfile.data.name !== "null";
-
-            const userWithProfile = hasValidProfile
-              ? ({ ...nextUser, profile: userProfile.data } as any)
-              : ((nextUser as any) ?? null);
-
-            set({ session, user: userWithProfile });
-            await AsyncStorage.setItem("user", JSON.stringify(userWithProfile));
-            await AsyncStorage.setItem("session", JSON.stringify(session));
-          } catch (profileError) {
-            console.log("프로필 조회 실패:", profileError);
-            set({ session, user: nextUser as any });
-            await AsyncStorage.setItem("user", JSON.stringify(nextUser));
-            await AsyncStorage.setItem("session", JSON.stringify(session));
-          }
-        } catch (e) {
-          console.log("auth state sync 실패:", e);
-        }
-      });
-
-      // 구독 핸들을 상태에 들고 있지 않으므로, 프로세스 생존 동안 유지됨
-    } catch (error) {
-      set({
-        error: error instanceof Error ? error.message : "인증 초기화 실패",
-        loading: false,
-      });
-    }
-  },
-
-  setUser: (user) => set({ user }),
-  setSession: (session) => set({ session }),
-  setLoading: (loading) => set({ loading }),
-  setError: (error) => set({ error }),
-  clearError: () => set({ error: null }),
-  setPhoneNumber: (phone) => set({ phoneNumber: phone }),
-  resetAuth: () =>
-    set({
-      user: null,
-      session: null,
-      loading: false,
-      error: null,
-      phoneNumber: null,
-    }),
-  clearSession: async () => {
-    try {
-      console.log("세션 완전 초기화 시작...");
-
-      // Supabase 세션 로그아웃
-      await supabase.auth.signOut();
-
-      // AsyncStorage에서 Supabase 관련 데이터 삭제
-      const AsyncStorage = require("@react-native-async-storage/async-storage");
-      const keys = await AsyncStorage.getAllKeys();
-      const supabaseKeys = keys.filter((key: string) =>
-        key.includes("supabase")
-      );
-      if (supabaseKeys.length > 0) {
-        await AsyncStorage.multiRemove(supabaseKeys);
-        console.log("AsyncStorage Supabase 데이터 삭제 완료");
+    setUser: (user) => {
+      set({ user });
+      if (user?.id && hasNickname(user.profile)) {
+        set({ profileStatus: "found" });
+        writeProfileCache(user.id, user.profile as UserProfile);
       }
+    },
+    setSession: (session) => set({ session }),
+    setLoading: (loading) => set({ loading }),
+    setError: (error) => set({ error }),
+    clearError: () => set({ error: null }),
 
-      // 상태 초기화
-      set({
-        user: null,
-        session: null,
-        loading: false,
-        error: null,
-        phoneNumber: null,
-      });
-      useRoleStore.getState().reset();
-      useStudioStore.getState().reset();
-      useStudentStudioStore.getState().reset();
-      console.log("세션 초기화 완료");
-    } catch (error) {
-      set({
-        user: null,
-        session: null,
-        loading: false,
-        error: null,
-        phoneNumber: null,
-      });
-    }
-  },
+    signOut: doSignOut,
+    clearSession: doSignOut,
 
-  clearUser: () => {
-    console.log("사용자 정보 초기화");
-
-    // 로컬 스토리지에서 사용자 정보 삭제
-    try {
-      AsyncStorage.removeItem("user");
-      AsyncStorage.removeItem("session");
-      console.log("로컬 스토리지에서 사용자 정보 삭제 완료");
-    } catch (storageError) {
-      console.log("로컬 스토리지 삭제 실패:", storageError);
-    }
-
-    set({
-      user: null,
-      session: null,
-      loading: false,
-      error: null,
-      phoneNumber: null,
-    });
-  },
-
-  signInWithEmail: async (credentials) => {
-    try {
-      console.log("=== signInWithEmail 시작 ===", credentials.email);
+    // 이메일로 인증 코드 보내기 (이름과 달리 로그인 자체는 verifyOTP 에서 끝난다)
+    signInWithEmail: async (credentials) => {
       set({ loading: true, error: null });
-
-      const response = await authAPI.signInWithEmail(credentials);
-      console.log("signInWithEmail API 응답:", response);
-
-      if (response.success) {
-        const apiSession = response.data?.session || response.session || null;
-        const apiUser = response.data?.user || response.user || null;
-
-        // 새 계정 로그인 → 이전 세션의 역할/요가원 선택 잔존 제거 (verifyOTP 와 동일).
-        useRoleStore.getState().reset();
-        useStudioStore.getState().reset();
-        useStudentStudioStore.getState().reset();
-
-        set({
-          user: apiUser as any,
-          session: apiSession,
-          loading: false,
-          error: null,
-        });
-
-        try {
-          if (apiUser) {
-            await AsyncStorage.setItem("user", JSON.stringify(apiUser));
-          }
-          if (apiSession) {
-            await AsyncStorage.setItem("session", JSON.stringify(apiSession));
-          }
-        } catch (storageError) {
-          console.log("이메일 로그인 후 로컬 저장 실패:", storageError);
-        }
-
-        return true;
-      } else {
-        set({ error: response.message, loading: false });
-        return false;
-      }
-    } catch (error) {
-      set({
-        error:
-          error instanceof Error ? error.message : "이메일 로그인 요청 실패",
-        loading: false,
-      });
-      return false;
-    } finally {
-      set({ loading: false });
-    }
-  },
-
-  signInWithPhone: async (credentials) => {
-    try {
-      console.log("=== signInWithPhone 시작 ===");
-      set({ loading: true, error: null });
-
-      const response = await authAPI.signInWithPhone(credentials);
-      console.log("signInWithPhone API 응답:", response);
-
-      if (response.success) {
-        console.log("signInWithPhone 성공");
-        set({ loading: false, phoneNumber: credentials.phone });
-        return true;
-      } else {
-        console.log("signInWithPhone 실패:", response.message);
-        set({ error: response.message, loading: false });
-        return false;
-      }
-    } catch (error) {
-      set({
-        error: error instanceof Error ? error.message : "로그인 요청 실패",
-        loading: false,
-      });
-      return false;
-    } finally {
-      // 항상 loading을 false로 설정
-      set({ loading: false });
-    }
-  },
-
-  verifyOTP: async (credentials) => {
-    console.log("=== authStore verifyOTP 시작 ===");
-    console.log("인증 정보:", credentials);
-    console.log("전화번호:", credentials.phone);
-    console.log("인증 코드:", credentials.code);
-
-    try {
-      set({ loading: true, error: null });
-      console.log("API 호출 시작...");
-
-      const response = await authAPI.verifyOTP(credentials);
-      console.log("API 응답:", response);
-
-      if (response.success) {
-        console.log("=== API 성공, 사용자 정보 가져오기 시작 ===");
-        console.log("API 응답 데이터:", response.data);
-
-        // 새 계정 로그인 → 이전 세션의 역할/요가원 선택 잔존 제거.
-        // 로그인을 "앱 재시작(새로고침)"과 동일하게 만들어, 이전 계정의
-        // activeStudio/activeRole 가 잠깐 보이는 문제를 막는다.
-        useRoleStore.getState().reset();
-        useStudioStore.getState().reset();
-        useStudentStudioStore.getState().reset();
-
-        // API 응답에서 직접 세션과 사용자 정보 가져오기
-        const apiSession = response.data?.session || response.session;
-        const apiUser = response.data?.user || response.user;
-
-        console.log("API 응답 세션:", apiSession);
-        console.log("API 응답 사용자:", apiUser);
-
-        try {
-          // Supabase 세션 우선 사용
-          let session = apiSession;
-          let user = apiUser;
-
-          // API 응답에 세션이 없으면 getCurrentSession 시도 (Supabase가 자동으로 저장했을 수 있음)
-          if (!session) {
-            console.log("API 응답에 세션 없음, getCurrentSession 시도");
-            session = await getCurrentSession();
-            console.log("getCurrentSession 결과:", session);
-          }
-
-          // 세션이 있으면 세션에서 사용자 정보 가져오기
-          if (session && session.user) {
-            console.log("세션에서 사용자 정보 사용");
-            user = session.user;
-          } else if (!user && session) {
-            console.log("API 응답에 사용자 없음, getCurrentUser 시도");
-            user = await getCurrentUser();
-            console.log("getCurrentUser 결과:", user);
-          }
-
-          // 테스트 계정의 경우 세션이 없을 수 있으므로 사용자 정보만으로 처리
-          if (!session && user) {
-            console.log(
-              "세션 없음, 그러나 사용자 정보 있음 (테스트 계정) → 로그인 성공 처리"
-            );
-            // API가 프로필을 포함해줬다면 반영
-            const apiProfile = (response.data?.user as any)?.profile ?? null;
-            set({
-              user: apiProfile
-                ? ({ ...user, profile: apiProfile } as any)
-                : (user as any),
-              session: null,
-            });
-
-            // 프로필 추가 확인 시도 (실패해도 무시)
-            try {
-              const userProfile = await get().getUserProfile();
-              if (userProfile) {
-                set({
-                  user: { ...(get().user as any), profile: userProfile } as any,
-                });
-              }
-            } catch {}
-
-            set({ loading: false });
-            return true;
-          } else if (session) {
-            console.log("세션 있음, Supabase 세션 기반 인증");
-
-            // 세션에서 사용자 정보 사용
-            if (session.user) {
-              console.log("세션에서 사용자 정보 사용");
-              user = session.user;
-            }
-
-            // API 응답에 프로필이 포함되어 있으면 사용
-            const apiProfile = (response.data?.user as any)?.profile ?? null;
-
-            if (apiProfile) {
-              console.log("API 응답에 프로필 포함됨");
-              set({
-                user: { ...user, profile: apiProfile } as any,
-                session,
-              });
-            } else {
-              console.log("API 응답에 프로필 없음, 세션 기반으로 사용자 설정");
-              set({
-                user: user as any,
-                session,
-              });
-            }
-
-            // 즉시 상태 확인
-            const currentState = get();
-            console.log("=== verifyOTP 즉시 상태 확인 ===");
-            console.log("user 존재:", !!currentState.user);
-            console.log("session 존재:", !!currentState.session);
-            console.log("loading:", currentState.loading);
-            console.log("세션 상세 정보:", currentState.session);
-            console.log("사용자 상세 정보:", currentState.user);
-
-            // 사용자 프로필 확인 (닉네임 존재 여부 체크)
-            try {
-              const userProfile = await get().getUserProfile();
-              console.log("사용자 프로필 확인:", userProfile);
-
-              if (
-                userProfile &&
-                userProfile.name &&
-                userProfile.name.trim() !== "" &&
-                userProfile.name !== "null"
-              ) {
-                console.log("닉네임 있음 - 대시보드로 이동");
-                // 닉네임이 있으면 사용자 정보에 프로필 추가
-                set({
-                  user: { ...currentState.user, profile: userProfile } as any,
-                  session: currentState.session,
-                });
-              } else {
-                console.log("닉네임 없음 - 닉네임 설정 화면으로 이동");
-                // 닉네임이 없으면 프로필 없이 설정
-                set({
-                  user: { ...currentState.user, profile: null } as any,
-                  session: currentState.session,
-                });
-              }
-            } catch (profileError) {
-              // 프로필 확인 실패 시 닉네임 없음으로 처리
-              set({
-                user: { ...currentState.user, profile: null } as any,
-                session: currentState.session,
-              });
-            }
-
-            // 추가 확인을 위한 지연된 로그
-            setTimeout(() => {
-              const delayedState = get();
-              console.log("지연된 상태 확인:", {
-                user: !!delayedState.user,
-                session: !!delayedState.session,
-                loading: delayedState.loading,
-              });
-            }, 100);
-
-            // 마지막에 loading 상태를 false로 설정
-            set({ loading: false });
-            return true;
-          } else {
-            console.log("사용자 정보와 세션 모두 없음, 인증 실패로 처리");
-            set({ loading: false });
-            return false;
-          }
-        } catch (userError) {
-          // 사용자 정보 가져오기 실패해도 인증은 성공으로 처리
-          console.log("사용자 정보 가져오기 실패했지만 인증은 성공으로 처리");
-          set({ loading: false });
-          return true;
-        }
-      } else {
-        console.log("API 실패:", response.message);
-        set({ error: response.message, loading: false });
-        return false;
-      }
-    } catch (error) {
-      set({
-        error: error instanceof Error ? error.message : "인증 코드 확인 실패",
-        loading: false,
-      });
-      return false;
-    } finally {
-      // 항상 loading을 false로 설정
-      set({ loading: false });
-    }
-  },
-
-  // 로그아웃
-  signOut: async () => {
-    try {
-      set({ loading: true, error: null });
-
-      // Supabase 세션 로그아웃
-      await supabase.auth.signOut();
-
-      // AsyncStorage에서 사용자/세션 정보 제거
-      await AsyncStorage.removeItem("user");
-      await AsyncStorage.removeItem("session");
-
-      // Supabase 관련 키 정리
       try {
-        const keys = await AsyncStorage.getAllKeys();
-        const supabaseKeys = keys.filter((key: string) =>
-          key.toLowerCase().includes("supabase")
-        );
-        if (supabaseKeys.length > 0) {
-          await AsyncStorage.multiRemove(supabaseKeys);
+        const response = await authAPI.signInWithEmail(credentials);
+        if (!response.success) {
+          set({ error: response.message });
+          return false;
         }
-      } catch (storageError) {
-        console.log("로그아웃 중 Storage 정리 실패:", storageError);
+        const session: Session | null = response.data?.session || response.session || null;
+        if (session) await applySession(session, { waitForProfile: true });
+        return true;
+      } catch (error) {
+        set({ error: error instanceof Error ? error.message : "이메일 로그인 요청 실패" });
+        return false;
+      } finally {
+        set({ loading: false });
       }
+    },
 
-      // 상태 초기화 (계정 전환 시 이전 사용자 데이터 잔존 방지)
-      set({
-        user: null,
-        session: null,
-        loading: false,
-        error: null,
-        phoneNumber: null,
-      });
-      useRoleStore.getState().reset();
-      useStudioStore.getState().reset();
-      useStudentStudioStore.getState().reset();
-    } catch (error) {
-      console.log("로그아웃 실패:", error);
-      set({
-        error:
-          error instanceof Error ? error.message : "로그아웃에 실패했습니다.",
-        loading: false,
-      });
-    }
-  },
-}));
+    // 전화번호로 인증 코드 보내기
+    signInWithPhone: async (credentials) => {
+      set({ loading: true, error: null });
+      try {
+        const response = await authAPI.signInWithPhone(credentials);
+        if (!response.success) {
+          set({ error: response.message });
+          return false;
+        }
+        set({ phoneNumber: credentials.phone });
+        return true;
+      } catch (error) {
+        set({ error: error instanceof Error ? error.message : "로그인 요청 실패" });
+        return false;
+      } finally {
+        set({ loading: false });
+      }
+    },
+
+    verifyOTP: async (credentials) => {
+      set({ loading: true, error: null });
+      try {
+        const response = await authAPI.verifyOTP(credentials);
+        if (!response.success) {
+          set({ error: response.message });
+          return false;
+        }
+        const session: Session | null =
+          response.data?.session ||
+          response.session ||
+          (await supabase.auth.getSession()).data.session;
+        if (!session) {
+          // 세션 없이는 로그인으로 치지 않는다 (이후 모든 요청이 막혀 빈 화면이 된다)
+          set({ error: "로그인하지 못했어요. 다시 시도해 주세요." });
+          return false;
+        }
+        // 프로필 상태(found/missing/error)까지 확인한 뒤 돌아간다. 호출한 화면이 그 값으로 다음 화면을 정한다.
+        await applySession(session, { waitForProfile: true });
+        return true;
+      } catch (error) {
+        set({ error: error instanceof Error ? error.message : "인증 코드 확인 실패" });
+        return false;
+      } finally {
+        set({ loading: false });
+      }
+    },
+
+    saveUserProfile: async (nickname) => {
+      const currentUser = get().user;
+      if (!currentUser) return false;
+      try {
+        const response = await userAPI.upsertUserProfile(currentUser.id, { name: nickname });
+        if (!response.success) return false;
+        const profile = {
+          ...currentUser.profile,
+          ...(response.data || {}),
+          name: nickname,
+          updated_at: new Date().toISOString(),
+        } as UserProfile;
+        set({ user: { ...currentUser, profile }, profileStatus: "found" });
+        await writeProfileCache(currentUser.id, profile);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    getUserProfile: async () => {
+      const currentUser = get().user;
+      if (!currentUser) return null;
+      if (hasNickname(currentUser.profile)) return currentUser.profile as UserProfile;
+      await get().refreshProfile();
+      const profile = get().user?.profile;
+      return hasNickname(profile) ? (profile as UserProfile) : null;
+    },
+
+    refreshProfile: async () => {
+      const session = get().session as Session | null;
+      if (!session) return "unknown";
+      return applySession(session, { waitForProfile: true });
+    },
+  };
+});

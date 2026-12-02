@@ -22,7 +22,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import Reanimated from "react-native-reanimated";
+import { TAB_BAR_HEIGHT } from "../../components/navigation/OnmatoutTabBar";
+import { CollapsingTop } from "../../components/ui/CollapsingTop";
+import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import { Avatar } from "../../components/ui/Avatar";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { OmIcon } from "../../components/ui/OmIcon";
@@ -48,6 +51,7 @@ import {
 import { yogaTalkApi, type ThreadSummary } from "../../lib/api/yogaTalk";
 import { supabase } from "../../lib/supabase";
 import { RootStackParamList } from "../../navigation/types";
+import { kstDateString } from "../../lib/utils/date";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Filter =
@@ -66,7 +70,7 @@ function ago(ts: string) {
   if (hr < 24) return `${hr}시간 전`;
   const day = Math.floor(hr / 24);
   if (day < 7) return `${day}일 전`;
-  return new Date(ts).toISOString().slice(0, 10);
+  return kstDateString(ts);
 }
 
 // 1:1 대화의 읽음 상태 — 필터/뱃지 공통 사용
@@ -76,6 +80,7 @@ function threadIsUnread(t: ThreadSummary, _isTeacher: boolean): boolean {
 }
 
 export default function YogaTalkThreadListScreen() {
+  const collapsing = useCollapsingTop(true);
   const navigation = useNavigation<Nav>();
   const { user } = useAuth();
   const { isTeacher } = useRoles();
@@ -792,24 +797,32 @@ export default function YogaTalkThreadListScreen() {
 
   if (!initialLoaded) {
     return (
-      <SafeAreaView style={styles.safe} edges={["top"]}>
-        <PageHeader trailingSlot={headerActions} />
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: 80 }} />
-      </SafeAreaView>
+      <View style={styles.safe}>
+        <CollapsingTop collapsing={collapsing}>
+          <PageHeader trailingSlot={headerActions} />
+        </CollapsingTop>
+        <ActivityIndicator color={COLORS.primary} style={{ marginTop: collapsing.topH + 80 }} />
+      </View>
     );
   }
 
   const nothingVisible = visibleItems.length === 0;
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
-      <PageHeader trailingSlot={headerActions} />
-      {filterBar}
+    <View style={styles.safe}>
+      {/* 헤더와 필터 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
+      <CollapsingTop collapsing={collapsing}>
+        <PageHeader trailingSlot={headerActions} />
+        {filterBar}
+      </CollapsingTop>
 
-      <FlatList
+      <Reanimated.FlatList
+        onScroll={collapsing.onScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={[
           styles.list,
           nothingVisible && styles.listEmpty,
+          { paddingTop: collapsing.topH + SPACING.sm, paddingBottom: TAB_BAR_HEIGHT + SPACING.xl },
         ]}
         data={visibleItems}
         keyExtractor={(it) => `${it.kind}:${it.id}`}
@@ -1076,7 +1089,7 @@ export default function YogaTalkThreadListScreen() {
         <OmIcon size={26} color={COLORS.white} />
         <Text style={styles.omFabLabel}>OM</Text>
       </TouchableOpacity>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -1190,7 +1203,7 @@ function NewMessageSheet({
             return;
           }
           const { data: teachers } = await supabase
-            .from("user_profiles")
+            .from("public_profiles")
             .select("user_id, name")
             .in("user_id", teacherIds);
           // student_profile_id 를 contact.id 로 사용 (선생님 1명당 1 profile 가정)
@@ -1335,7 +1348,8 @@ const styles = StyleSheet.create({
   omFab: {
     position: "absolute",
     right: SPACING.lg,
-    bottom: SPACING.lg + 8,
+    // 떠 있는 탭바 위로
+    bottom: TAB_BAR_HEIGHT + SPACING.md,
     width: 52,
     height: 52,
     borderRadius: 14,

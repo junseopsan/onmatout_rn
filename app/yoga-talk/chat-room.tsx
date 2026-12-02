@@ -7,6 +7,7 @@ import {
 } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { supabase } from "../../lib/supabase";
 import {
   ActivityIndicator,
   Alert,
@@ -104,6 +105,38 @@ export default function ChatRoomScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId]);
 
+  // 실시간: 방을 열어 둔 동안 다른 사람의 새 메시지, 수정, 삭제를 바로 반영한다.
+  // (이름, 도움됐어요 수까지 함께 맞추려고 목록을 다시 불러온다. 연달아 오면 한 번으로 묶는다)
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const channel = supabase
+      .channel(`chat_room:${roomId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "chat_messages", filter: `room_id=eq.${roomId}` },
+        (payload) => {
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => {
+            load();
+          }, 250);
+          const row = payload.new as { sender_id?: string } | null;
+          if (payload.eventType === "INSERT" && row?.sender_id !== user?.id) {
+            // 보고 있는 방이므로 바로 읽음 처리
+            chatApi
+              .markRoomRead(roomId)
+              .then(() => notifyYogaTalkRead())
+              .catch(() => undefined);
+          }
+        },
+      )
+      .subscribe();
+    return () => {
+      if (timer) clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomId, user?.id]);
+
   // 방 정보(이름/사진) — 편집 후 돌아오면 갱신되도록 포커스마다 로드
   useFocusEffect(
     useCallback(() => {
@@ -168,8 +201,10 @@ export default function ChatRoomScreen() {
       });
       await load();
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
-    } catch {
+    } catch (e: any) {
+      // 보내지 못했으면 쓰던 글을 되돌리고 알려 준다
       setInput(body);
+      Alert.alert("보내지 못했어요", e?.message ?? "잠시 후 다시 시도해 주세요.");
     } finally {
       setSending(false);
     }

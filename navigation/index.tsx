@@ -212,23 +212,19 @@ export default function AppNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name="TeacherCheckinQr"
+        component={pageList.find((p) => p.name === "TeacherCheckinQr")?.component!}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="StudentCheckinScan"
+        component={pageList.find((p) => p.name === "StudentCheckinScan")?.component!}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name="TeacherMemberDetail"
         component={
           pageList.find((p) => p.name === "TeacherMemberDetail")?.component!
-        }
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="TeacherClassCreate"
-        component={
-          pageList.find((p) => p.name === "TeacherClassCreate")?.component!
-        }
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="TeacherClassDetail"
-        component={
-          pageList.find((p) => p.name === "TeacherClassDetail")?.component!
         }
         options={{ headerShown: false }}
       />
@@ -265,13 +261,6 @@ export default function AppNavigator() {
         name="TeacherNearby"
         component={
           pageList.find((p) => p.name === "TeacherNearby")?.component!
-        }
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="TeacherClassAttendance"
-        component={
-          pageList.find((p) => p.name === "TeacherClassAttendance")?.component!
         }
         options={{ headerShown: false }}
       />
@@ -400,13 +389,6 @@ export default function AppNavigator() {
         name="TeacherProfileEdit"
         component={
           pageList.find((p) => p.name === "TeacherProfileEdit")?.component!
-        }
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="TeacherClassEdit"
-        component={
-          pageList.find((p) => p.name === "TeacherClassEdit")?.component!
         }
         options={{ headerShown: false }}
       />

@@ -114,6 +114,8 @@ export default function AuthScreen() {
   };
 
   const startRateLimitTimerIfNeeded = () => {
+    // 방금 실패한 요청의 오류를 읽는다 (화면이 그려질 때의 값은 한 박자 늦다)
+    const error = useAuthStore.getState().error;
     if (error && error.includes("초 후에 다시 시도해주세요")) {
       const match = error.match(/(\d+)초 후에/);
       if (match) {
@@ -158,6 +160,8 @@ export default function AuthScreen() {
         // OTP 입력 화면으로 이동
         navigation.navigate("Verify", { email });
       } else {
+        // 방금 실패한 요청의 오류를 읽는다 (화면이 그려질 때의 값은 한 박자 늦다)
+        const error = useAuthStore.getState().error;
         const errorMessage =
           error || "이메일 전송에 실패했습니다. 이메일을 확인해주세요.";
         startRateLimitTimerIfNeeded();
@@ -192,6 +196,8 @@ export default function AuthScreen() {
         // OTP 입력 화면으로 이동
         navigation.navigate("Verify", { phone: internationalPhone });
       } else {
+        // 방금 실패한 요청의 오류를 읽는다 (화면이 그려질 때의 값은 한 박자 늦다)
+        const error = useAuthStore.getState().error;
         const errorMessage =
           error || "인증번호 발송에 실패했습니다. 전화번호를 확인해주세요.";
         startRateLimitTimerIfNeeded();

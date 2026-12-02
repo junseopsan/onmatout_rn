@@ -18,6 +18,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DetailHeader } from "../../components/ui/DetailHeader";
+import { checkinApi } from "../../lib/api/checkin";
+import { teacherApi } from "../../lib/api/teacher";
 import { EditingBanner } from "../../components/ui/EditingBanner";
 import { RenameDialog } from "../../components/ui/RenameDialog";
 import { SessionRow } from "../../components/ui/SessionRow";
@@ -71,6 +73,35 @@ export default function YogaTalkThreadScreen() {
   const [headerRole, setHeaderRole] = useState<string | null>(
     route.params.peerRole ?? null,
   );
+  // 선생님만 보는 출석 요약 한 줄 (참고용, 출석 처리는 내 요가원에서)
+  const [attendLine, setAttendLine] = useState<string | null>(null);
+  const studentIdForSummary = isTeacher ? thread?.student_id ?? null : null;
+  useEffect(() => {
+    if (!studentIdForSummary) {
+      setAttendLine(null);
+      return;
+    }
+    let alive = true;
+    Promise.all([
+      checkinApi.countThisMonth(studentIdForSummary),
+      teacherApi.getStudentMembership(studentIdForSummary),
+    ])
+      .then(([n, m]) => {
+        if (!alive) return;
+        const pass = !m
+          ? "수련권 없음"
+          : m.status === "paused"
+            ? "수련권 일시정지"
+            : m.type === "count"
+              ? `${(m.total_count ?? 0) - (m.used_count ?? 0)}회 남음`
+              : `${String(m.end_date).slice(5).replace("-", ".")}까지`;
+        setAttendLine(`이번 달 ${n}회 출석, ${pass}`);
+      })
+      .catch(() => alive && setAttendLine(null));
+    return () => {
+      alive = false;
+    };
+  }, [studentIdForSummary]);
   const [messages, setMessages] = useState<YogaTalkMessage[]>([]);
   const [editingMsg, setEditingMsg] = useState<YogaTalkMessage | null>(null);
   // 메시지별 도움됐어요: { [messageId]: { count, mine } }
@@ -117,7 +148,7 @@ export default function YogaTalkThreadScreen() {
           setHeaderRole(null);
         } else {
           const { data: tu } = await supabase
-            .from("user_profiles")
+            .from("public_profiles")
             .select("name")
             .eq("user_id", th.teacher_id)
             .maybeSingle();
@@ -451,6 +482,20 @@ export default function YogaTalkThreadScreen() {
         }
       />
 
+      {attendLine && studentIdForSummary ? (
+        <TouchableOpacity
+          style={styles.attendLine}
+          activeOpacity={0.7}
+          onPress={() =>
+            navigation.navigate("TeacherMemberDetail", { studentProfileId: studentIdForSummary })
+          }
+        >
+          <Ionicons name="calendar-outline" size={13} color={COLORS.textSecondary} />
+          <Text style={styles.attendLineText}>{attendLine}</Text>
+          <Ionicons name="chevron-forward" size={12} color={COLORS.textMuted} />
+        </TouchableOpacity>
+      ) : null}
+
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
@@ -646,6 +691,16 @@ export default function YogaTalkThreadScreen() {
 }
 
 const styles = StyleSheet.create({
+  attendLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: 7,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: COLORS.border,
+  },
+  attendLineText: { flex: 1, color: COLORS.textSecondary, fontSize: 12 },
   safe: { flex: 1, backgroundColor: COLORS.background },
   listContent: { padding: SPACING.lg, paddingBottom: SPACING.lg },
   dateRow: { alignItems: "center", marginVertical: SPACING.sm },

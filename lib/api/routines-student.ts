@@ -29,7 +29,7 @@ async function withTeacherStudio(
   // 작성자의 요가원 이름(원장/선생님) + 작성자 닉네임(수련생 등 요가원 없는 경우 폴백)
   const [{ data: studios }, { data: profiles }] = await Promise.all([
     supabase.from("pivot_studios").select("owner_id, name").in("owner_id", teacherIds),
-    supabase.from("user_profiles").select("user_id, name").in("user_id", teacherIds),
+    supabase.from("public_profiles").select("user_id, name").in("user_id", teacherIds),
   ]);
   const studioMap = new Map(
     (studios ?? []).map((s) => [s.owner_id, s.name ?? null]),

@@ -302,33 +302,11 @@ export const authAPI = {
             );
           }
 
-          // Fallback: user_profiles 에서 phone 으로 조회 (password 미설정 환경)
-          const phoneDigits = testAcct.e164.replace("+", "");
-          const { data: existingProfiles, error: profileError } = await supabase
-            .from("user_profiles")
-            .select("*")
-            .eq("phone", phoneDigits)
-            .limit(1);
-
-          if (profileError) {
-            logger.log("기존 사용자 조회 실패:", profileError);
-            return { success: false, message: "사용자 조회에 실패했습니다." };
-          }
-
-          if (existingProfiles && existingProfiles.length > 0) {
-            return {
-              success: true,
-              message: "테스트 계정 로그인 성공",
-              user: {
-                id: existingProfiles[0].user_id,
-                phone: credentials.phone,
-                profile: existingProfiles[0],
-              },
-            };
-          }
+          // 세션 없이 프로필만 찾아 "로그인 성공"으로 처리하던 우회는 없앴다.
+          // (세션이 없으면 이후 모든 요청이 막혀 빈 화면이 되고, 본인 확인도 아니다)
           return {
             success: false,
-            message: "테스트 계정이 생성되지 않았습니다. 관리자에게 문의하세요.",
+            message: "테스트 계정으로 로그인하지 못했어요.",
           };
         }
 

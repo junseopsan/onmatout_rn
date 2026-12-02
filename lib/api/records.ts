@@ -1,6 +1,7 @@
 import { Record, RecordFormData } from "../../types/record";
 import { ensureAuthenticated, supabase } from "../supabase";
 import { logger } from "../utils/logger";
+import { kstDateString, kstToday } from "../utils/date";
 
 export const recordsAPI = {
   // 오늘 기록들 가져오기 (하루에 여러 기록 허용)
@@ -10,7 +11,7 @@ export const recordsAPI = {
     message?: string;
   }> => {
     try {
-      const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD 형식
+      const today = kstToday(); // 한국 날짜
 
       // 현재 사용자 ID 가져오기
       const auth = await ensureAuthenticated();
@@ -80,6 +81,7 @@ export const recordsAPI = {
             photos: photos,
             created_at: item.created_at,
             updated_at: item.updated_at,
+            attendance_id: item.attendance_id ?? null,
           };
         });
 
@@ -112,7 +114,7 @@ export const recordsAPI = {
   }> => {
     try {
       const practiceDate =
-        recordData.date || new Date().toISOString().split("T")[0];
+        recordData.date || kstToday();
 
       // 사용자 ID 확인 (파라미터로 받거나 auth에서 가져오기)
       let user_id = userId;
@@ -545,6 +547,7 @@ export const recordsAPI = {
             photos: photos,
             created_at: item.created_at,
             updated_at: item.updated_at,
+            attendance_id: item.attendance_id ?? null,
           };
         });
 
@@ -584,7 +587,7 @@ export const recordsAPI = {
 
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      const fromDate = thirtyDaysAgo.toISOString().split("T")[0];
+      const fromDate = kstDateString(thirtyDaysAgo);
 
       const { data, error } = await supabase
         .from("practice_records")
@@ -676,6 +679,7 @@ export const recordsAPI = {
           photos: photos,
           created_at: item.created_at,
           updated_at: item.updated_at,
+          attendance_id: item.attendance_id ?? null,
         };
       });
 
@@ -742,7 +746,7 @@ export const recordsAPI = {
       // 각 기록에 대해 사용자 프로필 정보 조회
       const userIds = [...new Set(records.map((record) => record.user_id))];
       const { data: profiles, error: profilesError } = await supabase
-        .from("user_profiles")
+        .from("public_profiles")
         .select("user_id, name, avatar_url")
         .in("user_id", userIds);
 
@@ -1019,7 +1023,7 @@ export const recordsAPI = {
 
       // 사용자 프로필 정보 별도 조회
       const { data: profile } = await supabase
-        .from("user_profiles")
+        .from("public_profiles")
         .select("name, avatar_url")
         .eq("user_id", user_id)
         .single();
@@ -1074,7 +1078,7 @@ export const recordsAPI = {
       // 각 댓글에 대해 사용자 프로필 정보 조회
       const userIds = [...new Set(data.map((comment) => comment.user_id))];
       const { data: profiles } = await supabase
-        .from("user_profiles")
+        .from("public_profiles")
         .select("user_id, name, avatar_url")
         .in("user_id", userIds);
 

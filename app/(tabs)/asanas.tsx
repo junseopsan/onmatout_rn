@@ -5,16 +5,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Animated,
   Dimensions,
-  Easing,
   FlatList,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import Reanimated from "react-native-reanimated";
 import { AsanaCard } from "../../components/AsanaCard";
+import { TAB_BAR_HEIGHT } from "../../components/navigation/OnmatoutTabBar";
+import { CollapsingTop } from "../../components/ui/CollapsingTop";
+import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import { SearchBar } from "../../components/ui/SearchBar";
 import { AsanaCardSkeleton } from "../../components/ui/SkeletonLoader";
 import { COLORS } from "../../constants/Colors";
@@ -53,10 +55,8 @@ export default function AsanasScreen() {
   const loadingMoreRef = useRef(false);
 
   // 스크롤 애니메이션을 위한 ref
-  const lastScrollY = useRef(0);
-  const scrollDirection = useRef<"up" | "down">("up");
-  const headerTranslateY = useRef(new Animated.Value(0)).current;
-  const headerOpacity = useRef(new Animated.Value(1)).current;
+  // 스크롤하면 위 영역(상태바 영역 포함)이 사라지고 탭바가 작아진다 (hilly_rn 과 같음)
+  const collapsing = useCollapsingTop(true);
 
   // React Query hooks
   const {
@@ -264,59 +264,6 @@ export default function AsanasScreen() {
     });
   }, [hasNextPage, isFetchingNextPage, isLoading, fetchNextPage]);
 
-  // 스크롤 이벤트 핸들러
-  const handleScroll = useCallback(
-    (event: any) => {
-      const currentScrollY = event.nativeEvent.contentOffset.y;
-      const scrollDifference = currentScrollY - lastScrollY.current;
-
-      // 스크롤 방향 결정 (조금 더 많이 스크롤했을 때만 헤더 전환)
-      if (Math.abs(scrollDifference) > 15) {
-        if (scrollDifference > 0 && currentScrollY > 80) {
-          // 아래로 스크롤 - 헤더 숨기기
-          if (scrollDirection.current !== "down") {
-            scrollDirection.current = "down";
-            Animated.parallel([
-              Animated.timing(headerTranslateY, {
-                toValue: -200, // 헤더 + 필터 높이만큼 위로 이동
-                duration: 600,
-                easing: Easing.out(Easing.quad),
-                useNativeDriver: true,
-              }),
-              Animated.timing(headerOpacity, {
-                toValue: 0,
-                duration: 600,
-                easing: Easing.out(Easing.quad),
-                useNativeDriver: true,
-              }),
-            ]).start();
-          }
-        } else if (scrollDifference < 0) {
-          // 위로 스크롤 - 헤더 보이기
-          if (scrollDirection.current !== "up") {
-            scrollDirection.current = "up";
-            Animated.parallel([
-              Animated.timing(headerTranslateY, {
-                toValue: 0,
-                duration: 600,
-                easing: Easing.out(Easing.quad),
-                useNativeDriver: true,
-              }),
-              Animated.timing(headerOpacity, {
-                toValue: 1,
-                duration: 600,
-                easing: Easing.out(Easing.quad),
-                useNativeDriver: true,
-              }),
-            ]).start();
-          }
-        }
-        lastScrollY.current = currentScrollY;
-      }
-    },
-    [headerTranslateY, headerOpacity]
-  );
-
   const renderCategoryButton = (category: AsanaCategory) => {
     const categoryInfo = CATEGORIES[category];
     const isSelected = selectedCategories.includes(category);
@@ -401,31 +348,13 @@ export default function AsanasScreen() {
     );
   }
 
-  // 헤더 애니메이션 스타일
-  const headerAnimatedStyle = {
-    transform: [{ translateY: headerTranslateY }],
-    opacity: headerOpacity,
-  };
+  // 위 영역 아래부터 보이도록 (빈 화면, 에러, 스켈레톤)
+  const belowTop = { paddingTop: collapsing.topH };
 
   return (
     <View style={styles.container}>
-      {/* 상태바 영역까지 포함한 배경 레이어 */}
-      <Animated.View
-        style={[
-          styles.headerBackgroundLayer,
-          headerAnimatedStyle,
-          { opacity: headerOpacity },
-        ]}
-      />
-
       {/* 헤더와 필터를 하나로 묶어서 배경 처리 */}
-      <Animated.View
-        style={[
-          styles.headerWrapper,
-          headerAnimatedStyle,
-          { opacity: headerOpacity },
-        ]}
-      >
+      <CollapsingTop collapsing={collapsing}>
         <View style={styles.header}>
           {/* 검색창과 즐겨찾기 버튼 */}
           <View style={styles.searchRow}>
@@ -469,11 +398,11 @@ export default function AsanasScreen() {
             contentContainerStyle={styles.categoryScrollView}
           />
         </View>
-      </Animated.View>
+      </CollapsingTop>
 
       {/* 에러 상태 */}
       {isError && (
-        <View style={styles.errorContainer}>
+        <View style={[styles.errorContainer, belowTop]}>
           <Text style={styles.errorText}>
             {error?.message || "아사나 데이터를 불러오는데 실패했습니다."}
           </Text>
@@ -489,7 +418,7 @@ export default function AsanasScreen() {
       {/* 아사나 카드 리스트 */}
       {(isLoading || (selectedCategories.length > 0 && isLoadingAllAsanas)) &&
       allAsanas.length === 0 ? (
-        <View style={styles.skeletonContainer}>
+        <View style={[styles.skeletonContainer, belowTop]}>
           <View style={styles.skeletonGrid}>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
               <View key={item} style={styles.skeletonCard} />
@@ -497,7 +426,7 @@ export default function AsanasScreen() {
           </View>
         </View>
       ) : allAsanas.length === 0 ? (
-        <View style={styles.emptyContainer}>
+        <View style={[styles.emptyContainer, belowTop]}>
           <Text style={styles.emptyText}>
             {showFavoritesOnly
               ? "즐겨찾기한 아사나가 없습니다."
@@ -517,14 +446,14 @@ export default function AsanasScreen() {
       ) : searchQuery.trim() !== "" &&
         searchResults.length === 0 &&
         !isSearching ? (
-        <View style={styles.emptyContainer}>
+        <View style={[styles.emptyContainer, belowTop]}>
           <Text style={styles.emptyText}>
             &quot;{searchQuery}&quot;에 대한 검색 결과가 없습니다.
           </Text>
           <Text style={styles.emptySubText}>다른 검색어를 시도해보세요.</Text>
         </View>
       ) : displayAsanas.length === 0 ? (
-        <View style={styles.emptyContainer}>
+        <View style={[styles.emptyContainer, belowTop]}>
           <Text style={styles.emptyText}>
             {showFavoritesOnly
               ? "즐겨찾기한 아사나가 없습니다."
@@ -542,7 +471,7 @@ export default function AsanasScreen() {
           )}
         </View>
       ) : (
-        <FlatList
+        <Reanimated.FlatList
           data={isLoading ? Array(6).fill(null) : displayAsanas}
           renderItem={isLoading ? renderSkeletonItem : renderAsanaCard}
           keyExtractor={(item, index) =>
@@ -551,10 +480,13 @@ export default function AsanasScreen() {
           extraData={favoriteAsanaIds}
           numColumns={2}
           columnWrapperStyle={styles.row}
-          contentContainerStyle={styles.listContainer}
+          contentContainerStyle={[
+            styles.listContainer,
+            { paddingTop: collapsing.topH + 8, paddingBottom: TAB_BAR_HEIGHT + 24 },
+          ]}
           showsVerticalScrollIndicator={true}
           showsHorizontalScrollIndicator={false}
-          onScroll={handleScroll}
+          onScroll={collapsing.onScroll}
           scrollEventThrottle={16}
           onEndReached={!isLoading ? handleLoadMore : undefined}
           onEndReachedThreshold={0.6}
@@ -579,26 +511,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
-    paddingTop: 60, // 상태바 높이 + 여백 (요가원 탭과 동일하게 고정)
-  },
-  headerBackgroundLayer: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 170, // 헤더 + 필터 전체 높이
-    backgroundColor: COLORS.background,
-    zIndex: 9,
-  },
-  headerWrapper: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    paddingTop: 60, // 상태바 높이 + 여백
-    zIndex: 10,
   },
   header: {
+    paddingTop: 8,
     paddingHorizontal: 24,
     paddingBottom: 12,
     zIndex: 10,
@@ -623,8 +538,6 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingHorizontal: 16, // 좌우 여백 추가
-    paddingTop: 120, // 헤더 + 필터 높이만큼 상단 여백 (헤더가 absolute이므로)
-    paddingBottom: 10, // 탭바 높이 + 약간의 여백만 남기도록 감소
   },
   row: {
     justifyContent: "space-between",

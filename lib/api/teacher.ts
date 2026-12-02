@@ -18,6 +18,7 @@ import type {
   StudentProfileUpdate,
 } from "../../types/teacher";
 import type { TablesUpdate } from "../../types/database.types";
+import { addDays, daysBetween, kstToday } from "../utils/date";
 
 export type TeacherProfileUpdate = TablesUpdate<"teacher_profiles">;
 
@@ -53,13 +54,15 @@ export type StudentProfileWithSummary = StudentProfile & {
 
 export const teacherApi = {
   async listMyStudents(teacherId: string, studioId?: string | null) {
+    // 수련생은 가입할 때 원장 이름(teacher_id = 원장)으로 등록된다.
+    // 그래서 요가원이 정해져 있으면 요가원 기준으로 불러와야 원장이 아닌 선생님에게도 보인다.
+    // 누가 볼 수 있는지는 DB 규칙(is_studio_staff)이 정한다.
     let q = supabase
       .from("student_profiles")
       .select("*")
-      .eq("teacher_id", teacherId)
       // 내보낸(archived) 수련생은 명단에서 제외 — 데이터는 보존되지만 목록엔 안 보임.
       .neq("status", "archived");
-    if (studioId) q = q.eq("studio_id", studioId);
+    q = studioId ? q.eq("studio_id", studioId) : q.eq("teacher_id", teacherId);
     const { data, error } = await q.order("created_at", { ascending: false });
     if (error) throw error;
     const students = (data ?? []) as StudentProfileWithSummary[];
@@ -68,7 +71,7 @@ export const teacherApi = {
     // 회원별 '활성 수련권' 부착 — status=active + 만료 전 (+ 횟수권은 잔여 있음).
     // 이게 없으면 회원은 '수련권 없음'(미발급/만료)으로 분류된다.
     const ids = students.map((s) => s.id);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = kstToday();
     const { data: mships } = await supabase
       .from("memberships")
       .select("*")
@@ -258,7 +261,7 @@ export const teacherApi = {
 
   // 수업권 일시정지: status=paused + 시작일 기록
   async holdMembership(id: string) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = kstToday();
     const { data, error } = await supabase
       .from("memberships")
       .update({
@@ -275,19 +278,11 @@ export const teacherApi = {
 
   // 수업권 재개: 정지 기간만큼 종료일 연장 + status=active
   async resumeMembership(m: Membership) {
-    const DAY = 86400000;
-    const today = new Date();
+    // 정지한 날부터 오늘까지(한국 날짜)의 일수만큼 종료일을 늦춘다
     let endDate = m.end_date;
     if (m.hold_started_at && endDate) {
-      const heldDays = Math.max(
-        0,
-        Math.round(
-          (today.getTime() - new Date(m.hold_started_at).getTime()) / DAY,
-        ),
-      );
-      endDate = new Date(new Date(endDate).getTime() + heldDays * DAY)
-        .toISOString()
-        .slice(0, 10);
+      const heldDays = Math.max(0, daysBetween(m.hold_started_at, kstToday()));
+      endDate = addDays(endDate, heldDays);
     }
     const { data, error } = await supabase
       .from("memberships")
@@ -297,11 +292,21 @@ export const teacherApi = {
         end_date: endDate,
         updated_at: new Date().toISOString(),
       })
+      // 이미 재개된 수련권이면 다시 연장하지 않는다 (재개 버튼 두 번 누름 방지)
+      .eq("status", "paused")
       .eq("id", m.id)
       .select()
-      .single();
+      .maybeSingle();
     if (error) throw error;
-    return data as Membership;
+    if (data) return data as Membership;
+    // 이미 재개된 상태였다 — 지금 값을 그대로 돌려준다
+    const { data: cur, error: curErr } = await supabase
+      .from("memberships")
+      .select("*")
+      .eq("id", m.id)
+      .single();
+    if (curErr) throw curErr;
+    return cur as Membership;
   },
 
   async listClassAttendance(classId: string, date: string) {

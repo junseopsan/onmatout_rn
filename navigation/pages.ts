@@ -14,7 +14,6 @@ import NicknameScreen from "../app/auth/nickname";
 import StudentRoutineDetailScreen from "../app/student/routine-detail";
 import StudentRoutineListScreen from "../app/student/routine-list";
 import StudentTeacherDetailScreen from "../app/student/teacher-detail";
-import TeacherClassEditScreen from "../app/teacher/class-edit";
 import TeacherMemberEditScreen from "../app/teacher/member-edit";
 import TeacherProfileEditScreen from "../app/teacher/profile-edit";
 import TeacherRoutineCreateScreen from "../app/teacher/routine-create";
@@ -41,13 +40,12 @@ import RecordDetailScreen from "../app/record/detail";
 import EditRecordScreen from "../app/record/edit";
 import NewRecordScreen from "../app/record/new";
 import OnboardingScreen from "../app/onboarding";
-import TeacherClassAttendanceScreen from "../app/teacher/class-attendance";
-import TeacherClassCreateScreen from "../app/teacher/class-create";
-import TeacherClassDetailScreen from "../app/teacher/class-detail";
 import TeacherMemberAttendanceScreen from "../app/teacher/member-attendance";
 import TeacherMemberStatusHistoryScreen from "../app/teacher/member-status-history";
 import TeacherNearbyScreen from "../app/teacher/nearby";
 import TeacherStudioInviteScreen from "../app/teacher/studio-invite";
+import TeacherCheckinQrScreen from "../app/teacher/checkin-qr";
+import StudentCheckinScanScreen from "../app/student/checkin-scan";
 import TeacherMemberDetailScreen from "../app/teacher/member-detail";
 import TeacherMembershipCreateScreen from "../app/teacher/membership-create";
 import TeacherMembershipPlansScreen from "../app/teacher/membership-plans";
@@ -254,18 +252,18 @@ export const pageList: PageConfig[] = [
     options: { headerShown: false },
   },
   {
+    name: "TeacherCheckinQr",
+    component: TeacherCheckinQrScreen,
+    options: { headerShown: false },
+  },
+  {
+    name: "StudentCheckinScan",
+    component: StudentCheckinScanScreen,
+    options: { headerShown: false },
+  },
+  {
     name: "TeacherMemberDetail",
     component: TeacherMemberDetailScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "TeacherClassCreate",
-    component: TeacherClassCreateScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "TeacherClassDetail",
-    component: TeacherClassDetailScreen,
     options: { headerShown: false },
   },
   {
@@ -291,11 +289,6 @@ export const pageList: PageConfig[] = [
   {
     name: "TeacherNearby",
     component: TeacherNearbyScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "TeacherClassAttendance",
-    component: TeacherClassAttendanceScreen,
     options: { headerShown: false },
   },
   {
@@ -396,11 +389,6 @@ export const pageList: PageConfig[] = [
   {
     name: "TeacherProfileEdit",
     component: TeacherProfileEditScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "TeacherClassEdit",
-    component: TeacherClassEditScreen,
     options: { headerShown: false },
   },
   {

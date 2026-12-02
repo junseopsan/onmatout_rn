@@ -240,7 +240,7 @@ export const chatApi = {
     const ids = Array.from(new Set(userIds.filter(Boolean)));
     if (ids.length === 0) return new Map();
     const { data } = await supabase
-      .from("user_profiles")
+      .from("public_profiles")
       .select("user_id, name, avatar_url")
       .in("user_id", ids);
     return new Map(

@@ -3,7 +3,8 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQueryClient } from "@tanstack/react-query";
 import Constants from "expo-constants";
-import * as Device from "expo-device";
+import { registerPushTokenForUser, unregisterPushTokenForDevice } from "../lib/pushTokens";
+import { supabase } from "../lib/supabase";
 import * as Notifications from "expo-notifications";
 import React, { useEffect, useState } from "react";
 import {
@@ -257,91 +258,31 @@ export default function SettingsScreen() {
     );
   };
 
-  // 푸시 알림 토큰 가져오기
-  const getPushToken = async () => {
-    if (!Device.isDevice) return null;
-
-    try {
-      const token = await Notifications.getExpoPushTokenAsync({
-        projectId: "your-project-id", // Expo 프로젝트 ID로 변경 필요
-      });
-      return token.data;
-    } catch {
-      return null;
-    }
-  };
-
-  // 수련 알림 스케줄링
-  const schedulePracticeReminder = async (enabled: boolean) => {
-    if (!enabled) {
-      // 기존 알림 모두 취소
-      await Notifications.cancelAllScheduledNotificationsAsync();
-      return;
-    }
-
-    try {
-      // 즉시 알림 테스트 (1초 후)
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: "🧘‍♀️ 요가 수련 시간입니다!",
-          body: "오늘도 건강한 하루를 위해 요가를 시작해보세요.",
-          data: { type: "practice_reminder" },
-        },
-        trigger: null, // 즉시 실행
-      });
-
-      console.log("수련 알림이 성공적으로 스케줄되었습니다.");
-    } catch {}
-  };
-
-  // 알림 설정 업데이트
-  const updateNotificationSettings = async (type: string, value: boolean) => {
+  // 푸시 알림 켜기/끄기 — 설정을 프로필에 저장하고, 이 기기의 푸시 토큰을 등록하거나 지운다.
+  // (토큰이 없으면 서버가 이 기기로 보낼 수 없으므로 끄면 바로 알림이 멈춘다)
+  const updateNotificationSettings = async (_type: "push", value: boolean) => {
     if (!user) return;
-
     try {
-      // 알림 권한 확인
-      const hasPermission = await requestNotificationPermissions();
-      if (!hasPermission) {
-        // 권한이 없으면 설정을 false로 변경
-        if (type === "push") {
+      if (value) {
+        const hasPermission = await requestNotificationPermissions();
+        if (!hasPermission) {
           setPushNotifications(false);
+          return;
         }
-        return;
+        await registerPushTokenForUser(user.id);
+      } else {
+        await unregisterPushTokenForDevice(user.id);
       }
-
-      const updateData: any = {};
-      switch (type) {
-        case "push":
-          updateData.push_notifications = value;
-          if (value) {
-            const token = await getPushToken();
-            if (token) {
-              updateData.push_token = token;
-            }
-          }
-          break;
-        case "practice":
-          updateData.practice_reminders = value;
-          await schedulePracticeReminder(value);
-          break;
-      }
-
-      // 알림 설정 업데이트 (임시로 성공 처리)
-      console.log("알림 설정 업데이트:", updateData);
-
-      // 성공 메시지 표시
-      if (type === "practice") {
-        if (value) {
-          showSnackbar(
-            "수련 알림이 설정되었습니다. 매일 오전 9시에 알림을 받으실 수 있습니다.",
-            "success",
-          );
-        } else {
-          showSnackbar("수련 알림이 해제되었습니다.", "info");
-        }
-      }
+      const { error } = await supabase
+        .from("user_profiles")
+        .update({ push_notifications: value })
+        .eq("user_id", user.id);
+      if (error) throw error;
+      showSnackbar(value ? "푸시 알림을 켰어요." : "푸시 알림을 껐어요.", "info");
     } catch {
-      showSnackbar("알림 설정 중 오류가 발생했습니다.", "error");
+      // 저장하지 못했으면 스위치를 원래대로
+      setPushNotifications(!value);
+      showSnackbar("알림 설정을 저장하지 못했어요.", "error");
     }
   };
 
@@ -464,7 +405,7 @@ export default function SettingsScreen() {
                   <View style={styles.settingContent}>
                     <Text style={styles.settingText}>선생님 되기</Text>
                     <Text style={styles.settingDescription}>
-                      내 요가원을 만들고 수업, 수련생, 출석을 관리할 수 있어요.
+                      내 요가원을 만들고 수련생, 출석, 수련권을 관리할 수 있어요.
                     </Text>
                   </View>
                   <Text style={styles.arrowText}>+</Text>
@@ -478,7 +419,7 @@ export default function SettingsScreen() {
                   onPress={() => {
                     Alert.alert(
                       "선생님 역할 해제",
-                      "선생님 역할을 해제하면 클래스/수련생 관리 기능을 사용할 수 없어요. 이미 만든 요가원 정보는 보존됩니다. 해제할까요?",
+                      "선생님 역할을 해제하면 수련생, 출석 관리 기능을 사용할 수 없어요. 이미 만든 요가원 정보는 보존됩니다. 해제할까요?",
                       [
                         { text: "취소", style: "cancel" },
                         {
@@ -566,7 +507,7 @@ export default function SettingsScreen() {
                 <View style={styles.settingContent}>
                   <Text style={styles.settingText}>내 요가원</Text>
                   <Text style={styles.settingDescription}>
-                    수업, 수련생, 출석, 수업권을 관리해요.
+                    출석, 수련생, 수련권을 관리해요.
                   </Text>
                 </View>
                 <Text style={styles.arrowText}>›</Text>
@@ -742,18 +683,14 @@ export default function SettingsScreen() {
             <View style={styles.tInfoList}>
               {[
                 {
-                  icon: "calendar-outline",
-                  text: "클래스(수업)와 요일/시간 스케줄 만들기",
-                },
-                {
                   icon: "people-outline",
                   text: "수련생 등록과 초대 코드 발급",
                 },
                 {
                   icon: "checkmark-done-outline",
-                  text: "출석 체크와 수련생별 출석 현황",
+                  text: "출석 체크 (직접 누르거나 수련생이 QR로)",
                 },
-                { icon: "ticket-outline", text: "수업권(횟수권/기간권) 관리" },
+                { icon: "ticket-outline", text: "수련권(횟수권/기간권) 남은 횟수 관리" },
                 { icon: "albums-outline", text: "복습 시퀀스 만들고 공유하기" },
               ].map((it) => (
                 <View key={it.text} style={styles.tInfoRow}>
@@ -769,7 +706,7 @@ export default function SettingsScreen() {
 
             <Text style={styles.tInfoNote}>
               선생님이 되면 &quot;내 요가원&quot;에서 요가원 정보를 등록하고
-              클래스, 수업권을<Text style={{ fontSize: 12 }}>{"\n"}</Text>{" "}
+              출석, 수련권을<Text style={{ fontSize: 12 }}>{"\n"}</Text>{" "}
               관리할 수 있어요.
             </Text>
 

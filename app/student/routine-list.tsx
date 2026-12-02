@@ -4,13 +4,15 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback, useState } from "react";
 import {
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import Reanimated from "react-native-reanimated";
+import { TAB_BAR_HEIGHT } from "../../components/navigation/OnmatoutTabBar";
+import { CollapsingTop } from "../../components/ui/CollapsingTop";
+import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import { RoutineCard } from "../../components/routine/RoutineCard";
 import { AlertDialog } from "../../components/ui/AlertDialog";
 import { EmptyState } from "../../components/ui/EmptyState";
@@ -36,6 +38,7 @@ export default function StudentRoutineListScreen() {
   const navigation = useNavigation<Nav>();
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("discover");
+  const collapsing = useCollapsingTop(true);
   const [shared, setShared] = useState<RoutineSummary[]>([]);
   const [discover, setDiscover] = useState<RoutineSummary[]>([]);
   const [loadingShared, setLoadingShared] = useState(true);
@@ -85,7 +88,9 @@ export default function StudentRoutineListScreen() {
   }, [user?.id, navigation]);
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
+    <View style={styles.safe}>
+      {/* 헤더와 탭 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
+      <CollapsingTop collapsing={collapsing}>
       <PageHeader />
 
       <View style={styles.tabsRow}>
@@ -108,11 +113,15 @@ export default function StudentRoutineListScreen() {
           }}
         />
       </View>
+      </CollapsingTop>
 
       {isLoading ? (
-        <ListSkeleton count={4} rowHeight={108} />
+        <View style={{ paddingTop: collapsing.topH }}>
+          <ListSkeleton count={4} rowHeight={108} />
+        </View>
       ) : data.length === 0 ? (
-        tab === "shared" ? (
+        <View style={{ flex: 1, paddingTop: collapsing.topH }}>
+        {tab === "shared" ? (
           <EmptyState
             icon="📥"
             title="내 시퀀스가 없어요"
@@ -130,10 +139,13 @@ export default function StudentRoutineListScreen() {
             title="아직 공개된 시퀀스가 없어요"
             description="다른 선생님과 요가인들이 곧 공유할 예정이에요."
           />
-        )
+        )}
+        </View>
       ) : (
-        <ScrollView
-          contentContainerStyle={styles.list}
+        <Reanimated.ScrollView
+          onScroll={collapsing.onScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={[styles.list, { paddingTop: collapsing.topH }]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -157,7 +169,7 @@ export default function StudentRoutineListScreen() {
               }
             />
           ))}
-        </ScrollView>
+        </Reanimated.ScrollView>
       )}
 
       <FabButton
@@ -165,7 +177,7 @@ export default function StudentRoutineListScreen() {
         onPress={handleCreate}
         style={styles.fab}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -203,7 +215,7 @@ const styles = StyleSheet.create({
   fab: {
     position: "absolute",
     right: SPACING.lg,
-    bottom: SPACING.lg + 8,
+    bottom: TAB_BAR_HEIGHT + SPACING.md,
     opacity: 0.94,
   },
   tabsRow: {
@@ -233,5 +245,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   segmentTextActive: { color: COLORS.white, fontWeight: "700" as const },
-  list: { paddingHorizontal: SPACING.lg, paddingBottom: SPACING.xxl },
+  list: { paddingHorizontal: SPACING.lg, paddingBottom: TAB_BAR_HEIGHT + 96 },
 });

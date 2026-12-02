@@ -11,6 +11,7 @@ export interface Record {
   photos: string[]; // 사진 URL 배열 (최대 3장)
   created_at: string;
   updated_at: string;
+  attendance_id?: string | null; // 요가원 출석으로 자동 생긴 기록이면 출석 id
 }
 
 export interface RecordFormData {

@@ -109,48 +109,39 @@ export default function VerifyScreen() {
       if (success) {
         showSnackbar("인증되었습니다.", "success");
 
-        // 프로필 확인을 위해 getUserProfile 직접 호출
-        try {
-          const userProfile = await getUserProfile();
+        // verifyOTP 가 프로필까지 확인하고 돌아온다: found(기존 회원) / missing(신규) / error(조회 실패).
+        // 조회 실패를 신규로 보면 기존 회원의 닉네임을 새로 만들어 덮어쓰게 되므로 구분한다.
+        let status = useAuthStore.getState().profileStatus;
+        for (let i = 0; i < 2 && status === "error"; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 800));
+          status = await useAuthStore.getState().refreshProfile();
+        }
 
-          // 닉네임이 있는지 확인
-          const hasNickname =
-            userProfile?.name &&
-            userProfile.name.trim() !== "" &&
-            userProfile.name !== "null";
-
-          if (hasNickname) {
-            // 닉네임이 있으면 탭 네비게이터로 이동
-            navigation.reset({
-              index: 0,
-              routes: [{ name: "TabNavigator" }],
-            });
-          } else {
-            // 신규 회원 → 요가 테마 랜덤 닉네임 자동 생성 후 온보딩으로
-            try {
-              const nickname = await generateNickname();
-              await useAuthStore.getState().saveUserProfile(nickname);
-              const uid = useAuthStore.getState().user?.id;
-              if (uid) {
-                await useRoleStore
-                  .getState()
-                  .addRole(uid, "student")
-                  .catch(() => undefined);
-              }
-            } catch (e) {
-              console.warn("닉네임 자동 생성 실패", e);
+        if (status === "missing") {
+          // 신규 회원 → 요가 테마 랜덤 닉네임 자동 생성 후 온보딩으로
+          try {
+            const nickname = await generateNickname();
+            await useAuthStore.getState().saveUserProfile(nickname);
+            const uid = useAuthStore.getState().user?.id;
+            if (uid) {
+              await useRoleStore
+                .getState()
+                .addRole(uid, "student")
+                .catch(() => undefined);
             }
-            navigation.reset({
-              index: 0,
-              routes: [{ name: "Onboarding" }],
-            });
+          } catch (e) {
+            console.warn("닉네임 자동 생성 실패", e);
           }
-        } catch (error) {
-          console.error("프로필 확인 중 오류:", error);
-          // 에러 발생 시 닉네임 설정 화면으로 이동 (안전한 기본값)
           navigation.reset({
             index: 0,
-            routes: [{ name: "Nickname" }],
+            routes: [{ name: "Onboarding" }],
+          });
+        } else {
+          // 기존 회원. 프로필을 끝내 읽지 못한 경우에도 들어가게 하고(로그인은 됐다),
+          // 닉네임은 건드리지 않는다. 연결이 돌아오면 앱이 다시 확인한다.
+          navigation.reset({
+            index: 0,
+            routes: [{ name: "TabNavigator" }],
           });
         }
       } else {

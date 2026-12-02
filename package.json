@@ -63,6 +63,7 @@
     "babel-plugin-transform-inline-environment-variables": "^0.4.4",
     "dotenv": "^17.2.3",
     "expo": "^54.0.30",
+    "expo-blur": "~15.0.8",
     "expo-camera": "~17.0.10",
     "expo-clipboard": "~8.0.8",
     "expo-constants": "~18.0.12",
@@ -71,6 +72,7 @@
     "expo-haptics": "~15.0.8",
     "expo-image": "~3.0.11",
     "expo-image-picker": "~17.0.10",
+    "expo-keep-awake": "~15.0.8",
     "expo-linking": "~8.0.10",
     "expo-location": "~19.0.8",
     "expo-network": "~8.0.8",
@@ -108,6 +110,7 @@
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@types/react": "~19.1.10",
+    "babel-plugin-transform-remove-console": "^6.9.4",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~10.0.0",
     "typescript": "~5.9.2"

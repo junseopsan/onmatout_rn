@@ -3,17 +3,17 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import { Platform, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AlertDialog } from "../components/ui/AlertDialog";
 import { COLORS } from "../constants/Colors";
 import { useAuth } from "../hooks/useAuth";
 import { useAllRecords } from "../hooks/useDashboard";
 import { useAuthStore } from "../stores/authStore";
+import { OnmatoutTabBar } from "../components/navigation/OnmatoutTabBar";
+import { setTabBarCollapsed } from "../lib/tabBarCollapse";
 
 // Screens
 import AsanasScreen from "../app/(tabs)/asanas";
 import ProfileScreen from "../app/(tabs)/profile";
-import StudentClassesTabScreen from "../app/student/classes-tab";
 import StudentRoutineListScreen from "../app/student/routine-list";
 import YogaTalkThreadListScreen from "../app/yoga-talk/thread-list";
 import { YogaTalkTabIcon } from "../components/YogaTalkTabIcon";
@@ -24,8 +24,6 @@ export default function TabNavigator() {
   const { isAuthenticated } = useAuth();
   const { user } = useAuthStore();
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
-  const bottomInsetForTab = Platform.OS === "android" ? insets.bottom : 0;
 
   // 프로필 탭 진입 전에 전체 기록을 미리 불러와 첫 로딩 체감 속도 향상
   useAllRecords(user?.id);
@@ -51,9 +49,7 @@ export default function TabNavigator() {
           tabBarIcon: ({ focused, color, size }: any) => {
             let iconName: keyof typeof Ionicons.glyphMap;
 
-            if (route.name === "Classes") {
-              iconName = focused ? "calendar" : "calendar-outline";
-            } else if (route.name === "Asanas") {
+            if (route.name === "Asanas") {
               iconName = focused ? "fitness" : "fitness-outline";
             } else if (route.name === "Routines") {
               iconName = focused ? "list" : "list-outline";
@@ -67,42 +63,26 @@ export default function TabNavigator() {
           },
           tabBarActiveTintColor: COLORS.primary,
           tabBarInactiveTintColor: COLORS.textSecondary,
-          tabBarStyle: {
-            backgroundColor: COLORS.surfaceDark,
-            // 안전 영역을 고려해 높이/패딩 조정 (제스처 네비게이션 기기 대응)
-            height: 70 + bottomInsetForTab,
-            paddingBottom: 12 + bottomInsetForTab,
-            paddingTop: 8,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            // 이미 안전 영역으로 띄워지므로 여백은 최소화
-            marginBottom: bottomInsetForTab > 0 ? 0 : 10,
-            borderWidth: 1,
-            borderColor: COLORS.border,
-            borderBottomWidth: 0,
-          },
-          tabBarLabelStyle: {
-            fontSize: 12,
-            fontWeight: "500",
-          },
+          // 지연 마운트되는 탭 화면의 기본 배경이 비치지 않게
+          sceneStyle: { backgroundColor: COLORS.background },
           headerShown: false,
         })}
+        // 탭바 겉모습(떠 있는 유리 상자, 미끄러지는 칩)은 OnmatoutTabBar 가 그린다 (hilly_rn 과 같음)
+        tabBar={(props) => <OnmatoutTabBar {...props} />}
         screenListeners={
           {
             tabPress: (e) => {
               const routeName = e.target?.split("-")[0];
               if (routeName && !handleTabPress(routeName)) {
                 e.preventDefault();
+                return;
               }
+              // 접힌 채로 탭을 옮기면 다른 탭에서도 접혀 있다. 탭을 바꾸면 펼친다
+              setTabBarCollapsed(false);
             },
           } as any
         }
       >
-        <Tab.Screen
-          name="Classes"
-          component={StudentClassesTabScreen}
-          options={{ tabBarLabel: "클래스" }}
-        />
         <Tab.Screen
           name="Asanas"
           component={AsanasScreen}

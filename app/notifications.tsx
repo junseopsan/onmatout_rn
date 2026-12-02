@@ -24,6 +24,7 @@ import {
   type AppNotification,
 } from "../lib/api/notifications";
 import { RootStackParamList } from "../navigation/types";
+import { kstDateString } from "../lib/utils/date";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -46,7 +47,7 @@ function ago(ts: string) {
   if (hr < 24) return `${hr}시간 전`;
   const day = Math.floor(hr / 24);
   if (day < 7) return `${day}일 전`;
-  return new Date(ts).toISOString().slice(0, 10);
+  return kstDateString(ts);
 }
 
 export default function NotificationsScreen() {

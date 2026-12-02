@@ -7,7 +7,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Platform, View } from "react-native";
 import { useAuth } from "../../hooks/useAuth";
 import { useRoles } from "../../hooks/useRoles";
-import { registerPushTokenForUser } from "../../lib/pushTokens";
 import { supabase } from "../../lib/supabase";
 import { COLORS } from "../../constants/Colors";
 import { RootStackParamList } from "../../navigation/types";
@@ -40,83 +39,9 @@ export default function AppContainer() {
   } | null>(null);
   const navigation = useNavigation<NavigationProp>();
   const { isAuthenticated, loading: authLoadingState, user } = useAuth();
-  const {
-    needsRoleSelection,
-    loaded: rolesLoaded,
-    addRole,
-  } = useRoles();
-  // 역할이 없는 신규 계정은 자동으로 '수련생'으로 시작 (역할 선택 화면 없음)
-  const defaultingRoleRef = useRef(false);
-
-  // 역할 미배정 → 기본값 student 자동 부여 (한 번만)
-  useEffect(() => {
-    if (
-      isAuthenticated &&
-      rolesLoaded &&
-      needsRoleSelection &&
-      !defaultingRoleRef.current
-    ) {
-      defaultingRoleRef.current = true;
-      addRole("student").catch(() => {
-        defaultingRoleRef.current = false;
-      });
-    }
-  }, [isAuthenticated, rolesLoaded, needsRoleSelection, addRole]);
-
-  // 로그인 후 푸시 토큰 등록 (한 번만)
-  const pushRegisteredRef = useRef(false);
-  useEffect(() => {
-    if (
-      !pushRegisteredRef.current &&
-      isAuthenticated &&
-      user?.id
-    ) {
-      pushRegisteredRef.current = true;
-      registerPushTokenForUser(user.id).catch(() => undefined);
-    }
-  }, [isAuthenticated, user?.id]);
-
-  // 푸시 탭 → 화면 이동 (data 기반 딥링크)
-  const routeFromNotification = (data: any) => {
-    if (!data) return;
-    try {
-      if (data.thread_id) {
-        navigation.navigate("YogaTalkThread", { threadId: data.thread_id });
-      } else {
-        navigation.navigate("Notifications");
-      }
-    } catch {
-      // 네비게이터 미준비 등 — 무시
-    }
-  };
-
-  // 앱 실행 중 푸시 탭 + 종료 상태에서 푸시로 실행된 경우
-  const coldStartHandledRef = useRef(false);
-  useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener(
-      (response) => {
-        routeFromNotification(response.notification.request.content.data);
-      },
-    );
-    return () => sub.remove();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (coldStartHandledRef.current) return;
-    if (!isAuthenticated || !rolesLoaded) return;
-    coldStartHandledRef.current = true;
-    Notifications.getLastNotificationResponseAsync()
-      .then((response) => {
-        if (response) {
-          routeFromNotification(
-            response.notification.request.content.data,
-          );
-        }
-      })
-      .catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, rolesLoaded]);
+  const { needsRoleSelection, loaded: rolesLoaded, error: rolesError } = useRoles();
+  // 푸시 토큰 등록, 푸시 알림을 눌렀을 때 이동, 기본 역할 부여는
+  // 최상위 SessionEffects(app/index.tsx)가 맡는다. 이 화면은 첫 이동 뒤 사라지기 때문이다.
 
   // 초대 딥링크 처리는 루트 InviteLinkListener(app/index.tsx)가 전담한다.
   // (AppContainer 는 reset 으로 언마운트되므로 초대 코드를 보관할 수 없음)
@@ -297,7 +222,8 @@ export default function AppContainer() {
     });
 
     // 인증된 사용자는 roles 첫 로드 완료(loaded=true)까지 기다림 — 그래야 역할 분기가 의미 있음
-    const rolesReady = !isAuthenticated || rolesLoaded;
+    // 역할 조회가 실패했으면(통신 문제) 기다리지 않고 들어간다. 다음 화면에서 다시 시도한다.
+    const rolesReady = !isAuthenticated || rolesLoaded || !!rolesError;
 
     if (
       !isLoading &&
@@ -356,6 +282,7 @@ export default function AppContainer() {
     navigation,
     isAuthenticated,
     rolesLoaded,
+    rolesError,
     needsRoleSelection,
   ]);
 

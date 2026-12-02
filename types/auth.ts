@@ -15,6 +15,7 @@ export interface UserProfile {
   phone?: string | null;
   avatar_url?: string;
   bio?: string | null;
+  push_notifications?: boolean;
   created_at: string;
   updated_at: string;
 }

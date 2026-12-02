@@ -87,6 +87,8 @@ export default function PhoneLoginScreen() {
         });
       } else {
         // authStore에서 설정된 에러 메시지 사용
+        // 방금 실패한 요청의 오류를 읽는다 (화면이 그려질 때의 값은 한 박자 늦다)
+        const error = useAuthStore.getState().error;
         const errorMessage =
           error || "인증번호 발송에 실패했습니다. 전화번호를 확인해주세요.";
 

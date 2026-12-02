@@ -480,12 +480,11 @@ function ShareSheet({
   useEffect(() => {
     if (!visible || !teacherId) return;
     setLoading(true);
-    Promise.all([
-      teacherApi.listMyClasses(teacherId),
-      teacherApi.listMyStudents(teacherId),
-    ])
-      .then(([cs, ss]) => {
-        setClasses(cs as any);
+    // 수업(클래스) 기능을 없앴으므로 수련생 개인에게만 공유한다
+    teacherApi
+      .listMyStudents(teacherId)
+      .then((ss) => {
+        setClasses([]);
         setStudents(ss);
       })
       .catch(() => undefined)
@@ -531,7 +530,7 @@ function ShareSheet({
         </TouchableOpacity>
       </View>
       <Text style={styles.shareHeadDesc}>
-        클래스 단위 또는 특정 수련생에게 보낼 수 있어요.
+        수련생에게 보낼 수 있어요.
       </Text>
 
       {loading ? (

@@ -23,7 +23,7 @@ export const routineCommentsApi = {
     let names = new Map<string, string>();
     if (ids.length > 0) {
       const { data: profs } = await supabase
-        .from("user_profiles")
+        .from("public_profiles")
         .select("user_id, name")
         .in("user_id", ids);
       names = new Map(
@@ -75,7 +75,7 @@ export const routineCommentsApi = {
   ): Promise<{ key: string; name: string; userId: string | null }[]> {
     const targets: { key: string; name: string; userId: string | null }[] = [];
     const { data: owner } = await supabase
-      .from("user_profiles")
+      .from("public_profiles")
       .select("user_id, name")
       .eq("user_id", ownerId)
       .maybeSingle();

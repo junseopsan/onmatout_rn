@@ -23,20 +23,12 @@ export const userAPI = {
         };
       }
 
-      // 닉네임 정규화 (공백 제거, 소문자 변환)
-      const normalizedNickname = nickname.trim().toLowerCase();
-
-      // 모든 프로필 조회 (RLS 정책으로 인해 자신의 프로필만 조회되므로,
-      // 중복 확인을 위해서는 다른 접근이 필요할 수 있음)
-      // 하지만 일반적으로는 모든 사용자의 닉네임을 확인할 수 있어야 함
-      let query = supabase.from("user_profiles").select("id, user_id, name");
-
-      // 특정 사용자 제외 (닉네임 수정 시 자신의 닉네임은 제외)
-      if (excludeUserId) {
-        query = query.neq("user_id", excludeUserId);
-      }
-
-      const { data, error } = await query;
+      // 서버 함수가 대소문자, 앞뒤 공백을 무시하고 비교한다.
+      // (예전에는 전체 회원 목록을 내려받아 기기에서 비교했다)
+      const { data, error } = await supabase.rpc("is_nickname_taken", {
+        p_name: nickname,
+        p_exclude_user_id: excludeUserId ?? null,
+      });
 
       if (error) {
         logger.error("닉네임 중복 확인 실패:", error);
@@ -47,18 +39,7 @@ export const userAPI = {
         };
       }
 
-      // 정확히 일치하는 닉네임이 있는지 확인 (대소문자 구분 없이, 공백 제거 후)
-      const isDuplicate =
-        data?.some((profile) => {
-          if (!profile.name) return false;
-          const profileNameNormalized = profile.name.trim().toLowerCase();
-          return profileNameNormalized === normalizedNickname;
-        }) || false;
-
-      logger.log("닉네임 중복 확인 결과:", {
-        isDuplicate,
-        count: data?.length,
-      });
+      const isDuplicate = data === true;
       return {
         success: true,
         isDuplicate,

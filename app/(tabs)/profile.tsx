@@ -11,21 +11,27 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import Reanimated from "react-native-reanimated";
+import { TAB_BAR_HEIGHT } from "../../components/navigation/OnmatoutTabBar";
+import { CollapsingTop } from "../../components/ui/CollapsingTop";
+import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import DatePickerModal from "../../components/DatePickerModal";
 import SimpleRecordCard from "../../components/SimpleRecordCard";
 import StoryShareModal from "../../components/StoryShareModal";
 import { FabButton } from "../../components/ui/FabButton";
+import { MyStudioCard } from "../../components/student/MyStudioCard";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { useProfileStats } from "../../hooks/useDashboard";
 import { useRoles } from "../../hooks/useRoles";
+import { addDays, kstDateString, kstToday } from "../../lib/utils/date";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 
 export default function ProfileScreen() {
+  const collapsing = useCollapsingTop(true);
   const { isAuthenticated, loading } = useAuth();
   const { user } = useAuthStore();
   const { isTeacher } = useRoles();
@@ -46,55 +52,31 @@ export default function ProfileScreen() {
   const userId = user?.id;
   const { allRecords, isLoading, refetch } = useProfileStats(userId);
 
-  // 날짜 기준 정렬 (최신순)
-  const sortedAllRecords = [...(allRecords || [])].sort(
-    (a, b) =>
-      new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-  );
+  // 정렬, 월 필터, 통계는 모두 "수련한 날"(practice_date) 기준.
+  // 작성 시각(created_at)으로 세면 지난 날짜로 쓴 기록이나 지난 날짜 출석 기록이 엉뚱한 주에 들어간다.
+  const practiceDay = (r: { date?: string; practice_date?: string; created_at: string }) =>
+    (r.practice_date || r.date || kstDateString(r.created_at)).slice(0, 10);
 
-  // 연월 필터 적용된 기록 (viewMode === 'month'일 때 사용)
-  const filteredByMonth = (allRecords || []).filter((record) => {
-    const recordDate = new Date(record.created_at);
-    return (
-      recordDate.getFullYear() === selectedYear &&
-      recordDate.getMonth() + 1 === selectedMonth
-    );
+  const sortedAllRecords = [...(allRecords || [])].sort((x, y) => {
+    const dx = practiceDay(x);
+    const dy = practiceDay(y);
+    if (dx !== dy) return dx < dy ? 1 : -1;
+    return new Date(y.created_at).getTime() - new Date(x.created_at).getTime();
   });
 
+  const monthKey = `${selectedYear}-${String(selectedMonth).padStart(2, "0")}`;
   const recordsToList =
     viewMode === "all"
       ? sortedAllRecords
-      : filteredByMonth.sort(
-          (a, b) =>
-            new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-        );
+      : sortedAllRecords.filter((r) => practiceDay(r).slice(0, 7) === monthKey);
 
-  // 통계 계산 함수들
-  const getThisWeekCount = () => {
-    const now = new Date();
-    const startOfWeek = new Date(now);
-    startOfWeek.setDate(now.getDate() - now.getDay());
-    startOfWeek.setHours(0, 0, 0, 0);
-
-    const weekCount = allRecords.filter((record) => {
-      const recordDate = new Date(record.created_at);
-      return recordDate >= startOfWeek;
-    }).length;
-
-    return weekCount;
-  };
-
-  const getThisMonthCount = () => {
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-    const monthCount = allRecords.filter((record) => {
-      const recordDate = new Date(record.created_at);
-      return recordDate >= startOfMonth;
-    }).length;
-
-    return monthCount;
-  };
+  // 통계: 이번 주는 일요일부터
+  const today = kstToday();
+  const weekStart = addDays(today, -new Date(`${today}T00:00:00Z`).getUTCDay());
+  const getThisWeekCount = () =>
+    (allRecords || []).filter((r) => practiceDay(r) >= weekStart).length;
+  const getThisMonthCount = () =>
+    (allRecords || []).filter((r) => practiceDay(r).slice(0, 7) === today.slice(0, 7)).length;
 
   // authStore에서 프로필 가져오기 (user.profile 사용)
   const userProfile = user?.profile;
@@ -156,8 +138,9 @@ export default function ProfileScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      {/* 헤더 - 우측 액션만 */}
+    <View style={styles.container}>
+      {/* 헤더 - 우측 액션만. 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
+      <CollapsingTop collapsing={collapsing}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           {/* 선생님 계정만 — 모드 전환 없이 "내 요가원"으로 이동 */}
@@ -187,12 +170,18 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
       </View>
+      </CollapsingTop>
 
-      <ScrollView
+      <Reanimated.ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        onScroll={collapsing.onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: collapsing.topH }]}
       >
+        {/* 내 요가원: 수련권 남은 횟수, QR 출석, 최근 출석 */}
+        <MyStudioCard />
+
         {/* 인스타그램 스타일 프로필 카드 */}
         <View style={styles.igHero}>
           <TouchableOpacity
@@ -317,7 +306,7 @@ export default function ProfileScreen() {
 
         {/* 하단 여백 */}
         <View style={styles.bottomSpacer} />
-      </ScrollView>
+      </Reanimated.ScrollView>
 
       <DatePickerModal
         visible={datePickerVisible}
@@ -346,7 +335,7 @@ export default function ProfileScreen() {
         onPress={() => navigation.navigate("NewRecord")}
         style={styles.fab}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -358,7 +347,7 @@ const styles = StyleSheet.create({
   fab: {
     position: "absolute",
     right: SPACING.lg,
-    bottom: SPACING.lg + 8,
+    bottom: TAB_BAR_HEIGHT + SPACING.md,
   },
   roleChip: {
     flexDirection: "row",
@@ -635,7 +624,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 100,
+    paddingBottom: TAB_BAR_HEIGHT + 96,
   },
   sectionTitle: {
     fontSize: 20,

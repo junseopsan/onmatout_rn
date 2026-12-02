@@ -32,6 +32,7 @@ import {
 import { teacherApi } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
 import type { StudentProfile } from "../../types/teacher";
+import { kstToday } from "../../lib/utils/date";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherMembershipCreate">;
@@ -39,7 +40,7 @@ type R = RouteProp<RootStackParamList, "TeacherMembershipCreate">;
 const DAY_IN_MS = 86400000;
 
 function todayISO() {
-  return new Date().toISOString().slice(0, 10);
+  return kstToday();
 }
 function addDays(iso: string, days: number) {
   return new Date(new Date(iso).getTime() + days * DAY_IN_MS)

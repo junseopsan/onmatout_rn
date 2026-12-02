@@ -32,6 +32,7 @@ import { storageAPI } from "../../lib/api/storage";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { RecordFormData } from "../../types/record";
+import { pickedDateString } from "../../lib/utils/date";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -137,7 +138,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         asanas: selectedAsanas.map((asana) => asana.id),
         memo: memo.trim(),
         photos,
-        date: selectedDate.toISOString().split("T")[0], // 선택한 날짜
+        date: pickedDateString(selectedDate), // 선택한 날짜
       };
 
       const result = await recordsAPI.createRecord(recordData, user?.id);

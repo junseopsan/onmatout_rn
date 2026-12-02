@@ -15,18 +15,16 @@ export type RootStackParamList = {
   ScanInvite: undefined;
   TabNavigator: undefined;
   TeacherStudioInvite: undefined;
+  TeacherCheckinQr: undefined;
+  StudentCheckinScan: undefined;
   TeacherMemberDetail: { studentProfileId: string };
   TeacherMemberAttendance: { studentProfileId: string };
   TeacherMemberStatusHistory: { studentProfileId: string };
   TeacherNearby: undefined;
-  TeacherClassCreate: undefined;
-  TeacherClassDetail: { classId: string };
   TeacherMembershipCreate: { studentProfileId: string };
   TeacherMembershipPlans: { studioId: string; studioName?: string };
-  TeacherClassAttendance: { classId: string; date?: string };
   StudentTeacherDetail: { studentProfileId: string };
   TeacherProfileEdit: undefined;
-  TeacherClassEdit: { classId: string };
   TeacherMemberEdit: { studentProfileId: string };
   TeacherRoutineList: undefined;
   TeacherRoutineCreate:

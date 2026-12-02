@@ -76,13 +76,23 @@ export default function SimpleRecordCard({
             </View>
           )}
           <View style={styles.textSection}>
-            <Text style={styles.dateText}>
-              {formatDate(
-                record.practice_date || record.date || record.created_at
-              )}
-            </Text>
+            <View style={styles.dateRow}>
+              <Text style={styles.dateText}>
+                {formatDate(
+                  record.practice_date || record.date || record.created_at
+                )}
+              </Text>
+              {/* 요가원 출석으로 자동 생긴 기록 */}
+              {record.attendance_id ? (
+                <View style={styles.attendBadge}>
+                  <Ionicons name="checkmark-circle" size={11} color={COLORS.primary} />
+                  <Text style={styles.attendBadgeText}>요가원 출석</Text>
+                </View>
+              ) : null}
+            </View>
             <Text style={styles.memoText} numberOfLines={2}>
-              {record.memo || "메모 없음"}
+              {record.memo ||
+                (record.attendance_id ? "눌러서 오늘 수련을 남겨 보세요" : "메모 없음")}
             </Text>
           </View>
         </View>
@@ -97,6 +107,17 @@ export default function SimpleRecordCard({
 }
 
 const styles = StyleSheet.create({
+  dateRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 },
+  attendBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    backgroundColor: COLORS.primary + "22",
+  },
+  attendBadgeText: { color: COLORS.primary, fontSize: 10, fontWeight: "700" },
   container: {
     backgroundColor: COLORS.surface,
     borderRadius: 12,
@@ -160,7 +181,6 @@ const styles = StyleSheet.create({
   dateText: {
     fontSize: 14,
     color: COLORS.textSecondary,
-    marginBottom: 4,
   },
   memoText: {
     fontSize: 16,

@@ -40,6 +40,7 @@ import type {
   Membership,
   StudentProfile,
 } from "../../types/teacher";
+import { kstToday } from "../../lib/utils/date";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherMemberDetail">;
@@ -339,7 +340,7 @@ export default function TeacherMemberDetailScreen() {
   }
 
   // 목록(members-tab)과 동일 기준: status=active 인데 활성 수련권이 없으면 '수련권 없음'
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = kstToday();
   const hasActivePass =
     !!membership &&
     membership.status === "active" &&
@@ -576,9 +577,7 @@ export default function TeacherMemberDetailScreen() {
                   numberOfLines={1}
                 >
                   {membership.plan_name ??
-                    (membershipClass
-                      ? membershipClass.title
-                      : "전체 클래스 공통")}
+                    (membershipClass ? membershipClass.title : "수련권")}
                 </Text>
                 {isDirectorOfActive ? (
                   <TouchableOpacity

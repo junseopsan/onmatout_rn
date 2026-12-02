@@ -78,7 +78,7 @@ export const studentBookingApi = {
     let ownerName: string | null = null;
     if (studio.owner_id) {
       const { data: ownerProfile } = await supabase
-        .from("user_profiles")
+        .from("public_profiles")
         .select("name")
         .eq("user_id", studio.owner_id)
         .maybeSingle();
@@ -203,7 +203,7 @@ export const studentBookingApi = {
     // 선생님 이름 batch 조회
     const teacherIds = Array.from(new Set(classes.map((c) => c.teacher_id)));
     const { data: profiles } = await supabase
-      .from("user_profiles")
+      .from("public_profiles")
       .select("user_id, name")
       .in("user_id", teacherIds);
     const teacherNames = new Map<string, string>(

@@ -11,18 +11,18 @@ import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
 import { usePivotStudios } from "../../hooks/usePivotStudios";
 import { RootStackParamList } from "../../navigation/types";
-import { ClassesBody } from "./classes-body";
+import { AttendanceBody } from "./attendance-body";
 import { MembersBody } from "./members-body";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
-type Segment = "classes" | "members";
+type Segment = "attendance" | "members";
 
-// 내 요가원 (선생님 계정 전용) — 모드 전환 대신 클래스 탭 헤더/설정에서 들어오는 화면.
-// [수업 | 수련생] 세그먼트, 공유용 시퀀스, 초대 QR, 수업권 상품(원장)을 모아 둔다.
+// 내 요가원 (선생님 계정 전용) — 수련 탭, 설정에서 들어오는 화면.
+// [출석 | 수련생] 세그먼트(출석은 수업 없이 요가원 단위), 공유용 시퀀스, 초대 QR, 수업권 상품(원장)을 모아 둔다.
 export default function TeacherStudioHomeScreen() {
   const navigation = useNavigation<Nav>();
   const { activeStudio, isDirectorOfActive } = usePivotStudios();
-  const [segment, setSegment] = useState<Segment>("classes");
+  const [segment, setSegment] = useState<Segment>("attendance");
 
   const hit = { top: 8, bottom: 8, left: 8, right: 8 };
 
@@ -77,7 +77,7 @@ export default function TeacherStudioHomeScreen() {
       <View style={styles.segmentWrap}>
         <SegmentedControl<Segment>
           options={[
-            { value: "classes", label: "수업" },
+            { value: "attendance", label: "출석" },
             { value: "members", label: "수련생" },
           ]}
           value={segment}
@@ -85,7 +85,7 @@ export default function TeacherStudioHomeScreen() {
         />
       </View>
 
-      {segment === "classes" ? <ClassesBody /> : <MembersBody />}
+      {segment === "attendance" ? <AttendanceBody /> : <MembersBody />}
     </SafeAreaView>
   );
 }

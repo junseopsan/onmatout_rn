@@ -82,7 +82,7 @@ export const nearbyApi = {
     if (invites.length === 0) return [];
     const teacherIds = Array.from(new Set(invites.map((i) => i.teacher_id)));
     const { data: profiles } = await supabase
-      .from("user_profiles")
+      .from("public_profiles")
       .select("user_id, name")
       .in("user_id", teacherIds);
     const nameMap = new Map(

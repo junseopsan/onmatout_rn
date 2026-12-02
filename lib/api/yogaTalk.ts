@@ -401,7 +401,7 @@ async function enrichWithLast(
     const teacherIds = Array.from(new Set(allRows.map((r) => r.teacher_id)));
     if (teacherIds.length > 0) {
       const { data: tps } = await supabase
-        .from("user_profiles")
+        .from("public_profiles")
         .select("user_id, name")
         .in("user_id", teacherIds);
       for (const tp of (tps ?? []) as any[]) {

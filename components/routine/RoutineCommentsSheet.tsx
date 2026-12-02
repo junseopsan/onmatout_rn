@@ -21,6 +21,7 @@ import {
   type RoutineComment,
 } from "../../lib/api/routineComments";
 import { Avatar } from "../ui/Avatar";
+import { kstDateString } from "../../lib/utils/date";
 
 function ago(ts: string) {
   const diff = Date.now() - new Date(ts).getTime();
@@ -31,7 +32,7 @@ function ago(ts: string) {
   if (hr < 24) return `${hr}시간 전`;
   const day = Math.floor(hr / 24);
   if (day < 7) return `${day}일 전`;
-  return new Date(ts).toISOString().slice(0, 10);
+  return kstDateString(ts);
 }
 
 // 본문의 @닉네임 토큰을 강조 색으로 분리 렌더 (멘션 표시)
