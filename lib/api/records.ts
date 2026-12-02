@@ -116,6 +116,7 @@ export const recordsAPI = {
           states: states,
           photos: photos,
           body_check: parseBodyCheck(data.body_check),
+          ai_comment: data.ai_comment ?? null,
           created_at: data.created_at,
           updated_at: data.updated_at,
         };
@@ -265,6 +266,7 @@ export const recordsAPI = {
         memo: data.memo || "",
         photos: photos,
         body_check: parseBodyCheck(data.body_check),
+          ai_comment: data.ai_comment ?? null,
         created_at: data.created_at,
         updated_at: data.updated_at,
       };
@@ -382,6 +384,7 @@ export const recordsAPI = {
             states: states,
             photos: photos,
             body_check: parseBodyCheck(item.body_check),
+            ai_comment: item.ai_comment ?? null,
             created_at: item.created_at,
             updated_at: item.updated_at,
             attendance_id: item.attendance_id ?? null,

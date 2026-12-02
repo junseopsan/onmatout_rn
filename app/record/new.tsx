@@ -37,6 +37,7 @@ import { pickedDateString } from "../../lib/utils/date";
 import { FONT } from "../../constants/Typography";
 import { BodyCheckInput } from "../../components/record/BodyCheckInput";
 import type { BodyCheck } from "../../constants/bodyCheck";
+import { yogaAIApi } from "../../lib/api/yogaAI";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -158,6 +159,17 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         queryClient.invalidateQueries({ queryKey: ["todayRecords"] });
         queryClient.invalidateQueries({ queryKey: ["recentRecords"] });
         queryClient.invalidateQueries({ queryKey: ["allRecords"] });
+
+        // 코치 한마디는 저장을 기다리게 하지 않고 뒤에서 받는다. 도착하면 목록을 새로 읽는다.
+        const newId = (result.data as { id?: string } | undefined)?.id;
+        if (newId) {
+          yogaAIApi
+            .recordComment(newId)
+            .then((c) => {
+              if (c) queryClient.invalidateQueries({ queryKey: ["allRecords"] });
+            })
+            .catch(() => undefined);
+        }
 
         // 저장 후 원래 화면으로 복귀 (수련 탭에서 왔으면 수련 탭으로)
         if (onClose) {

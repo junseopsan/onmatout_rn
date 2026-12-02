@@ -14,6 +14,7 @@ export interface Record {
   created_at: string;
   updated_at: string;
   body_check?: BodyCheck | null; // 몸 상태 체크 (선택)
+  ai_comment?: string | null; // 코치 한마디
   attendance_id?: string | null; // 요가원 출석으로 자동 생긴 기록이면 출석 id
 }
 

@@ -36,10 +36,19 @@ type R = RouteProp<RootStackParamList, "YogaAiAssistant">;
 // 추천 질문 풀 — 테마 다양성 + 시간대(time) / 선생님 전용(role) 가중
 type Suggestion = {
   q: string;
-  theme: "align" | "breath" | "safety" | "sequence" | "calm" | "teach";
+  theme: "me" | "align" | "breath" | "safety" | "sequence" | "calm" | "teach";
   time?: "morning" | "evening";
   role?: "teacher";
 };
+
+// 내 기록을 보고 답하는 질문. 추천 질문의 앞 두 개는 항상 여기서 나온다.
+const COACH_QUESTIONS: string[] = [
+  "최근 내 수련을 보고 한마디 해 주세요",
+  "요즘 자주 불편했던 부위를 위한 수련을 추천해 주세요",
+  "내 기록을 보고 이번 주 수련을 제안해 주세요",
+  "최근에 덜 수련한 부분이 있다면 알려 주세요",
+  "오늘 컨디션에 맞는 가벼운 수련을 알려 주세요",
+];
 
 const SUGGESTION_POOL: Suggestion[] = [
   // 정렬
@@ -80,6 +89,11 @@ const SUGGESTION_POOL: Suggestion[] = [
 
 // 역할 필터 + 시간대 가중 + 셔플 → 테마가 겹치지 않게 4개
 function pickSuggestions(isTeacher: boolean, hour: number): string[] {
+  const mine = [...COACH_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 2);
+  return [...mine, ...pickGeneral(isTeacher, hour).slice(0, 2)];
+}
+
+function pickGeneral(isTeacher: boolean, hour: number): string[] {
   const slot: "morning" | "evening" | null =
     hour < 11 ? "morning" : hour >= 18 ? "evening" : null;
   const scored = SUGGESTION_POOL.filter((p) =>
@@ -298,7 +312,7 @@ export default function YogaTalkAiAssistantScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuestion]);
 
-  // 대화 중 뒤로가기 → 옴톡 홈(추천 질문 화면)으로. 홈에서 뒤로가기 → 요가톡으로.
+  // 대화 중 뒤로가기는 코치 홈(추천 질문 화면)으로, 홈에서 뒤로가기는 이전 화면으로.
   // 단, 아사나 등에서 질문을 들고 진입한 경우(initialQuestion)는 기존대로 빠져나감.
   useEffect(() => {
     if (initialQuestion) return;
@@ -378,9 +392,9 @@ export default function YogaTalkAiAssistantScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <DetailHeader
         onBack={() => navigation.goBack()}
-        title="OM"
+        title="수련 코치"
         serif={false}
-        eyebrow="AL TALK Beta"
+        eyebrow="Beta"
         trailingSlot={
           <TouchableOpacity
             onPress={() => {
@@ -414,8 +428,8 @@ export default function YogaTalkAiAssistantScreen() {
                 <OmIcon size={52} color={COLORS.white} />
               </View>
               <Text style={styles.introText}>
-                자세, 호흡, 시퀀스에 대해 자유롭게 물어보세요.{"\n"}
-                등록된 요가 자료를 기반으로 답해드립니다.
+                내 수련 기록과 몸 상태를 보고 답해 드려요.{"\n"}
+                몸 상태를 꾸준히 기록할수록 더 맞는 이야기를 들을 수 있어요.
               </Text>
               <View style={styles.suggestionList}>
                 {suggestions.map((q) => (
@@ -446,7 +460,7 @@ export default function YogaTalkAiAssistantScreen() {
                   color={COLORS.textSecondary}
                 />
                 <Text style={styles.disclaimerText}>
-                  통증, 부상, 임신 관련 질문엔 선생님/의료진 상담을 권유해요.
+                  코치는 의료 상담이 아니에요. 통증이나 부상은 선생님, 의료진과 상의해 주세요.
                 </Text>
               </View>
             </View>
@@ -567,7 +581,7 @@ export default function YogaTalkAiAssistantScreen() {
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder="요가에 대해 물어보세요"
+            placeholder="내 수련이나 몸 상태에 대해 물어보세요"
             placeholderTextColor={COLORS.textMuted}
             style={styles.input}
             multiline

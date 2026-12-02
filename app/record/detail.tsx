@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Button, Card, YStack } from "tamagui";
+import { Button as TButton, Card, YStack } from "tamagui";
 import StoryShareModal from "../../components/StoryShareModal";
 import { CATEGORIES } from "../../constants/categories";
 import { COLORS } from "../../constants/Colors";
@@ -26,6 +26,9 @@ import { useAuthStore } from "../../stores/authStore";
 import { AsanaCategory } from "../../types/asana";
 import { FONT } from "../../constants/Typography";
 import { bodyCheckLines, parseBodyCheck } from "../../constants/bodyCheck";
+import { Button } from "../../components/ui/Button";
+import { yogaAIApi } from "../../lib/api/yogaAI";
+import { useQueryClient } from "@tanstack/react-query";
 
 type RecordDetailRouteProp = RouteProp<RootStackParamList, "RecordDetail">;
 
@@ -37,6 +40,28 @@ export default function RecordDetailScreen() {
 
   const deleteRecordMutation = useDeleteRecord();
   const bodyLines = bodyCheckLines(parseBodyCheck(record.body_check));
+  const queryClient = useQueryClient();
+  const [coachComment, setCoachComment] = useState<string | null>(record.ai_comment ?? null);
+  const [coachLoading, setCoachLoading] = useState(false);
+  const [coachFailed, setCoachFailed] = useState(false);
+  const requestCoachComment = async () => {
+    if (coachLoading) return;
+    setCoachLoading(true);
+    setCoachFailed(false);
+    try {
+      const c = await yogaAIApi.recordComment(record.id);
+      if (c) {
+        setCoachComment(c);
+        queryClient.invalidateQueries({ queryKey: ["allRecords"] });
+      } else {
+        setCoachFailed(true);
+      }
+    } catch {
+      setCoachFailed(true);
+    } finally {
+      setCoachLoading(false);
+    }
+  };
   const { showSnackbar } = useNotification();
   const [showStoryShareModal, setShowStoryShareModal] = useState(false);
   const user = useAuthStore((st) => st.user);
@@ -244,7 +269,7 @@ export default function RecordDetailScreen() {
                             elevation: 5,
                           }}
                         >
-                          <Button
+                          <TButton
                             backgroundColor={categoryInfo.color}
                             paddingHorizontal="$2"
                             paddingVertical="$1"
@@ -266,7 +291,7 @@ export default function RecordDetailScreen() {
                             >
                               {categoryInfo.label}
                             </Text>
-                          </Button>
+                          </TButton>
                         </View>
                       </YStack>
 
@@ -304,6 +329,30 @@ export default function RecordDetailScreen() {
               </View>
             </View>
           )}
+
+          {/* 코치 한마디 */}
+          <View style={styles.memoCard}>
+            <View style={styles.memoHeader}>
+              <Text style={styles.memoTitle}>코치 한마디</Text>
+            </View>
+            {coachComment ? (
+              <Text style={styles.memoContent}>{coachComment}</Text>
+            ) : (
+              <Button
+                title={coachFailed ? "다시 받아 보기" : "이 기록에 대한 한마디 받기"}
+                variant="secondary"
+                size="small"
+                loading={coachLoading}
+                onPress={requestCoachComment}
+                style={{ alignSelf: "flex-start" }}
+              />
+            )}
+            {coachFailed && !coachComment ? (
+              <Text style={[styles.memoContent, { color: COLORS.textMuted, fontSize: 12, marginTop: 8 }]}>
+                지금은 한마디를 받지 못했어요. 잠시 후 다시 시도해 주세요.
+              </Text>
+            ) : null}
+          </View>
 
           {/* 몸 상태 */}
           {bodyLines.length > 0 ? (

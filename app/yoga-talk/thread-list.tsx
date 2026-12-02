@@ -28,7 +28,6 @@ import { CollapsingTop } from "../../components/ui/CollapsingTop";
 import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import { Avatar } from "../../components/ui/Avatar";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { OmIcon } from "../../components/ui/OmIcon";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { RenameDialog } from "../../components/ui/RenameDialog";
 import { SearchBar } from "../../components/ui/SearchBar";
@@ -1076,17 +1075,6 @@ export default function YogaTalkThreadListScreen() {
         onCancel={() => setFolderDialog(null)}
         onSubmit={submitFolderDialog}
       />
-
-      {/* 우측 하단 플로팅 - 옴 (AI 도우미) */}
-      <TouchableOpacity
-        style={styles.omFab}
-        onPress={() => navigation.navigate("YogaAiAssistant")}
-        activeOpacity={0.85}
-        accessibilityLabel="옴"
-      >
-        <OmIcon size={26} color={COLORS.white} />
-        <Text style={styles.omFabLabel}>OM</Text>
-      </TouchableOpacity>
     </View>
   );
 }
@@ -1343,30 +1331,6 @@ const styles = StyleSheet.create({
   },
   listEmpty: { flexGrow: 1, paddingTop: 0, paddingBottom: 0 },
   divider: { height: 1 },
-  omFab: {
-    position: "absolute",
-    right: SPACING.lg,
-    // 떠 있는 탭바 위로
-    bottom: TAB_BAR_HEIGHT + SPACING.md,
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    backgroundColor: "rgba(139, 92, 246, 0.78)",
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.28,
-    shadowRadius: 10,
-    elevation: 5,
-  },
-  omFabLabel: {
-    color: COLORS.white,
-    fontSize: 10,
-    fontFamily: FONT.sansBold,
-    letterSpacing: 0.3,
-    marginTop: 1,
-  },
   row: {
     flexDirection: "row",
     alignItems: "center",

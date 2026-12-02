@@ -2,7 +2,9 @@
 //
 // RAG endpoint — 사용자 질문을 받아 임베딩 → pgvector 검색 → GPT-4o-mini 답변 → 로깅
 //
-// 입력: POST { question: string, thread_id?: string, source_types?: string[] }
+// 입력: POST { question: string, thread_id?: string, source_types?: string[], coach?: boolean }
+//      coach=true 면 사용자의 최근 수련 기록과 몸 상태, 이 대화의 앞선 문답을 함께 보고 답한다.
+//      POST { mode: "record_comment", record_id } 는 기록 하나에 대한 짧은 한마디를 만들어 저장한다.
 //      Authorization: Bearer <user JWT>
 //
 // 출력: { answer, sources, safety_notice_required, should_recommend_teacher, log_id }
@@ -54,10 +56,119 @@ const SYSTEM_PROMPT = `당신은 ONMATOUT 의 요가 학습 도우미 '옴' 입�
 - 다만 사실이 아닌 내용을 지어내지 말고, 불확실하면 일반적인 범위에서 안내하세요.
 
 안전/형식:
-- 통증·부상·임신·만성질환·수술 관련 질문이면 의학적 단정 대신 "지도자나 의료진과 상담" 을 권유하세요.
+- 통증, 부상, 임신, 만성질환, 수술 관련 질문이면 의학적 단정 대신 "지도자나 의료진과 상담" 을 권유하세요.
 - 자세 안내가 위험할 수 있으면 짧은 안전 주의문을 덧붙이세요.
 - 출처는 UI 에서 칩으로 표시되므로 본문에 [출처: ...] 같은 인용 표기를 절대 넣지 마세요.
-- 친절하고 차분한 톤, 짧은 단락 1~3개. 마케팅·과장 금지.`;
+- 친절하고 차분한 톤, 짧은 단락 1~3개. 마케팅, 과장 금지.`;
+
+// 코치 모드: 사용자의 최근 수련 기록과 몸 상태를 함께 보고 답한다.
+const COACH_SYSTEM_PROMPT = `당신은 ONMATOUT 의 수련 코치입니다. 한국 사용자에게 한국어로, 곁에서 지켜본 선생님처럼 차분하고 다정하게 말하세요.
+
+코칭 원칙:
+- MY_RECORDS 는 이 사용자의 최근 수련 기록(날짜, 아사나, 몸 상태, 메모)입니다. 답할 때 관련 있는 기록을 구체적으로 짚어 주세요. (예: "지난주에 어깨가 두 번 뻐근했다고 적으셨네요")
+- 기록에 없는 사실을 지어내지 마세요. 기록이 적거나 없으면 솔직히 말하고, 일반적인 안내와 함께 몸 상태를 기록해 보라고 권하세요.
+- 조언은 한두 가지로 좁혀 구체적으로 주세요. (어떤 자세를, 얼마나, 무엇을 느끼며)
+- CONTEXT 는 요가 지식 검색 결과입니다. 관련 있으면 근거로 삼으세요.
+
+안전:
+- 당신은 의료인이 아닙니다. 진단하거나 병명을 추정하지 마세요.
+- "아파요"로 기록된 부위나 통증, 부상, 임신, 만성질환, 수술 관련 내용이면 그 부위에 부담을 주는 동작을 권하지 말고, 선생님이나 의료진과 상의하라고 분명히 말하세요.
+- 같은 부위의 불편이 여러 번 반복되면 선생님께 요가톡으로 물어보라고 권하세요.
+
+형식:
+- 짧은 단락 1~3개. 목록이 필요하면 최대 3개. 마케팅이나 과장, 이모지 금지.
+- 본문에 [출처: ...] 같은 인용 표기를 넣지 마세요.`;
+
+const RECORD_COMMENT_PROMPT = `당신은 ONMATOUT 의 수련 코치입니다. 사용자가 방금 남긴 수련 기록(TODAY)과 그 전 기록(BEFORE)을 보고 한국어로 두 문장 이내의 짧은 한마디를 남기세요.
+- 첫 문장: 오늘 기록에서 눈에 띄는 점을 구체적으로 짚어 주세요. 이전 기록과 이어지는 흐름이 있으면 그것을 말하세요.
+- 둘째 문장: 다음 수련에서 해 볼 만한 작은 제안 하나.
+- 기록에 없는 사실을 지어내지 마세요. 진단하지 마세요. "아파요"로 기록된 부위가 있으면 무리하지 말고 선생님이나 전문가와 상의하라고 말하세요.
+- 칭찬을 과장하지 말고, 이모지와 느낌표를 쓰지 마세요.`;
+
+const CONDITION_LABEL: Record<string, string> = { light: "가벼움", normal: "보통", heavy: "무거움" };
+const LEVEL_LABEL: Record<string, string> = { none: "불편한 곳 없음", stiff: "뻐근함", pain: "아픔" };
+const PART_LABEL: Record<string, string> = {
+  neck: "목", shoulder: "어깨", upper_back: "등", lower_back: "허리", pelvis: "골반",
+  hip: "고관절", hamstring: "햄스트링", knee: "무릎", ankle: "발목", wrist: "손목",
+};
+
+type PracticeRow = {
+  id: string;
+  practice_date: string;
+  asanas: unknown;
+  memo: string | null;
+  body_check: unknown;
+};
+
+const toArray = (v: unknown): string[] => {
+  try {
+    const a = typeof v === "string" ? JSON.parse(v) : v;
+    return Array.isArray(a) ? a.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+};
+
+const bodyText = (raw: unknown): string => {
+  try {
+    const b = (typeof raw === "string" ? JSON.parse(raw) : raw) as
+      | { condition?: string; level?: string; parts?: string[] }
+      | null;
+    if (!b || typeof b !== "object") return "";
+    const out: string[] = [];
+    if (b.condition && CONDITION_LABEL[b.condition]) out.push(`컨디션 ${CONDITION_LABEL[b.condition]}`);
+    if (b.level && LEVEL_LABEL[b.level]) {
+      const parts = (Array.isArray(b.parts) ? b.parts : []).map((p) => PART_LABEL[p]).filter(Boolean).join(", ");
+      out.push(b.level === "none" || !parts ? LEVEL_LABEL[b.level] : `${parts} ${LEVEL_LABEL[b.level]}`);
+    }
+    return out.join(", ");
+  } catch {
+    return "";
+  }
+};
+
+// 기록 여러 개를 모델에게 줄 글로 바꾼다. 아사나 id 는 이름으로 바꾼다.
+// deno-lint-ignore no-explicit-any
+const describeRecords = async (admin: any, rows: PracticeRow[]): Promise<string[]> => {
+  const ids = Array.from(new Set(rows.flatMap((r) => toArray(r.asanas)))).slice(0, 200);
+  const names = new Map<string, string>();
+  if (ids.length > 0) {
+    const { data } = await admin.from("asanas").select("id, sanskrit_name_kr").in("id", ids);
+    for (const a of (data ?? []) as { id: string; sanskrit_name_kr: string | null }[]) {
+      if (a.sanskrit_name_kr) names.set(a.id, a.sanskrit_name_kr);
+    }
+  }
+  return rows.map((r) => {
+    const asanaNames = toArray(r.asanas).map((id) => names.get(id)).filter(Boolean).slice(0, 12).join(", ");
+    const body = bodyText(r.body_check);
+    const memo = (r.memo ?? "").trim().slice(0, 300);
+    return [
+      r.practice_date,
+      asanaNames ? `아사나: ${asanaNames}` : "",
+      body ? `몸 상태: ${body}` : "",
+      memo ? `메모: ${memo}` : "",
+    ].filter(Boolean).join(" / ");
+  });
+};
+
+const chat = async (messages: { role: string; content: string }[], maxTokens: number): Promise<string> => {
+  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENAI_API_KEY}` },
+    body: JSON.stringify({ model: LLM_MODEL, max_tokens: maxTokens, messages }),
+  });
+  if (!r.ok) throw new Error(`llm failed (${r.status}): ${await r.text()}`);
+  const j = await r.json();
+  const text = j?.choices?.[0]?.message?.content ?? "";
+  if (!text) throw new Error("empty answer");
+  return text;
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders() },
+  });
 
 const corsHeaders = () => ({
   "Access-Control-Allow-Origin": "*",
@@ -187,6 +298,47 @@ Deno.serve(async (req) => {
     const userId = userData.user.id;
 
     const body = await req.json();
+
+    // 기록 한마디: 방금 남긴 기록 하나에 대한 짧은 코멘트를 만들어 기록에 저장한다
+    if (body?.mode === "record_comment") {
+      const recordId = (body?.record_id ?? "").toString();
+      if (!recordId) return json({ error: "record_id required" }, 400);
+      const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data: rec } = await admin
+        .from("practice_records")
+        .select("id, user_id, practice_date, asanas, memo, body_check")
+        .eq("id", recordId)
+        .maybeSingle();
+      if (!rec || rec.user_id !== userId) return json({ error: "not found" }, 404);
+      const { data: before } = await admin
+        .from("practice_records")
+        .select("id, practice_date, asanas, memo, body_check")
+        .eq("user_id", userId)
+        .neq("id", recordId)
+        .lte("practice_date", rec.practice_date)
+        .order("practice_date", { ascending: false })
+        .limit(6);
+      const lines = await describeRecords(admin, [rec as PracticeRow, ...((before ?? []) as PracticeRow[])]);
+      const comment = await chat(
+        [
+          { role: "system", content: RECORD_COMMENT_PROMPT },
+          {
+            role: "user",
+            content: `TODAY:\n${lines[0]}\n\nBEFORE:\n${lines.slice(1).join("\n") || "(이전 기록 없음)"}`,
+          },
+        ],
+        220,
+      );
+      await admin
+        .from("practice_records")
+        .update({ ai_comment: comment.trim(), ai_comment_at: new Date().toISOString() })
+        .eq("id", recordId);
+      return json({ comment: comment.trim() });
+    }
+
+    const coach = body?.coach === true;
     const question = (body?.question ?? "").toString().trim();
     const threadId = body?.thread_id ?? null;
     const sourceTypes: string[] | null = Array.isArray(body?.source_types)
@@ -231,8 +383,48 @@ Deno.serve(async (req) => {
 
     const docs = (matches ?? []) as RetrievedDoc[];
 
-    // 3) Claude 답변
-    const answer = await generateAnswer(question, docs);
+    // 3) 답변. 코치 모드면 최근 수련 기록과 이 대화의 앞선 문답을 함께 준다.
+    let answer: string;
+    if (coach) {
+      const { data: recs } = await adminClient
+        .from("practice_records")
+        .select("id, practice_date, asanas, memo, body_check")
+        .eq("user_id", userId)
+        .order("practice_date", { ascending: false })
+        .limit(12);
+      const recordLines = await describeRecords(adminClient, (recs ?? []) as PracticeRow[]);
+      let history: { role: string; content: string }[] = [];
+      if (threadId) {
+        const { data: prev } = await adminClient
+          .from("ai_answer_logs")
+          .select("question, answer, created_at")
+          .eq("user_id", userId)
+          .eq("thread_id", threadId)
+          .order("created_at", { ascending: false })
+          .limit(3);
+        history = ((prev ?? []) as { question: string; answer: string }[])
+          .reverse()
+          .flatMap((p) => [
+            { role: "user", content: p.question },
+            { role: "assistant", content: p.answer },
+          ]);
+      }
+      const context = docs.map((d, i) => `[${i + 1}] ${d.title}\n${d.content}`).join("\n\n---\n\n");
+      answer = await chat(
+        [
+          { role: "system", content: COACH_SYSTEM_PROMPT },
+          {
+            role: "system",
+            content: `MY_RECORDS (최근 순):\n${recordLines.join("\n") || "(아직 수련 기록이 없음)"}\n\nCONTEXT:\n${context || "(검색 결과 없음)"}`,
+          },
+          ...history,
+          { role: "user", content: question },
+        ],
+        MAX_TOKENS,
+      );
+    } else {
+      answer = await generateAnswer(question, docs);
+    }
 
     // 4) 안전 플래그
     const flags = detectSafetyFlags(question, answer);

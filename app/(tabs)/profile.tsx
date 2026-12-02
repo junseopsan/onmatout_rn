@@ -222,6 +222,14 @@ export default function ProfileScreen() {
           >
             <Text style={styles.igActionText}>프로필 수정</Text>
           </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.igActionBtn}
+            onPress={() => navigation.navigate("YogaAiAssistant")}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="sparkles-outline" size={14} color={COLORS.primary} />
+            <Text style={styles.igActionText}>수련 코치</Text>
+          </TouchableOpacity>
         </View>
 
         {/* 수련 기록 리스트 섹션 */}
