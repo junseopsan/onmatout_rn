@@ -14,7 +14,6 @@ import {
 import Reanimated from "react-native-reanimated";
 import { TAB_BAR_HEIGHT } from "../../components/navigation/OnmatoutTabBar";
 import { NotificationBell } from "../../components/ui/NotificationBell";
-import { PageHeader } from "../../components/ui/PageHeader";
 import { CollapsingTop } from "../../components/ui/CollapsingTop";
 import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import DatePickerModal from "../../components/DatePickerModal";
@@ -23,8 +22,8 @@ import StoryShareModal from "../../components/StoryShareModal";
 import { FabButton } from "../../components/ui/FabButton";
 import { MyStudioCard } from "../../components/student/MyStudioCard";
 import { COLORS } from "../../constants/Colors";
-import { RADIUS, SPACING } from "../../constants/Design";
-import { FONT, TEXT } from "../../constants/Typography";
+import { SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { useProfileStats } from "../../hooks/useDashboard";
 import { useRoles } from "../../hooks/useRoles";
@@ -143,34 +142,30 @@ export default function ProfileScreen() {
     <View style={styles.container}>
       {/* 헤더 - 우측 액션만. 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-      <PageHeader
-        title="수련"
-        trailingSlot={
-          <View style={styles.headerButtons}>
-            {/* 선생님 계정만: 모드 전환 없이 "내 요가원"으로 이동 */}
-            {isTeacher ? (
-              <TouchableOpacity
-                style={styles.roleChip}
-                activeOpacity={0.85}
-                onPress={() => navigation.navigate("TeacherStudioHome")}
-                hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-              >
-                <Ionicons name="business" size={14} color={COLORS.primary} />
-                <Text style={styles.roleChipText}>내 요가원</Text>
-                <Ionicons name="chevron-forward" size={12} color={COLORS.textMuted} />
-              </TouchableOpacity>
-            ) : null}
-            <NotificationBell />
+      <View style={styles.header}>
+        <MyStudioCard />
+        <View style={styles.headerButtons}>
+          {/* 선생님 계정만: 내가 운영하는 요가원 관리로 이동 */}
+          {isTeacher ? (
             <TouchableOpacity
-              style={styles.settingsButton}
-              onPress={() => navigation.navigate("Settings")}
-              accessibilityLabel="설정"
+              style={[styles.settingsButton, styles.studioButton]}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate("TeacherStudioHome")}
+              accessibilityLabel="내 요가원 관리"
             >
-              <Ionicons name="settings-outline" size={20} color={COLORS.text} />
+              <Ionicons name="business" size={18} color={COLORS.primary} />
             </TouchableOpacity>
-          </View>
-        }
-      />
+          ) : null}
+          <NotificationBell />
+          <TouchableOpacity
+            style={styles.settingsButton}
+            onPress={() => navigation.navigate("Settings")}
+            accessibilityLabel="설정"
+          >
+            <Ionicons name="settings-outline" size={20} color={COLORS.text} />
+          </TouchableOpacity>
+        </View>
+      </View>
       </CollapsingTop>
 
       <Reanimated.ScrollView
@@ -180,9 +175,6 @@ export default function ProfileScreen() {
         scrollEventThrottle={16}
         contentContainerStyle={[styles.scrollContent, { paddingTop: collapsing.topH }]}
       >
-        {/* 연결된 요가원과 소개 */}
-        <MyStudioCard />
-
         {/* 인스타그램 스타일 프로필 카드 */}
         <View style={styles.igHero}>
           <TouchableOpacity
@@ -350,23 +342,6 @@ const styles = StyleSheet.create({
     right: SPACING.lg,
     bottom: TAB_BAR_HEIGHT + SPACING.md,
   },
-  roleChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 12,
-    height: 40,
-    borderRadius: RADIUS.pill,
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.4)",
-  },
-  roleChipText: {
-    ...TEXT.micro,
-    color: COLORS.primary,
-    fontSize: 11,
-    fontFamily: FONT.sansBold,
-  },
   userName: {
     fontSize: 24,
     fontFamily: FONT.sansBold,
@@ -376,6 +351,18 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontFamily: FONT.sansBold,
     color: COLORS.text,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.sm,
+    paddingHorizontal: SPACING.gutter,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.lg,
+  },
+  studioButton: {
+    backgroundColor: "rgba(139, 92, 246, 0.12)",
+    borderColor: "rgba(139, 92, 246, 0.4)",
   },
   headerButtons: {
     flexDirection: "row",

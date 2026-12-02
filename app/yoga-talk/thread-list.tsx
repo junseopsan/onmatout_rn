@@ -786,7 +786,7 @@ export default function YogaTalkThreadListScreen() {
     return (
       <View style={styles.safe}>
         <CollapsingTop collapsing={collapsing}>
-          <PageHeader title="요가톡" trailingSlot={headerActions} />
+          <PageHeader trailingSlot={headerActions} />
         </CollapsingTop>
         <ActivityIndicator color={COLORS.primary} style={{ marginTop: collapsing.topH + 80 }} />
       </View>
@@ -799,7 +799,7 @@ export default function YogaTalkThreadListScreen() {
     <View style={styles.safe}>
       {/* 헤더와 필터 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-        <PageHeader title="요가톡" trailingSlot={headerActions} />
+        <PageHeader trailingSlot={headerActions} />
         {filterBar}
       </CollapsingTop>
 

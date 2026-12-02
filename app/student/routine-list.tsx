@@ -18,7 +18,6 @@ import { AlertDialog } from "../../components/ui/AlertDialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { FabButton } from "../../components/ui/FabButton";
 import { ListSkeleton } from "../../components/ui/ListSkeleton";
-import { PageHeader } from "../../components/ui/PageHeader";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { FONT, TEXT } from "../../constants/Typography";
@@ -91,7 +90,7 @@ export default function StudentRoutineListScreen() {
     <View style={styles.safe}>
       {/* 헤더와 탭 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-      <PageHeader title="시퀀스" />
+      <View style={{ height: SPACING.sm }} />
 
       <View style={styles.tabsRow}>
         <SegmentTab

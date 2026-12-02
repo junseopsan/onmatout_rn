@@ -10,7 +10,7 @@ import { ConnectTeacherSheet } from "./ConnectTeacherSheet";
 import { StudentStudioSwitcher } from "./StudentStudioSwitcher";
 import { StudioInfoSheet } from "./StudioInfoSheet";
 
-// 수련 탭 맨 위 한 줄: 연결된 요가원과 [소개] 버튼. 연결된 요가원이 없으면 연결 안내.
+// 수련 탭 맨 위 줄의 왼쪽: 연결된 요가원(누르면 전환)과 소개 버튼. 연결된 요가원이 없으면 연결 버튼.
 export function MyStudioCard() {
   const { activeMembership, memberships, loaded, reloadMemberships } = useStudentStudios();
   const [connectOpen, setConnectOpen] = useState(false);
@@ -22,34 +22,33 @@ export function MyStudioCard() {
     }, [reloadMemberships]),
   );
 
-  if (!loaded) return null;
+  if (!loaded) return <View style={styles.wrap} />;
 
   if (memberships.length === 0) {
     return (
-      <>
-        <TouchableOpacity style={[styles.row, styles.rowMuted]} onPress={() => setConnectOpen(true)} activeOpacity={0.7}>
-          <Ionicons name="business-outline" size={16} color={COLORS.textSecondary} />
-          <Text style={styles.connectText}>요가원과 연결하면 선생님과 요가톡을 할 수 있어요</Text>
-          <Ionicons name="chevron-forward" size={14} color={COLORS.textMuted} />
+      <View style={styles.wrap}>
+        <TouchableOpacity style={styles.connect} onPress={() => setConnectOpen(true)} activeOpacity={0.7}>
+          <Ionicons name="add" size={15} color={COLORS.textSecondary} />
+          <Text style={styles.connectText}>요가원 연결</Text>
         </TouchableOpacity>
         <ConnectTeacherSheet visible={connectOpen} onClose={() => setConnectOpen(false)} />
-      </>
+      </View>
     );
   }
 
   return (
-    <View style={styles.row}>
-      <View style={styles.left}>
+    <View style={styles.wrap}>
+      <View style={styles.switcher}>
         <StudentStudioSwitcher />
       </View>
       <TouchableOpacity
         style={styles.infoBtn}
         onPress={() => setInfoOpen(true)}
-        activeOpacity={0.85}
+        activeOpacity={0.7}
+        hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
         accessibilityLabel="요가원 소개"
       >
-        <Text style={styles.infoText}>소개</Text>
-        <Ionicons name="chevron-forward" size={13} color={COLORS.textSecondary} />
+        <Ionicons name="information-circle-outline" size={20} color={COLORS.textSecondary} />
       </TouchableOpacity>
       <StudioInfoSheet
         visible={infoOpen}
@@ -62,32 +61,19 @@ export function MyStudioCard() {
 }
 
 const styles = StyleSheet.create({
-  row: {
+  wrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 2, minWidth: 0 },
+  switcher: { flexShrink: 1, minWidth: 0 },
+  infoBtn: { width: 30, height: 40, alignItems: "center", justifyContent: "center" },
+  connect: {
     flexDirection: "row",
     alignItems: "center",
-    gap: SPACING.sm,
-    marginHorizontal: SPACING.gutter,
-    marginBottom: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    paddingLeft: SPACING.md,
-    paddingRight: SPACING.sm,
-    borderRadius: RADIUS.lg,
+    gap: 4,
+    paddingHorizontal: SPACING.md,
+    height: 40,
+    borderRadius: RADIUS.pill,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  rowMuted: { paddingVertical: SPACING.md },
-  connectText: { flex: 1, color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular },
-  left: { flex: 1, flexDirection: "row", alignItems: "center", minWidth: 0 },
-  infoBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-    paddingHorizontal: 12,
-    height: 34,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  infoText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
+  connectText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
 });

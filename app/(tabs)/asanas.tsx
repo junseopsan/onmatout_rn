@@ -17,7 +17,6 @@ import { AsanaCard } from "../../components/AsanaCard";
 import { TAB_BAR_HEIGHT } from "../../components/navigation/OnmatoutTabBar";
 import { CollapsingTop } from "../../components/ui/CollapsingTop";
 import { useCollapsingTop } from "../../hooks/useCollapsingTop";
-import { PageHeader } from "../../components/ui/PageHeader";
 import { SearchBar } from "../../components/ui/SearchBar";
 import { AsanaCardSkeleton } from "../../components/ui/SkeletonLoader";
 import { COLORS } from "../../constants/Colors";
@@ -361,31 +360,28 @@ export default function AsanasScreen() {
     <View style={styles.container}>
       {/* 헤더와 필터를 하나로 묶어서 배경 처리 */}
       <CollapsingTop collapsing={collapsing}>
-        <PageHeader
-          title="아사나"
-          trailingSlot={
-            isAuthenticated ? (
-              <TouchableOpacity
-                style={styles.favoriteButton}
-                onPress={handleFavoriteFilterToggle}
-                activeOpacity={0.7}
-                accessibilityLabel="즐겨찾기만 보기"
-              >
-                <Ionicons
-                  name={showFavoritesOnly ? "heart" : "heart-outline"}
-                  size={20}
-                  color={showFavoritesOnly ? COLORS.primary : COLORS.textSecondary}
-                />
-              </TouchableOpacity>
-            ) : null
-          }
-        />
         <View style={styles.header}>
-          <SearchBar
-            value={searchQuery}
-            onChangeText={handleSearch}
-            placeholder={showFavoritesOnly ? "즐겨찾기에서 검색" : "아사나 이름으로 검색"}
-          />
+          <View style={{ flex: 1 }}>
+            <SearchBar
+              value={searchQuery}
+              onChangeText={handleSearch}
+              placeholder={showFavoritesOnly ? "즐겨찾기에서 검색" : "아사나 이름으로 검색"}
+            />
+          </View>
+          {isAuthenticated ? (
+            <TouchableOpacity
+              style={styles.favoriteButton}
+              onPress={handleFavoriteFilterToggle}
+              activeOpacity={0.7}
+              accessibilityLabel="즐겨찾기만 보기"
+            >
+              <Ionicons
+                name={showFavoritesOnly ? "heart" : "heart-outline"}
+                size={22}
+                color={showFavoritesOnly ? COLORS.primary : COLORS.textSecondary}
+              />
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         {/* 카테고리 필터 */}
@@ -514,15 +510,19 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.sm,
     paddingHorizontal: SPACING.gutter,
+    paddingTop: SPACING.sm,
     paddingBottom: 12,
   },
   favoriteButton: {
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 20,
+    borderRadius: 12,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
