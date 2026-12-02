@@ -29,7 +29,7 @@ import type { StudentProfile } from "../../types/teacher";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-// 수련생 목록 본문 — 클래스 탭의 [수련생] 세그먼트에서 렌더된다.
+// 수련생 목록 본문 — 내 요가원의 [수련생] 세그먼트에서 렌더된다.
 // (자체 SafeAreaView/헤더 없이 상위 래퍼의 공용 헤더를 공유)
 export function MembersBody() {
   const navigation = useNavigation<Nav>();

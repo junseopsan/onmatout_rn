@@ -1,4 +1,3 @@
-import { User } from "./auth";
 
 export interface UpdateUserProfileRequest {
   name?: string;
@@ -50,14 +49,4 @@ export interface UserProfile {
   language: "ko" | "en";
   created_at: string;
   updated_at: string;
-}
-
-// UpdateUserProfileRequest는 위에서 이미 정의됨
-
-export interface UserState {
-  user: User | null;
-  profile: UserProfile | null;
-  statistics: UserStatistics | null;
-  loading: boolean;
-  error: string | null;
 }

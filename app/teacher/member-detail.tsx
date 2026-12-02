@@ -147,7 +147,7 @@ export default function TeacherMemberDetailScreen() {
     }
     Alert.alert(
       "선생님으로 등록",
-      `${student.name} 님을 ${activeStudio.name} 요가원의 선생님으로 등록할까요? 클래스는 만들 수 없지만 수련생 관리, 출석을 도와줄 수 있어요.`,
+      `${student.name} 님을 ${activeStudio.name} 요가원의 선생님으로 등록할까요? 수련생 관리와 출석을 도와줄 수 있어요.`,
       [
         { text: "취소", style: "cancel" },
         {
@@ -193,7 +193,7 @@ export default function TeacherMemberDetailScreen() {
     if (!student) return;
     const isRegistered = !!(student as any).user_id;
     const message = isRegistered
-      ? `${student.name} 님을 요가원에서 내보낼까요? 앱 연결이 해제되고 명단에서 보관 처리돼요. 출석, 수업권 등 기록은 보존되고, 같은 번호로 재가입하면 복원돼요.`
+      ? `${student.name} 님을 요가원에서 내보낼까요? 앱 연결이 해제되고 명단에서 보관 처리돼요. 출석, 수련권 등 기록은 보존되고, 같은 번호로 재가입하면 복원돼요.`
       : `${student.name} 님을 명단에서 완전히 삭제할까요? 아직 앱에 가입하지 않은 회원이라 기록과 함께 삭제되며 되돌릴 수 없어요.`;
     Alert.alert(isRegistered ? "요가원에서 내보내기" : "명단에서 삭제", message, [
       { text: "취소", style: "cancel" },
@@ -231,7 +231,7 @@ export default function TeacherMemberDetailScreen() {
     if (!membership) return;
     const paused = membership.status === "paused";
     Alert.alert(
-      paused ? "수업권 재개" : "수업권 일시정지",
+      paused ? "수련권 재개" : "수련권 일시정지",
       paused
         ? "정지된 기간만큼 종료일이 자동으로 연장돼요."
         : "정지하는 동안 사용기한이 멈추고, 재개 시 그만큼 연장돼요.",
@@ -570,7 +570,7 @@ export default function TeacherMemberDetailScreen() {
                 )}
                 <MembershipTypePill m={membership} />
               </View>
-              {/* Row 2: 수업권 이름(좌) + 일시정지/재개(우) */}
+              {/* Row 2: 수련권 이름(좌) + 일시정지/재개(우) */}
               <View style={styles.mTitleRow}>
                 <Text
                   style={[styles.mClassTitle, { flex: 1 }]}

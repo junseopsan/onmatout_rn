@@ -112,12 +112,12 @@ export default function TeacherMemberStatusHistoryScreen() {
       if (h.source === "membership") {
         if (h.status === "paused") {
           kind = "mPause";
-          label = "수업권 일시정지";
+          label = "수련권 일시정지";
           const d = fmtDuration(h.created_at, endIso);
           sub = ongoing ? `정지 중 (${d} 경과)` : `${d} 정지`;
         } else {
           kind = "mResume";
-          label = "수업권 재개";
+          label = "수련권 재개";
         }
       } else if (h.status === "archived") {
         kind = "archived";

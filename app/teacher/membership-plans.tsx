@@ -43,7 +43,7 @@ const TYPES: { value: MembershipPlanType; label: string }[] = [
 ];
 
 function typeLabel(t: MembershipPlanType): string {
-  return TYPES.find((x) => x.value === t)?.label ?? "수업권";
+  return TYPES.find((x) => x.value === t)?.label ?? "수련권";
 }
 
 function planSummary(p: MembershipPlan): string {
@@ -97,7 +97,7 @@ export default function TeacherMembershipPlansScreen() {
   };
 
   const handleDelete = (p: MembershipPlan) => {
-    Alert.alert("수업권 삭제", `"${p.name}" 을 삭제할까요?`, [
+    Alert.alert("수련권 삭제", `"${p.name}" 을 삭제할까요?`, [
       { text: "취소", style: "cancel" },
       {
         text: "삭제",
@@ -120,7 +120,7 @@ export default function TeacherMembershipPlansScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <DetailHeader
-        title="수업권 관리"
+        title="수련권 관리"
         serif={false}
         onBack={() => navigation.goBack()}
         trailing={{
@@ -133,11 +133,11 @@ export default function TeacherMembershipPlansScreen() {
       {loading ? null : plans.length === 0 ? (
         <EmptyState
           icon="🎟️"
-          title="등록된 수업권이 없어요"
+          title="등록된 수련권이 없어요"
           description={
-            "수련생에게 발급할 수업권 종류를 만들어 두면\n발급이 빨라지고 가격표로도 보여줄 수 있어요."
+            "수련생에게 발급할 수련권 종류를 만들어 두면\n발급이 빨라지고 가격표로도 보여줄 수 있어요."
           }
-          action={{ label: "수업권 추가", onPress: openCreate }}
+          action={{ label: "수련권 추가", onPress: openCreate }}
         />
       ) : (
         <ScrollView contentContainerStyle={styles.list}>
@@ -331,10 +331,10 @@ function PlanFormSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={plan ? "수업권 수정" : "수업권 추가"}
+      title={plan ? "수련권 수정" : "수련권 추가"}
       footer={
         <Button
-          title={plan ? "변경 저장" : "수업권 추가"}
+          title={plan ? "변경 저장" : "수련권 추가"}
           onPress={save}
           disabled={!canSave}
           loading={submitting}
@@ -374,13 +374,13 @@ function PlanFormSheet({
       )}
 
       <PillInput
-        label="수업명"
+        label="수련권 이름"
         value={name}
         onChangeText={setName}
         placeholder="예) 90분 수련권, 60분 10회권"
       />
 
-      <Text style={styles.fieldLabel}>수업 유형</Text>
+      <Text style={styles.fieldLabel}>유형</Text>
       <View style={styles.chipRow}>
         {TYPES.map((t) => (
           <Chip

@@ -14,16 +14,11 @@ import {
   View,
 } from "react-native";
 import { Button, Card, YStack } from "tamagui";
-import CommentModal from "../../components/feed/CommentModal";
 import StoryShareModal from "../../components/StoryShareModal";
 import { CATEGORIES } from "../../constants/categories";
 import { COLORS } from "../../constants/Colors";
 import { useNotification } from "../../contexts/NotificationContext";
-import {
-  useDeleteRecord,
-  useRecordStats,
-  useToggleLike,
-} from "../../hooks/useRecords";
+import { useDeleteRecord } from "../../hooks/useRecords";
 import { formatDate } from "../../lib/utils/dateFormatter";
 import { getAsanaThumbnailSource } from "../../lib/asanaImages";
 import { RootStackParamList } from "../../navigation/types";
@@ -40,12 +35,8 @@ export default function RecordDetailScreen() {
 
   const deleteRecordMutation = useDeleteRecord();
   const { showSnackbar } = useNotification();
-  const [showCommentModal, setShowCommentModal] = useState(false);
   const [showStoryShareModal, setShowStoryShareModal] = useState(false);
-  const { user } = useAuthStore();
-  const { data: stats } = useRecordStats(record.id);
-  const toggleLikeMutation = useToggleLike();
-  const [isLiking, setIsLiking] = useState(false);
+  const user = useAuthStore((st) => st.user);
 
   // 메뉴 표시
   const showMenu = () => {
@@ -123,19 +114,6 @@ export default function RecordDetailScreen() {
         },
       },
     ]);
-  };
-
-  // 좋아요 토글
-  const handleLike = () => {
-    if (isLiking || toggleLikeMutation.isPending) {
-      return;
-    }
-    setIsLiking(true);
-    toggleLikeMutation.mutate(record.id, {
-      onSettled: () => {
-        setIsLiking(false);
-      },
-    });
   };
 
   return (
@@ -347,45 +325,8 @@ export default function RecordDetailScreen() {
             </View>
           ) : null}
 
-          {/* 소셜 액션 - 메모 바로 아래 (좋아요 / 댓글) */}
+          {/* 공유 */}
           <View style={styles.actionsContainer}>
-            <TouchableOpacity
-              style={[
-                styles.actionButton,
-                (toggleLikeMutation.isPending || isLiking) &&
-                  styles.actionButtonDisabled,
-              ]}
-              onPress={handleLike}
-              disabled={toggleLikeMutation.isPending || isLiking}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name={stats?.isLiked ? "heart" : "heart-outline"}
-                size={16}
-                color={stats?.isLiked ? COLORS.primary : COLORS.textSecondary}
-              />
-              {stats?.likeCount && stats.likeCount > 0 ? (
-                <Text style={styles.actionCount}>
-                  {String(stats.likeCount)}
-                </Text>
-              ) : null}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.actionButton}
-              onPress={() => setShowCommentModal(true)}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name="chatbubble-outline"
-                size={16}
-                color={COLORS.textSecondary}
-              />
-              {stats?.commentCount && stats.commentCount > 0 ? (
-                <Text style={styles.actionCount}>
-                  {String(stats.commentCount)}
-                </Text>
-              ) : null}
-            </TouchableOpacity>
             <TouchableOpacity
               style={styles.actionButton}
               onPress={() => setShowStoryShareModal(true)}
@@ -403,14 +344,6 @@ export default function RecordDetailScreen() {
         {/* 하단 여백 */}
         <View style={styles.bottomSpacer} />
       </ScrollView>
-
-      {/* 댓글 모달 */}
-      <CommentModal
-        visible={showCommentModal}
-        onClose={() => setShowCommentModal(false)}
-        recordId={record.id}
-        recordTitle={record.title}
-      />
 
       {/* 스토리 공유: 이미지 작게, 글 다 보이게 재배치된 카드 */}
       <StoryShareModal
@@ -603,14 +536,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     backgroundColor: "rgba(0, 0, 0, 0.1)",
     borderRadius: 12,
-  },
-  actionButtonDisabled: {
-    opacity: 0.6,
-  },
-  actionCount: {
-    marginLeft: 2,
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    fontWeight: "500",
   },
 });

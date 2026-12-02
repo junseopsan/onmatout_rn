@@ -54,53 +54,6 @@ export const userAPI = {
     }
   },
 
-  // 사용자 프로필 조회
-  getUserProfile: async (
-    userId: string
-  ): Promise<{
-    success: boolean;
-    data?: UserProfile;
-    message?: string;
-  }> => {
-    try {
-      logger.log("사용자 프로필 조회 시작:", userId);
-
-      const { data, error } = await supabase
-        .from("user_profiles")
-        .select("*")
-        .eq("user_id", userId)
-        .maybeSingle(); // single() 대신 maybeSingle() 사용 (0개 또는 1개 행 허용)
-
-      if (error) {
-        logger.error("사용자 프로필 조회 실패:", error);
-        return {
-          success: false,
-          message: error.message,
-        };
-      }
-
-      if (!data) {
-        logger.log("사용자 프로필이 없습니다.");
-        return {
-          success: false,
-          message: "사용자 프로필을 찾을 수 없습니다.",
-        };
-      }
-
-      logger.log("사용자 프로필 조회 성공:", data);
-      return {
-        success: true,
-        data,
-      };
-    } catch (error) {
-      logger.error("사용자 프로필 조회 오류:", error);
-      return {
-        success: false,
-        message: "사용자 프로필 조회 중 오류가 발생했습니다.",
-      };
-    }
-  },
-
   // 사용자 프로필 생성 또는 업데이트
   upsertUserProfile: async (
     userId: string,

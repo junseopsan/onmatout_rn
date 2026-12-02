@@ -16,7 +16,6 @@ import { COLORS } from "../constants/Colors";
 import { NotificationProvider } from "../contexts/NotificationContext";
 import { useColorScheme } from "../hooks/useColorScheme";
 
-// ThemeProvider를 별도로 export
 export function AppThemeProvider({ children }: { children: React.ReactNode }) {
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
@@ -69,27 +68,4 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
       </TamaguiProvider>
     </GestureHandlerRootView>
   );
-}
-
-// 기존 RootLayout은 더 이상 사용하지 않음
-export default function RootLayout() {
-  const [loaded] = useFonts({
-    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
-  });
-
-  if (!loaded) {
-    // 폰트 로딩 중에는 SplashScreen과 동일한 검은 화면 표시
-    return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: "#000000",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      />
-    );
-  }
-
-  return null;
 }

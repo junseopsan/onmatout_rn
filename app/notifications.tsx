@@ -151,7 +151,7 @@ export default function NotificationsScreen() {
         <EmptyState
           icon="🔔"
           title="알림이 없어요"
-          description="새 요가톡 메시지나 수업 알림이 오면 여기에 모입니다."
+          description="새 요가톡 메시지나 요가원 알림이 오면 여기에 모입니다."
         />
       ) : (
         <FlatList

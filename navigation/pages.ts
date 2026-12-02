@@ -4,18 +4,13 @@ import { RootStackParamList } from "./types";
 
 // Screens
 import AsanasScreen from "../app/(tabs)/asanas";
-import ProfileScreen from "../app/(tabs)/profile";
-import StudiosScreen from "../app/(tabs)/studios";
 import AsanaDetailScreen from "../app/asanas/[id]";
 import AuthScreen from "../app/auth/index";
 import AuthMatchScreen from "../app/auth/match";
 import ScanInviteScreen from "../app/auth/scan-invite";
-import NicknameScreen from "../app/auth/nickname";
 import StudentRoutineDetailScreen from "../app/student/routine-detail";
 import StudentRoutineListScreen from "../app/student/routine-list";
-import StudentTeacherDetailScreen from "../app/student/teacher-detail";
 import TeacherMemberEditScreen from "../app/teacher/member-edit";
-import TeacherProfileEditScreen from "../app/teacher/profile-edit";
 import TeacherRoutineCreateScreen from "../app/teacher/routine-create";
 import TeacherRoutineDetailScreen from "../app/teacher/routine-detail";
 import TeacherRoutineListScreen from "../app/teacher/routine-list";
@@ -25,12 +20,10 @@ import TeacherStudioListScreen from "../app/teacher/studio-list";
 import YogaAiAssistantScreen from "../app/yoga-talk/ai-assistant";
 import YogaTalkThreadListScreen from "../app/yoga-talk/thread-list";
 import YogaTalkThreadScreen from "../app/yoga-talk/thread";
-import ChatRoomsScreen from "../app/yoga-talk/chat-rooms";
 import ChatRoomScreen from "../app/yoga-talk/chat-room";
 import ChatGroupCreateScreen from "../app/yoga-talk/chat-group-create";
 import ChatRoomEditScreen from "../app/yoga-talk/chat-room-edit";
 import KbReviewScreen from "../app/admin/kb-review";
-import PhoneLoginScreen from "../app/auth/phone-login";
 import VerifyScreen from "../app/auth/verify";
 import EditNicknameScreen from "../app/profile/edit-nickname";
 import PrivacyPolicyScreen from "../app/profile/privacy-policy";
@@ -42,7 +35,6 @@ import NewRecordScreen from "../app/record/new";
 import OnboardingScreen from "../app/onboarding";
 import TeacherMemberAttendanceScreen from "../app/teacher/member-attendance";
 import TeacherMemberStatusHistoryScreen from "../app/teacher/member-status-history";
-import TeacherNearbyScreen from "../app/teacher/nearby";
 import TeacherStudioInviteScreen from "../app/teacher/studio-invite";
 import TeacherCheckinQrScreen from "../app/teacher/checkin-qr";
 import StudentCheckinScanScreen from "../app/student/checkin-scan";
@@ -50,7 +42,6 @@ import TeacherMemberDetailScreen from "../app/teacher/member-detail";
 import TeacherMembershipCreateScreen from "../app/teacher/membership-create";
 import TeacherMembershipPlansScreen from "../app/teacher/membership-plans";
 import AppContainer from "../app/screens/AppContainer";
-import SplashScreen from "../app/screens/SplashScreen";
 import SettingsScreen from "../app/settings";
 import NotificationsScreen from "../app/notifications";
 import CreateSupportRequestScreen from "../app/support/create-request";
@@ -80,13 +71,6 @@ export const pageList: PageConfig[] = [
     },
   },
   {
-    name: "Splash",
-    component: SplashScreen,
-    options: {
-      headerShown: false,
-    },
-  },
-  {
     name: "Auth",
     component: AuthScreen,
     options: {
@@ -94,22 +78,8 @@ export const pageList: PageConfig[] = [
     },
   },
   {
-    name: "PhoneLogin",
-    component: PhoneLoginScreen,
-    options: {
-      headerShown: false,
-    },
-  },
-  {
     name: "Verify",
     component: VerifyScreen,
-    options: {
-      headerShown: false,
-    },
-  },
-  {
-    name: "Nickname",
-    component: NicknameScreen,
     options: {
       headerShown: false,
     },
@@ -140,20 +110,6 @@ export const pageList: PageConfig[] = [
     component: EditRecordScreen,
     options: {
       headerShown: false, // 커스텀 헤더 사용
-    },
-  },
-  {
-    name: "Studios",
-    component: StudiosScreen,
-    options: {
-      headerShown: false,
-    },
-  },
-  {
-    name: "Profile",
-    component: ProfileScreen,
-    options: {
-      headerShown: false,
     },
   },
   {
@@ -287,11 +243,6 @@ export const pageList: PageConfig[] = [
     options: { headerShown: false },
   },
   {
-    name: "TeacherNearby",
-    component: TeacherNearbyScreen,
-    options: { headerShown: false },
-  },
-  {
     name: "AuthMatch",
     component: AuthMatchScreen,
     options: { headerShown: false },
@@ -299,11 +250,6 @@ export const pageList: PageConfig[] = [
   {
     name: "ScanInvite",
     component: ScanInviteScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "StudentTeacherDetail",
-    component: StudentTeacherDetailScreen,
     options: { headerShown: false },
   },
   {
@@ -352,11 +298,6 @@ export const pageList: PageConfig[] = [
     options: { headerShown: false },
   },
   {
-    name: "ChatRooms",
-    component: ChatRoomsScreen,
-    options: { headerShown: false },
-  },
-  {
     name: "ChatRoom",
     component: ChatRoomScreen,
     options: { headerShown: false },
@@ -384,11 +325,6 @@ export const pageList: PageConfig[] = [
   {
     name: "YogaAiAssistant",
     component: YogaAiAssistantScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "TeacherProfileEdit",
-    component: TeacherProfileEditScreen,
     options: { headerShown: false },
   },
   {

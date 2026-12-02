@@ -33,11 +33,3 @@ export interface AsanaFilter {
   search?: string;
   favorites?: boolean;
 }
-
-export interface AsanaState {
-  asanas: Asana[];
-  favorites: string[];
-  loading: boolean;
-  error: string | null;
-  filter: AsanaFilter;
-}

@@ -68,6 +68,7 @@ export default function AppNavigator() {
 
   return (
     <Stack.Navigator
+      id={undefined}
       initialRouteName="AppContainer"
       screenOptions={() => ({
         headerBackTitle: "", // ← 핵심
@@ -105,11 +106,6 @@ export default function AppNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="Splash"
-        component={pageList.find((p) => p.name === "Splash")?.component!}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name="Auth"
         component={pageList.find((p) => p.name === "Auth")?.component!}
         options={{
@@ -119,18 +115,8 @@ export default function AppNavigator() {
         }}
       />
       <Stack.Screen
-        name="PhoneLogin"
-        component={pageList.find((p) => p.name === "PhoneLogin")?.component!}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name="Verify"
         component={pageList.find((p) => p.name === "Verify")?.component!}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="Nickname"
-        component={pageList.find((p) => p.name === "Nickname")?.component!}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -258,13 +244,6 @@ export default function AppNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="TeacherNearby"
-        component={
-          pageList.find((p) => p.name === "TeacherNearby")?.component!
-        }
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name="AuthMatch"
         component={pageList.find((p) => p.name === "AuthMatch")?.component!}
         options={{ headerShown: false }}
@@ -272,13 +251,6 @@ export default function AppNavigator() {
       <Stack.Screen
         name="ScanInvite"
         component={pageList.find((p) => p.name === "ScanInvite")?.component!}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="StudentTeacherDetail"
-        component={
-          pageList.find((p) => p.name === "StudentTeacherDetail")?.component!
-        }
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -352,11 +324,6 @@ export default function AppNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="ChatRooms"
-        component={pageList.find((p) => p.name === "ChatRooms")?.component!}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name="ChatRoom"
         component={pageList.find((p) => p.name === "ChatRoom")?.component!}
         options={{ headerShown: false }}
@@ -382,13 +349,6 @@ export default function AppNavigator() {
         name="YogaAiAssistant"
         component={
           pageList.find((p) => p.name === "YogaAiAssistant")?.component!
-        }
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="TeacherProfileEdit"
-        component={
-          pageList.find((p) => p.name === "TeacherProfileEdit")?.component!
         }
         options={{ headerShown: false }}
       />

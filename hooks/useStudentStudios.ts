@@ -17,7 +17,7 @@ export function useStudentStudios() {
 
   // 인증된 사용자면 역할(student) 여부와 무관하게 멤버십을 로드한다.
   // 멤버십이 없어도 loadMemberships 가 loaded=true 로 만들어 줘야
-  // 클래스탭 등에서 스켈레톤이 멈추지 않고 빈 상태로 넘어간다.
+  // 화면에서 스켈레톤이 멈추지 않고 빈 상태로 넘어간다.
   useEffect(() => {
     if (user?.id) {
       loadMemberships(user.id);

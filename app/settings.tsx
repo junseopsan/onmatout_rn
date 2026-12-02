@@ -541,7 +541,7 @@ export default function SettingsScreen() {
                 <View style={styles.settingContent}>
                   <Text style={styles.settingText}>지식베이스 검수</Text>
                   <Text style={styles.settingDescription}>
-                    수련생이 도움됐어요를 누른 선생님 답변을 익명·일반화해
+                    수련생이 도움됐어요를 누른 선생님 답변을 익명으로 일반화해
                     지식베이스에 적재합니다.
                   </Text>
                 </View>

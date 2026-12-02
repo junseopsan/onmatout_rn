@@ -221,22 +221,4 @@ export const pivotStudioApi = {
       .eq("id", id);
     if (error) throw error;
   },
-
-  async getMyStudentStudio(userId: string): Promise<PivotStudio | null> {
-    const { data: sp } = await supabase
-      .from("student_profiles")
-      .select("studio_id")
-      .eq("user_id", userId)
-      .not("studio_id", "is", null)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (!sp?.studio_id) return null;
-    const { data: studio } = await supabase
-      .from("pivot_studios")
-      .select("*")
-      .eq("id", sp.studio_id)
-      .maybeSingle();
-    return (studio as PivotStudio) ?? null;
-  },
 };

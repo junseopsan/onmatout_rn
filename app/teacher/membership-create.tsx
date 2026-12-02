@@ -50,7 +50,7 @@ function addDays(iso: string, days: number) {
 function planValidDays(p: MembershipPlan) {
   return p.valid_days ?? (p.type === "count" ? 60 : 30);
 }
-// 수업권 상품 요약 (유형 + 횟수/주N회 + 유효기간)
+// 수련권 상품 요약 (유형 + 횟수/주N회 + 유효기간)
 function planMeta(p: MembershipPlan): string {
   const validity = `유효 ${planValidDays(p)}일`;
   if (p.type === "count") return `횟수권 ${p.total_count ?? "-"}회 / ${validity}`;
@@ -84,7 +84,7 @@ export default function TeacherMembershipCreateScreen() {
     };
   }, [studentProfileId]);
 
-  // 포커스마다 재조회 — 수업권 관리에서 새 상품을 만들고 돌아오면 즉시 반영
+  // 포커스마다 재조회 — 수련권 관리에서 새 상품을 만들고 돌아오면 즉시 반영
   useFocusEffect(
     useCallback(() => {
       if (!activeStudio?.id) return;
@@ -119,7 +119,7 @@ export default function TeacherMembershipCreateScreen() {
 
   const submit = async () => {
     if (!selectedPlan) {
-      Alert.alert("수업권 선택", "발급할 수업권을 선택해 주세요.");
+      Alert.alert("수련권 선택", "발급할 수련권을 선택해 주세요.");
       return;
     }
     if (new Date(startDate).toString() === "Invalid Date") {
@@ -166,14 +166,14 @@ export default function TeacherMembershipCreateScreen() {
         {plansLoaded && plans.length === 0 ? (
           <EmptyState
             icon="🎫"
-            title="등록된 수업권이 없어요"
+            title="등록된 수련권이 없어요"
             description={
-              "먼저 수업권 관리에서 상품(예: 90분 10회)을\n만든 뒤 수련생에게 발급할 수 있어요."
+              "먼저 수련권 관리에서 상품(예: 90분 10회)을\n만든 뒤 수련생에게 발급할 수 있어요."
             }
             action={
               activeStudio
                 ? {
-                    label: "수업권 만들러 가기",
+                    label: "수련권 만들러 가기",
                     onPress: () =>
                       navigation.navigate("TeacherMembershipPlans", {
                         studioId: activeStudio.id,
@@ -194,7 +194,7 @@ export default function TeacherMembershipCreateScreen() {
               </Text>
             ) : null}
 
-            <Text style={styles.label}>수업권 선택</Text>
+            <Text style={styles.label}>수련권 선택</Text>
             <View style={{ gap: SPACING.md }}>
               {plans.map((p) => {
                 const on = selectedPlanId === p.id;
@@ -243,7 +243,7 @@ export default function TeacherMembershipCreateScreen() {
                 >
                   <Ionicons name="add" size={18} color={COLORS.primary} />
                   <Text style={styles.addPlanText}>
-                    원하는 수업권이 없나요? 새로 만들기
+                    원하는 수련권이 없나요? 새로 만들기
                   </Text>
                 </TouchableOpacity>
               ) : null}

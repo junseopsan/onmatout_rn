@@ -35,7 +35,7 @@ export type RoomDigest = {
 
 export const chatApi = {
   // 내가 속한 방 목록 (RLS가 멤버 방만 반환). studio 방 + 내 그룹방.
-  // 사용자별 설정(muted/favorite/pinned)을 합치고, 고정·즐겨찾기·최근활동 순 정렬.
+  // 사용자별 설정(muted/favorite/pinned)을 합치고, 고정, 즐겨찾기, 최근활동 순 정렬.
   async listRooms(studioId: string): Promise<ChatRoom[]> {
     const { data, error } = await supabase
       .from("chat_rooms")
@@ -80,32 +80,6 @@ export const chatApi = {
         if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
         return a.last_activity_at < b.last_activity_at ? 1 : -1;
       }) as ChatRoom[];
-  },
-
-  // 사용자별 방 설정 변경 (pref 컬럼만 안전하게 — SECURITY DEFINER RPC)
-  async setRoomPrefs(
-    roomId: string,
-    prefs: { muted?: boolean; favorite?: boolean; pinned?: boolean },
-  ): Promise<void> {
-    const { error } = await supabase.rpc("set_room_member_prefs", {
-      p_room_id: roomId,
-      p_muted: prefs.muted ?? null,
-      p_favorite: prefs.favorite ?? null,
-      p_pinned: prefs.pinned ?? null,
-    });
-    if (error) throw error;
-  },
-
-  // 방 나가기 (그룹방만 — 호출부에서 제한). 본인 멤버 행 삭제.
-  async leaveRoom(roomId: string): Promise<void> {
-    const uid = (await supabase.auth.getUser()).data.user?.id;
-    if (!uid) throw new Error("로그인이 필요해요.");
-    const { error } = await supabase
-      .from("chat_room_members")
-      .delete()
-      .eq("room_id", roomId)
-      .eq("user_id", uid);
-    if (error) throw error;
   },
 
   async getOrCreateStudioRoom(studioId: string): Promise<string> {

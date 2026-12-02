@@ -1,6 +1,6 @@
 import { supabase } from "../supabase";
 
-// 약관·정책 문서(legal_documents) 조회.
+// 약관, 정책 문서(legal_documents) 조회.
 // doc_key: privacy_policy | terms_of_service | account_deletion
 // 소스 하드코딩 대신 서버에서 최신 문구를 받아온다(BO에서 편집).
 

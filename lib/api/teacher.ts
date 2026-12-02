@@ -2,11 +2,7 @@ import { supabase } from "../supabase";
 import type {
   Attendance,
   Class,
-  ClassInsert,
   ClassSchedule,
-  ClassScheduleInsert,
-  ClassStudent,
-  ClassUpdate,
   Membership,
   MembershipInsert,
   Routine,
@@ -14,13 +10,9 @@ import type {
   RoutineItem,
   RoutineShare,
   StudentProfile,
-  StudentProfileInsert,
   StudentProfileUpdate,
 } from "../../types/teacher";
-import type { TablesUpdate } from "../../types/database.types";
 import { addDays, daysBetween, kstToday } from "../utils/date";
-
-export type TeacherProfileUpdate = TablesUpdate<"teacher_profiles">;
 
 export type AttendanceWithClass = Attendance & {
   classes: {
@@ -103,7 +95,7 @@ export const teacherApi = {
   },
 
   // 요가원에서 수련생 내보내기.
-  //  - 가입한 회원(user_id 있음): 보관(archived) + 연결 해제. 출석/수업권/기록 보존,
+  //  - 가입한 회원(user_id 있음): 보관(archived) + 연결 해제. 출석/수련권/기록 보존,
   //    같은 전화번호로 재가입 시 복원.
   //  - 미가입(직접 추가) 프로필(user_id 없음): 완전 삭제. 계정이 없어 보관 의미가 없고,
   //    보관해두면 전화번호 매칭으로 되살아나는 부작용만 생긴다.
@@ -136,19 +128,8 @@ export const teacherApi = {
     if (error) throw error;
   },
 
-  async listMyClasses(teacherId: string, studioId?: string | null) {
-    let q = supabase
-      .from("classes")
-      .select("*, class_schedules(*)")
-      .eq("teacher_id", teacherId);
-    if (studioId) q = q.eq("studio_id", studioId);
-    const { data, error } = await q.order("created_at", { ascending: false });
-    if (error) throw error;
-    return (data ?? []) as (Class & { class_schedules: ClassSchedule[] })[];
-  },
-
   async getStudentMembership(studentProfileId: string) {
-    // 활성 + 일시정지 모두 대상 (정지된 수업권도 선생님이 재개할 수 있도록)
+    // 활성 + 일시정지 모두 대상 (정지된 수련권도 선생님이 재개할 수 있도록)
     const { data, error } = await supabase
       .from("memberships")
       .select("*")
@@ -196,59 +177,6 @@ export const teacherApi = {
     return data as Class & { class_schedules: ClassSchedule[] };
   },
 
-  async createClass(
-    input: ClassInsert,
-    schedules: { day_of_week: number; start_time: string; end_time: string }[],
-  ) {
-    const { data: created, error } = await supabase
-      .from("classes")
-      .insert(input)
-      .select()
-      .single();
-    if (error) throw error;
-    const cls = created as Class;
-    if (schedules.length > 0) {
-      const scheduleRows: ClassScheduleInsert[] = schedules.map((s) => ({
-        class_id: cls.id,
-        day_of_week: s.day_of_week,
-        start_time: s.start_time,
-        end_time: s.end_time,
-      }));
-      const { error: schedErr } = await supabase
-        .from("class_schedules")
-        .insert(scheduleRows);
-      if (schedErr) throw schedErr;
-    }
-    return cls;
-  },
-
-  async listClassStudents(classId: string) {
-    const { data, error } = await supabase
-      .from("class_students")
-      // inner join + status 필터로 내보낸(archived) 학생은 명단에서 제외.
-      .select("*, student_profiles!inner(*)")
-      .eq("class_id", classId)
-      .neq("student_profiles.status", "archived")
-      .order("joined_at", { ascending: false });
-    if (error) throw error;
-    return ((data ?? []) as any[]) as (ClassStudent & {
-      student_profiles: StudentProfile;
-    })[];
-  },
-
-  async assignStudentsToClass(classId: string, studentIds: string[]) {
-    if (studentIds.length === 0) return;
-    const rows = studentIds.map((sid) => ({
-      class_id: classId,
-      student_id: sid,
-      status: "active" as const,
-    }));
-    const { error } = await supabase
-      .from("class_students")
-      .upsert(rows, { onConflict: "class_id,student_id" });
-    if (error) throw error;
-  },
-
   async createMembership(input: MembershipInsert) {
     const { data, error } = await supabase
       .from("memberships")
@@ -259,7 +187,7 @@ export const teacherApi = {
     return data as Membership;
   },
 
-  // 수업권 일시정지: status=paused + 시작일 기록
+  // 수련권 일시정지: status=paused + 시작일 기록
   async holdMembership(id: string) {
     const today = kstToday();
     const { data, error } = await supabase
@@ -276,7 +204,7 @@ export const teacherApi = {
     return data as Membership;
   },
 
-  // 수업권 재개: 정지 기간만큼 종료일 연장 + status=active
+  // 수련권 재개: 정지 기간만큼 종료일 연장 + status=active
   async resumeMembership(m: Membership) {
     // 정지한 날부터 오늘까지(한국 날짜)의 일수만큼 종료일을 늦춘다
     let endDate = m.end_date;
@@ -307,58 +235,6 @@ export const teacherApi = {
       .single();
     if (curErr) throw curErr;
     return cur as Membership;
-  },
-
-  async listClassAttendance(classId: string, date: string) {
-    const { data, error } = await supabase
-      .from("attendance")
-      .select("*")
-      .eq("class_id", classId)
-      .eq("attendance_date", date);
-    if (error) throw error;
-    return (data ?? []) as Attendance[];
-  },
-
-  async markAttendance(input: {
-    classId: string;
-    studentId: string;
-    date: string;
-    status: Attendance["status"];
-    memo?: string | null;
-  }) {
-    const { data, error } = await supabase.rpc("mark_attendance", {
-      p_class_id: input.classId,
-      p_student_id: input.studentId,
-      p_attendance_date: input.date,
-      p_status: input.status,
-      p_source: "teacher_manual",
-      p_memo: input.memo ?? null,
-    });
-    if (error) throw error;
-    return data as Attendance;
-  },
-
-  async cancelAttendance(attendanceId: string, memo?: string | null) {
-    const { data, error } = await supabase.rpc("cancel_attendance", {
-      p_attendance_id: attendanceId,
-      p_memo: memo ?? null,
-    });
-    if (error) throw error;
-    return data as Attendance;
-  },
-
-  // 출석 해제: 행 삭제 + 차감 복구 (같은 상태 재탭 토글)
-  async unmarkAttendance(input: {
-    classId: string;
-    studentId: string;
-    date: string;
-  }) {
-    const { error } = await supabase.rpc("unmark_attendance", {
-      p_class_id: input.classId,
-      p_student_id: input.studentId,
-      p_attendance_date: input.date,
-    });
-    if (error) throw error;
   },
 
   async listMyRoutines(teacherId: string) {
@@ -583,69 +459,6 @@ export const teacherApi = {
       .maybeSingle();
     if (error) throw error;
     return data as TeacherProfile | null;
-  },
-
-  async upsertTeacherProfile(input: {
-    userId: string;
-    studio_name?: string | null;
-    bio?: string | null;
-    location?: string | null;
-  }) {
-    const { error } = await supabase
-      .from("teacher_profiles")
-      .upsert(
-        {
-          user_id: input.userId,
-          studio_name: input.studio_name ?? null,
-          bio: input.bio ?? null,
-          location: input.location ?? null,
-        },
-        { onConflict: "user_id" },
-      );
-    if (error) throw error;
-  },
-
-  async updateClass(classId: string, input: ClassUpdate) {
-    const { data, error } = await supabase
-      .from("classes")
-      .update(input)
-      .eq("id", classId)
-      .select()
-      .single();
-    if (error) throw error;
-    return data as Class;
-  },
-
-  // 클래스 스케줄 전체 교체 (기존 삭제 후 재삽입)
-  async replaceClassSchedules(
-    classId: string,
-    schedules: { day_of_week: number; start_time: string; end_time: string }[],
-  ) {
-    const { error: delErr } = await supabase
-      .from("class_schedules")
-      .delete()
-      .eq("class_id", classId);
-    if (delErr) throw delErr;
-    if (schedules.length === 0) return;
-    const rows: ClassScheduleInsert[] = schedules.map((s) => ({
-      class_id: classId,
-      day_of_week: s.day_of_week,
-      start_time: s.start_time,
-      end_time: s.end_time,
-    }));
-    const { error: insErr } = await supabase
-      .from("class_schedules")
-      .insert(rows);
-    if (insErr) throw insErr;
-  },
-
-  // 클래스 삭제: 출석/스케줄/배정/예약은 CASCADE, 수업권은 보존(SET NULL)
-  async deleteClass(classId: string) {
-    const { error } = await supabase
-      .from("classes")
-      .delete()
-      .eq("id", classId);
-    if (error) throw error;
   },
 
   async updateStudent(studentProfileId: string, input: StudentProfileUpdate) {

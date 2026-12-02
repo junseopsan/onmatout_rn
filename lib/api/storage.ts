@@ -1,5 +1,4 @@
 import { toByteArray } from "base64-js";
-import Constants from "expo-constants";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../supabase";
@@ -276,17 +275,6 @@ export const storageAPI = {
     }
   },
 
-  // 이미지 URL 유효성 검사
-  validateImageUrl: (url: string): boolean => {
-    if (!url) return false;
-
-    // Supabase Storage URL인지 확인
-    const supabaseUrl =
-      process.env.EXPO_PUBLIC_SUPABASE_URL ||
-      Constants.expoConfig?.extra?.supabaseUrl;
-    return url.includes(supabaseUrl || "supabase.co");
-  },
-
   // 수련기록용 사진 업로드 (avatars 버킷에 records/{userId}/ 경로로 저장)
   // 한 번에 최대 maxCount 장 선택 가능. 각 사진의 publicUrl 배열을 반환.
   uploadRecordPhotos: async (
@@ -402,7 +390,7 @@ export const storageAPI = {
     }
   },
 
-  // 요가원/수업권 이미지 단일 업로드 (영역 크롭 가능) → publicUrl 반환
+  // 요가원/수련권 이미지 단일 업로드 (영역 크롭 가능) → publicUrl 반환
   // aspect 지정 시 Android는 해당 비율, iOS는 정사각형 크롭(네이티브 제약)
   uploadStudioImage: async (
     userId: string,

@@ -34,7 +34,6 @@ import { teacherApi } from "../../lib/api/teacher";
 import { getAsanaThumbnailSource } from "../../lib/asanaImages";
 import { RootStackParamList } from "../../navigation/types";
 import type {
-  Class,
   Routine,
   RoutineItem,
   RoutineShare,
@@ -472,7 +471,6 @@ function ShareSheet({
   onShared: () => void;
   onShareStory: () => void;
 }) {
-  const [classes, setClasses] = useState<Class[]>([]);
   const [students, setStudents] = useState<StudentProfile[]>([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState<string | null>(null);
@@ -480,20 +478,15 @@ function ShareSheet({
   useEffect(() => {
     if (!visible || !teacherId) return;
     setLoading(true);
-    // 수업(클래스) 기능을 없앴으므로 수련생 개인에게만 공유한다
     teacherApi
       .listMyStudents(teacherId)
       .then((ss) => {
-        setClasses([]);
         setStudents(ss);
       })
       .catch(() => undefined)
       .finally(() => setLoading(false));
   }, [visible, teacherId]);
 
-  const sharedClassIds = new Set(
-    existingShares.filter((s) => s.class_id).map((s) => s.class_id as string),
-  );
   const sharedStudentIds = new Set(
     existingShares.filter((s) => s.student_id).map((s) => s.student_id as string),
   );
@@ -537,37 +530,9 @@ function ShareSheet({
         <ActivityIndicator color={COLORS.primary} style={{ marginVertical: SPACING.xl }} />
       ) : (
         <>
-          {classes.length > 0 ? (
-            <View style={{ marginBottom: SPACING.lg }}>
-              <SectionLabel>클래스</SectionLabel>
-              {classes.map((c) => {
-                const alreadyShared = sharedClassIds.has(c.id);
-                return (
-                  <TouchableOpacity
-                    key={c.id}
-                    style={[styles.targetRow, alreadyShared && styles.targetRowMuted]}
-                    disabled={submitting === c.id || alreadyShared}
-                    onPress={() => share({ classId: c.id })}
-                    activeOpacity={0.85}
-                  >
-                    <IconBadge name="library-outline" size={28} color={COLORS.primary} />
-                    <Text style={styles.targetText}>{c.title}</Text>
-                    {alreadyShared ? (
-                      <Text style={styles.targetTag}>공유됨</Text>
-                    ) : submitting === c.id ? (
-                      <ActivityIndicator color={COLORS.primary} size="small" />
-                    ) : (
-                      <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          ) : null}
-
           {students.length > 0 ? (
             <View>
-              <SectionLabel>특정 수련생</SectionLabel>
+              <SectionLabel>수련생</SectionLabel>
               {students.map((s) => {
                 const alreadyShared = sharedStudentIds.has(s.id);
                 return (
@@ -593,11 +558,11 @@ function ShareSheet({
             </View>
           ) : null}
 
-          {classes.length === 0 && students.length === 0 ? (
+          {students.length === 0 ? (
             <EmptyState
               icon="🤝"
               title="공유 대상이 없어요"
-              description="먼저 클래스를 만들거나 수련생을 등록해 주세요."
+              description="먼저 수련생을 등록해 주세요."
             />
           ) : null}
         </>

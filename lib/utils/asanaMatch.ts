@@ -11,7 +11,7 @@ export const AUTO_MATCH_THRESHOLD = 85;
 function stripBullet(line: string): string {
   return line
     .replace(/^\s*\d+\s*[.)\-]\s*/, "")
-    .replace(/^\s*[-•*·]\s*/, "")
+    .replace(/^\s*[-•*\u00B7]\s*/, "")
     .trim();
 }
 

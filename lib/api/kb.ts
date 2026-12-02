@@ -45,7 +45,7 @@ export const kbApi = {
     return (data ?? []) as KbCandidate[];
   },
 
-  // distill 엣지함수로 익명·일반화 초안 생성
+  // distill 엣지함수로 익명, 일반화 초안 생성
   async distill(messageId: string): Promise<DistillResult> {
     const { data, error } = await supabase.functions.invoke("yoga-distill", {
       body: { message_id: messageId },

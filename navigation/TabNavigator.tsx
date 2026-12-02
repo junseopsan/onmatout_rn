@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
-import { Platform, StyleSheet, View } from "react-native";
 import { AlertDialog } from "../components/ui/AlertDialog";
 import { COLORS } from "../constants/Colors";
 import { useAuth } from "../hooks/useAuth";
@@ -111,15 +110,3 @@ export default function TabNavigator() {
     </Tab.Navigator>
   );
 }
-
-const tabBarIconStyles = StyleSheet.create({
-  wrap: { alignItems: "center", justifyContent: "center" },
-  dot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "transparent",
-    marginTop: 4,
-  },
-  dotActive: { backgroundColor: COLORS.primary },
-});

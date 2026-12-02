@@ -327,18 +327,6 @@ export const yogaTalkApi = {
   async markThreadRead(threadId: string) {
     await supabase.rpc("yoga_talk_mark_read", { p_thread_id: threadId });
   },
-
-  async closeThread(threadId: string) {
-    const { error } = await supabase
-      .from("yoga_talk_threads")
-      .update({
-        status: "closed",
-        closed_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", threadId);
-    if (error) throw error;
-  },
 };
 
 // defaultRows: 화면에 보일 페어당 기본 스레드 행.

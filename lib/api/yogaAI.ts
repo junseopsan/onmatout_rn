@@ -40,17 +40,6 @@ export const yogaAIApi = {
     if (error) throw error;
   },
 
-  async listMyAnswerLogs(userId: string, limit = 30) {
-    const { data, error } = await supabase
-      .from("ai_answer_logs")
-      .select("*")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(limit);
-    if (error) throw error;
-    return data ?? [];
-  },
-
   // 세션(thread_id) 별로 묶어서 리스트 반환 — 최신 활동순
   // null thread_id 로그는 "이전 대화" 가상 세션으로 묶음 (threadId === "")
   async listMySessions(userId: string) {

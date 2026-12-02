@@ -21,11 +21,8 @@ import { AppThemeProvider } from "./_layout";
 // 부팅/인증 흐름 중인 라우트 — 여기 머무는 동안엔 초대 처리를 보류한다.
 const INFLIGHT_ROUTES = new Set([
   "AppContainer",
-  "Splash",
   "Auth",
-  "PhoneLogin",
   "Verify",
-  "Nickname",
   "Onboarding",
 ]);
 

@@ -76,7 +76,7 @@ export function StudioSwitcher() {
         visible={open}
         onClose={() => setOpen(false)}
         title="요가원 선택"
-        description="활성 요가원의 클래스, 수련생, 시퀀스만 보입니다."
+        description="활성 요가원의 수련생, 시퀀스만 보입니다."
       >
         <View style={{ gap: SPACING.sm, marginBottom: SPACING.md }}>
           {studios.map((s) => {

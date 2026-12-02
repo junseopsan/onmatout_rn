@@ -30,30 +30,9 @@ export interface State {
   color: string;
 }
 
-export interface Emotion {
-  id: string;
-  label: string;
-  emoji: string;
-  color: string;
-}
-
-export interface EnergyLevelInfo {
-  id: string;
-  label: string;
-  emoji: string;
-  color: string;
-}
-
 export interface RecordFilter {
   start_date?: string;
   end_date?: string;
   asana_id?: string;
   states?: string[];
-}
-
-export interface RecordState {
-  records: Record[];
-  loading: boolean;
-  error: string | null;
-  filter: RecordFilter;
 }

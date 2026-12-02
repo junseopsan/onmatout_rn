@@ -18,7 +18,7 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Segment = "attendance" | "members";
 
 // 내 요가원 (선생님 계정 전용) — 수련 탭, 설정에서 들어오는 화면.
-// [출석 | 수련생] 세그먼트(출석은 수업 없이 요가원 단위), 공유용 시퀀스, 초대 QR, 수업권 상품(원장)을 모아 둔다.
+// [출석 | 수련생] 세그먼트(출석은 수업 없이 요가원 단위), 공유용 시퀀스, 초대 QR, 수련권 상품(원장)을 모아 둔다.
 export default function TeacherStudioHomeScreen() {
   const navigation = useNavigation<Nav>();
   const { activeStudio, isDirectorOfActive } = usePivotStudios();
@@ -61,7 +61,7 @@ export default function TeacherStudioHomeScreen() {
                   })
                 }
                 hitSlop={hit}
-                accessibilityLabel="수업권 상품"
+                accessibilityLabel="수련권 상품"
               >
                 <Ionicons name="ticket-outline" size={22} color={COLORS.text} />
               </TouchableOpacity>

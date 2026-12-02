@@ -846,8 +846,8 @@ export default function YogaTalkThreadListScreen() {
               title="아직 대화가 없어요"
               description={
                 isTeacher
-                  ? "수련생 상세에서 대화를 시작할 수 있어요.\n수업별로 묶어서 이력이 기록됩니다."
-                  : "수업 상세에서 요가톡으로 선생님에게\n메시지를 남겨보세요."
+                  ? "오른쪽 위 연필 버튼으로\n수련생과 대화를 시작할 수 있어요."
+                  : "오른쪽 위 연필 버튼으로\n선생님에게 메시지를 남겨보세요."
               }
             />
           )

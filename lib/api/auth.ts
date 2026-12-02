@@ -155,7 +155,7 @@ export const authAPI = {
       const phoneE164 = toE164(credentials.phone);
       logger.log("E.164 형식 전화번호(발송):", phoneE164);
 
-      const { data, error } = await supabase.auth.signInWithOtp({
+      const { error } = await supabase.auth.signInWithOtp({
         phone: phoneE164,
       });
 
@@ -529,30 +529,6 @@ export const authAPI = {
       return {
         success: false,
         message: error instanceof Error ? error.message : "인증번호 검증 실패",
-      };
-    }
-  },
-
-  // 로그아웃
-  signOut: async (): Promise<AuthResponse> => {
-    try {
-      const { error } = await supabase.auth.signOut();
-
-      if (error) {
-        return {
-          success: false,
-          message: error.message,
-        };
-      }
-
-      return {
-        success: true,
-        message: "로그아웃되었습니다.",
-      };
-    } catch (error) {
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : "로그아웃 실패",
       };
     }
   },

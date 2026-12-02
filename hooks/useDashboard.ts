@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Asana, asanasAPI } from "../lib/api/asanas";
+import { asanasAPI } from "../lib/api/asanas";
 import { recordsAPI } from "../lib/api/records";
 import { Record } from "../types/record";
 

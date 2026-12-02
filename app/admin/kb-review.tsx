@@ -203,7 +203,7 @@ function ReviewSheet({
         label="내용"
         value={content}
         onChangeText={setContent}
-        placeholder="익명·일반화된 지식 내용"
+        placeholder="익명으로 일반화된 지식 내용"
         multiline
       />
 
@@ -216,7 +216,7 @@ function ReviewSheet({
           style={{ flex: 1 }}
         />
         <Button
-          title="승인·적재"
+          title="승인하고 적재"
           onPress={approve}
           loading={busy}
           disabled={busy || !title.trim() || !content.trim()}

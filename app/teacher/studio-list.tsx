@@ -52,7 +52,7 @@ export default function TeacherStudioListScreen() {
           icon="🏠"
           title="아직 요가원이 없어요"
           description={
-            "운영 중인 요가원 정보를 추가하면\n클래스, 수련생, 시퀀스을 요가원 단위로 관리할 수 있어요."
+            "운영 중인 요가원 정보를 추가하면\n수련생과 시퀀스를 요가원 단위로 관리할 수 있어요."
           }
           action={{
             label: "+ 요가원 추가",
@@ -116,7 +116,7 @@ export default function TeacherStudioListScreen() {
                     activeOpacity={0.85}
                   >
                     <Ionicons name="ticket-outline" size={14} color={COLORS.primary} />
-                    <Text style={styles.actionGhostText}>수업권 관리</Text>
+                    <Text style={styles.actionGhostText}>수련권 관리</Text>
                   </TouchableOpacity>
                 </View>
                 {!isActive ? (

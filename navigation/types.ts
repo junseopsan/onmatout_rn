@@ -1,15 +1,12 @@
 export type RootStackParamList = {
   AppContainer: undefined;
-  Splash: undefined;
   Auth: undefined;
-  PhoneLogin: undefined;
   Verify: {
     email?: string;
     phone?: string;
     toastMessage?: string;
     toastType?: "success" | "error" | "info" | "warning";
   };
-  Nickname: undefined;
   Onboarding: undefined;
   AuthMatch: { inviteCode?: string; title?: string } | undefined;
   ScanInvite: undefined;
@@ -20,11 +17,8 @@ export type RootStackParamList = {
   TeacherMemberDetail: { studentProfileId: string };
   TeacherMemberAttendance: { studentProfileId: string };
   TeacherMemberStatusHistory: { studentProfileId: string };
-  TeacherNearby: undefined;
   TeacherMembershipCreate: { studentProfileId: string };
   TeacherMembershipPlans: { studioId: string; studioName?: string };
-  StudentTeacherDetail: { studentProfileId: string };
-  TeacherProfileEdit: undefined;
   TeacherMemberEdit: { studentProfileId: string };
   TeacherRoutineList: undefined;
   TeacherRoutineCreate:
@@ -36,12 +30,6 @@ export type RootStackParamList = {
   TeacherStudioForm: { studioId?: string } | undefined;
   YogaTalkThreadList: undefined;
   YogaTalkThread: { threadId: string; peerName?: string; peerRole?: string };
-  ChatRooms: {
-    studioId: string;
-    studioName?: string;
-    asTeacher: boolean;
-    qnaEnabled: boolean;
-  };
   ChatRoom: { roomId: string; title?: string; asTeacher: boolean };
   ChatRoomEdit: { roomId: string };
   ChatGroupCreate: { studioId: string };
@@ -53,8 +41,6 @@ export type RootStackParamList = {
   NewRecord: undefined;
   RecordDetail: { record: any };
   EditRecord: { record: any };
-  Studios: undefined;
-  Profile: undefined;
   Settings: undefined;
   Notifications: undefined;
   ProfileInfo: undefined;
@@ -62,6 +48,5 @@ export type RootStackParamList = {
   AsanaDetail: { id: string };
   PrivacyPolicy: undefined;
   TermsOfService: undefined;
-  EditProfile: undefined;
   CreateSupportRequest: undefined;
 };

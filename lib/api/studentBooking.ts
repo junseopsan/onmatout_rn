@@ -1,22 +1,5 @@
 import { supabase } from "../supabase";
 
-export type StudioClass = {
-  id: string;
-  title: string;
-  description: string | null;
-  location: string | null;
-  capacity: number | null;
-  is_active: boolean;
-  teacher_id: string;
-  studio_id: string | null;
-  class_schedules: {
-    id: string;
-    day_of_week: number;
-    start_time: string;
-    end_time: string;
-  }[];
-};
-
 export type StudentStudioMembership = {
   studentProfileId: string;
   teacherId: string;
@@ -26,30 +9,6 @@ export type StudentStudioMembership = {
     location: string | null;
     phone: string | null;
   };
-};
-
-export type StudioFullInfo = {
-  id: string;
-  name: string;
-  location: string | null;
-  map_url: string | null;
-  phone: string | null;
-  hours_text: string | null;
-  website_url: string | null;
-  instagram_url: string | null;
-  kakao_url: string | null;
-  description: string | null;
-  policy_text: string | null;
-  pricing_text: string | null;
-  pricing_image_url: string | null;
-  policy_image_url: string | null;
-  description_image_url: string | null;
-  rules_image_url: string | null;
-  photos: string[];
-  hours_by_day: Record<string, string> | null;
-  bank_account: string | null;
-  qna_enabled: boolean;
-  ownerName: string | null;
 };
 
 export type MyMembershipInfo = {
@@ -65,51 +24,6 @@ export type MyMembershipInfo = {
 };
 
 export const studentBookingApi = {
-  async getStudioFullInfo(studioId: string): Promise<StudioFullInfo | null> {
-    const { data: studio, error } = await supabase
-      .from("pivot_studios")
-      .select(
-        "id, name, location, map_url, phone, hours_text, website_url, instagram_url, kakao_url, description, policy_text, pricing_text, pricing_image_url, policy_image_url, description_image_url, rules_image_url, photos, hours_by_day, bank_account, qna_enabled, owner_id",
-      )
-      .eq("id", studioId)
-      .maybeSingle();
-    if (error) throw error;
-    if (!studio) return null;
-    let ownerName: string | null = null;
-    if (studio.owner_id) {
-      const { data: ownerProfile } = await supabase
-        .from("public_profiles")
-        .select("name")
-        .eq("user_id", studio.owner_id)
-        .maybeSingle();
-      ownerName = (ownerProfile?.name as string | null) ?? null;
-    }
-    return {
-      id: studio.id as string,
-      name: studio.name as string,
-      location: (studio.location as string | null) ?? null,
-      map_url: (studio.map_url as string | null) ?? null,
-      phone: (studio.phone as string | null) ?? null,
-      hours_text: (studio.hours_text as string | null) ?? null,
-      website_url: (studio.website_url as string | null) ?? null,
-      instagram_url: (studio.instagram_url as string | null) ?? null,
-      kakao_url: (studio.kakao_url as string | null) ?? null,
-      description: (studio.description as string | null) ?? null,
-      policy_text: (studio.policy_text as string | null) ?? null,
-      pricing_text: (studio.pricing_text as string | null) ?? null,
-      pricing_image_url: (studio.pricing_image_url as string | null) ?? null,
-      policy_image_url: (studio.policy_image_url as string | null) ?? null,
-      description_image_url:
-        (studio.description_image_url as string | null) ?? null,
-      rules_image_url: (studio.rules_image_url as string | null) ?? null,
-      photos: (studio.photos as string[] | null) ?? [],
-      hours_by_day:
-        (studio.hours_by_day as Record<string, string> | null) ?? null,
-      bank_account: (studio.bank_account as string | null) ?? null,
-      qna_enabled: (studio.qna_enabled as boolean | null) ?? false,
-      ownerName,
-    };
-  },
 
   async listActiveMemberships(
     studentProfileId: string,
@@ -165,76 +79,5 @@ export const studentBookingApi = {
         };
       })
       .filter((x): x is StudentStudioMembership => x !== null);
-  },
-
-  // Classes the student has been assigned to by the 선생님/원장 via class_students
-  async listMyEnrolledClasses(
-    studentProfileId: string,
-  ): Promise<StudioClass[]> {
-    const { data, error } = await supabase
-      .from("class_students")
-      .select("classes(*, class_schedules(*))")
-      .eq("student_id", studentProfileId)
-      .eq("status", "active");
-    if (error) throw error;
-    const rows = (data ?? []) as any[];
-    return rows
-      .map((r) => (Array.isArray(r.classes) ? r.classes[0] : r.classes))
-      .filter((c): c is StudioClass => !!c && c.is_active !== false);
-  },
-
-  // 등록된 모든 클래스 + 메타 (정원 / 선생님 이름 / 클래스 스케줄)
-  async listMyEnrolledClassesWithMeta(studentProfileId: string) {
-    const { data, error } = await supabase
-      .from("class_students")
-      .select(
-        "classes(id, title, description, location, capacity, is_active, teacher_id, studio_id, class_schedules(*))",
-      )
-      .eq("student_id", studentProfileId)
-      .eq("status", "active");
-    if (error) throw error;
-    const rows = (data ?? []) as any[];
-    const classes = rows
-      .map((r) => (Array.isArray(r.classes) ? r.classes[0] : r.classes))
-      .filter((c): c is StudioClass => !!c && c.is_active !== false);
-
-    if (classes.length === 0) return { classes: [] as StudioClass[], teacherNames: new Map<string, string>() };
-
-    // 선생님 이름 batch 조회
-    const teacherIds = Array.from(new Set(classes.map((c) => c.teacher_id)));
-    const { data: profiles } = await supabase
-      .from("public_profiles")
-      .select("user_id, name")
-      .in("user_id", teacherIds);
-    const teacherNames = new Map<string, string>(
-      (profiles ?? []).map((p: any) => [p.user_id, p.name ?? "선생님"]),
-    );
-
-    return { classes, teacherNames };
-  },
-
-  async listMyAttendance(studentProfileId: string, limit = 30) {
-    const { data, error } = await supabase
-      .from("attendance")
-      .select("id, attendance_date, status, deducted, class_id, classes(title)")
-      .eq("student_id", studentProfileId)
-      .order("attendance_date", { ascending: false })
-      .limit(limit);
-    if (error) throw error;
-    return ((data ?? []) as any[]).map((row) => ({
-      id: row.id as string,
-      attendance_date: row.attendance_date as string,
-      status: row.status as
-        | "present"
-        | "late"
-        | "makeup"
-        | "absent"
-        | "canceled",
-      deducted: row.deducted as boolean,
-      class_id: row.class_id as string,
-      classes: Array.isArray(row.classes)
-        ? (row.classes[0] as { title: string } | undefined) ?? null
-        : ((row.classes as { title: string } | null) ?? null),
-    }));
   },
 };
