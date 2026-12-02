@@ -1,12 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { Image } from "expo-image";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Dimensions,
   ScrollView,
   StyleSheet,
   Text,
@@ -25,16 +23,10 @@ import { FONT, TEXT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { studentRoutinesApi } from "../../lib/api/routines-student";
 import { teacherApi } from "../../lib/api/teacher";
-import { getAsanaThumbnailSource } from "../../lib/asanaImages";
 import { RootStackParamList } from "../../navigation/types";
 import type { Routine, RoutineItem } from "../../types/teacher";
+import { SequenceGrid } from "../../components/routine/SequenceGrid";
 
-const GRID_COLS = 3;
-const ARROW_W = 22;
-const SCREEN_W = Dimensions.get("window").width;
-const CARD_SIZE = Math.floor(
-  (SCREEN_W - SPACING.lg * 2 - ARROW_W * (GRID_COLS - 1)) / GRID_COLS,
-);
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "StudentRoutineDetail">;
@@ -198,103 +190,10 @@ export default function StudentRoutineDetailScreen() {
           >
             아사나 시퀀스 ({items.length})
           </SectionLabel>
-          <View style={styles.grid}>
-            {(() => {
-              const rows: ItemWithAsana[][] = [];
-              for (let i = 0; i < items.length; i += GRID_COLS) {
-                rows.push(items.slice(i, i + GRID_COLS));
-              }
-              return rows.map((row, rowIdx) => {
-              const isReverse = rowIdx % 2 === 1;
-              const isLastRow = rowIdx === rows.length - 1;
-              return (
-                <React.Fragment key={`row-${rowIdx}`}>
-                  <View
-                    style={[
-                      styles.gridRow,
-                      isReverse && { flexDirection: "row-reverse" },
-                    ]}
-                  >
-                    {row.map((it, ci) => {
-                      const thumb = getAsanaThumbnailSource(
-                        it.asanas.image_number,
-                      );
-                      const isLastInRow = ci === row.length - 1;
-                      return (
-                        <React.Fragment key={it.id}>
-                          <TouchableOpacity
-                            style={styles.gridCard}
-                            onPress={() =>
-                              navigation.navigate("AsanaDetail", {
-                                id: it.asanas.id,
-                              })
-                            }
-                            activeOpacity={0.85}
-                          >
-                            <View style={styles.gridImgWrap}>
-                              {thumb ? (
-                                <Image
-                                  source={thumb}
-                                  style={styles.gridImg}
-                                  contentFit="contain"
-                                />
-                              ) : (
-                                <Text style={styles.gridFallback}>
-                                  {it.asanas.sanskrit_name_kr.charAt(0)}
-                                </Text>
-                              )}
-                            </View>
-                            <Text style={styles.gridName} numberOfLines={1}>
-                              {it.asanas.sanskrit_name_kr}
-                            </Text>
-                          </TouchableOpacity>
-                          {!isLastInRow ? (
-                            <View style={styles.gridArrow}>
-                              <Ionicons
-                                name={
-                                  isReverse
-                                    ? "chevron-back"
-                                    : "chevron-forward"
-                                }
-                                size={18}
-                                color={COLORS.text}
-                              />
-                            </View>
-                          ) : null}
-                        </React.Fragment>
-                      );
-                    })}
-                  </View>
-                  {!isLastRow ? (
-                    <View style={styles.gridDownRow}>
-                      <View style={styles.gridDownCell}>
-                        {isReverse ? (
-                          <Ionicons
-                            name="chevron-down"
-                            size={18}
-                            color={COLORS.text}
-                          />
-                        ) : null}
-                      </View>
-                      <View style={{ width: ARROW_W }} />
-                      <View style={styles.gridDownCell} />
-                      <View style={{ width: ARROW_W }} />
-                      <View style={styles.gridDownCell}>
-                        {!isReverse ? (
-                          <Ionicons
-                            name="chevron-down"
-                            size={18}
-                            color={COLORS.text}
-                          />
-                        ) : null}
-                      </View>
-                    </View>
-                  ) : null}
-                </React.Fragment>
-              );
-              });
-            })()}
-          </View>
+          <SequenceGrid
+            items={items}
+            onPressAsana={(id) => navigation.navigate("AsanaDetail", { id })}
+          />
         </View>
 
         <RoutineCommentsPreview
@@ -368,68 +267,5 @@ const styles = StyleSheet.create({
   },
   rowName: { ...TEXT.bodyMed, color: COLORS.text },
   rowEn: { ...TEXT.caption, color: COLORS.textSecondary, marginTop: 2 },
-  grid: {
-    width: "100%",
-  },
-  gridRow: {
-    flexDirection: "row",
-    width: "100%",
-  },
-  gridArrow: {
-    width: ARROW_W,
-    height: CARD_SIZE + 18,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  gridDownRow: {
-    width: "100%",
-    flexDirection: "row",
-    paddingVertical: 4,
-  },
-  gridDownCell: {
-    width: CARD_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  gridCard: {
-    width: CARD_SIZE,
-    height: CARD_SIZE + 18,
-    borderRadius: 12,
-    backgroundColor: "#F5F0E8",
-    padding: 6,
-    position: "relative",
-    overflow: "hidden",
-  },
-  gridImgWrap: {
-    flex: 1,
-    width: "100%",
-    marginTop: 14,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  gridImg: { width: "100%", height: "100%" },
-  gridFallback: {
-    color: "#2D2421",
-    fontSize: 28,
-    fontFamily: FONT.sansSemiBold,
-  },
-  gridName: {
-    color: "#2D2421",
-    fontSize: 10,
-    fontFamily: FONT.sansBold,
-    textAlign: "center",
-    paddingTop: 2,
-    paddingHorizontal: 2,
-  },
-  gridCatBadge: {
-    position: "absolute",
-    top: 4,
-    left: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    maxWidth: 60,
-    zIndex: 2,
-  },
   gridCatText: { color: COLORS.white, fontSize: 9, fontFamily: FONT.sansBold },
 });

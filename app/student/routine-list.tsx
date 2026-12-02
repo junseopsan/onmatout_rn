@@ -19,8 +19,8 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { FabButton } from "../../components/ui/FabButton";
 import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { COLORS } from "../../constants/Colors";
-import { RADIUS, SPACING } from "../../constants/Design";
-import { FONT, TEXT } from "../../constants/Typography";
+import { SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import {
   studentRoutinesApi,
@@ -92,12 +92,9 @@ export default function StudentRoutineListScreen() {
     <View style={styles.safe}>
       {/* 헤더와 탭 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-      <View style={{ height: SPACING.sm }} />
-
       <View style={styles.tabsRow}>
         <SegmentTab
           label="전체"
-          icon="earth"
           active={tab === "discover"}
           onPress={() => {
             haptics.select();
@@ -105,21 +102,25 @@ export default function StudentRoutineListScreen() {
           }}
         />
         <SegmentTab
-          label={`내 시퀀스${shared.length ? ` ${shared.length}` : ""}`}
-          icon="bookmark"
+          label="내 시퀀스"
+          count={shared.length}
           active={tab === "shared"}
           onPress={() => {
             haptics.select();
             setTab("shared");
           }}
         />
+        <View style={{ flex: 1 }} />
         {isTeacher ? (
-          <SegmentTab
-            label="공유 관리"
-            icon="paper-plane"
-            active={false}
+          <TouchableOpacity
+            style={styles.manageLink}
             onPress={() => navigation.navigate("TeacherRoutineList")}
-          />
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Text style={styles.manageText}>공유 관리</Text>
+            <Ionicons name="chevron-forward" size={14} color={COLORS.textSecondary} />
+          </TouchableOpacity>
         ) : null}
       </View>
       </CollapsingTop>
@@ -192,29 +193,22 @@ export default function StudentRoutineListScreen() {
 
 function SegmentTab({
   label,
-  icon,
+  count,
   active,
   onPress,
 }: {
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  count?: number;
   active: boolean;
   onPress: () => void;
 }) {
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.85}
-      style={[styles.segmentTab, active && styles.segmentTabActive]}
-    >
-      <Ionicons
-        name={icon}
-        size={16}
-        color={active ? COLORS.white : COLORS.textSecondary}
-      />
-      <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
-        {label}
-      </Text>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.7} style={styles.segmentTab}>
+      <View style={styles.segmentLabelRow}>
+        <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{label}</Text>
+        {count ? <Text style={styles.segmentCount}>{count}</Text> : null}
+      </View>
+      <View style={[styles.segmentUnderline, active && styles.segmentUnderlineActive]} />
     </TouchableOpacity>
   );
 }
@@ -229,30 +223,22 @@ const styles = StyleSheet.create({
   },
   tabsRow: {
     flexDirection: "row",
-    gap: SPACING.sm,
+    alignItems: "flex-end",
+    gap: SPACING.xl,
     paddingHorizontal: SPACING.gutter,
+    paddingTop: SPACING.sm,
     marginBottom: SPACING.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: COLORS.border,
   },
-  segmentTab: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  segmentTabActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  segmentText: {
-    ...TEXT.captionMed,
-    color: COLORS.textSecondary,
-    fontSize: 13,
-  },
-  segmentTextActive: { color: COLORS.white, fontFamily: FONT.sansBold },
+  segmentTab: { alignItems: "center" },
+  segmentLabelRow: { flexDirection: "row", alignItems: "baseline", gap: 5, paddingBottom: 10 },
+  segmentText: { color: COLORS.textMuted, fontSize: 17, fontFamily: FONT.sans },
+  segmentTextActive: { color: COLORS.text, fontFamily: FONT.sansBold },
+  segmentCount: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sans },
+  segmentUnderline: { height: 2, alignSelf: "stretch", borderRadius: 1, backgroundColor: "transparent" },
+  segmentUnderlineActive: { backgroundColor: COLORS.text },
+  manageLink: { flexDirection: "row", alignItems: "center", gap: 2, paddingBottom: 12 },
+  manageText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
   list: { paddingHorizontal: SPACING.gutter, paddingBottom: TAB_BAR_HEIGHT + 96 },
 });

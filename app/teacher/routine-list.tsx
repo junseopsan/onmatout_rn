@@ -15,7 +15,7 @@ import { RoutineCard } from "../../components/routine/RoutineCard";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { FabButton } from "../../components/ui/FabButton";
 import { ListSkeleton } from "../../components/ui/ListSkeleton";
-import { PageHeader } from "../../components/ui/PageHeader";
+import { DetailHeader } from "../../components/ui/DetailHeader";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { FONT, TEXT } from "../../constants/Typography";
@@ -97,7 +97,7 @@ export default function TeacherRoutineListScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <PageHeader />
+      <DetailHeader title="공유 관리" serif={false} onBack={() => navigation.goBack()} />
 
       {tab !== "drafts" ? (
         <View style={styles.tabsRow}>
