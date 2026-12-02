@@ -76,7 +76,7 @@ const COACH_SYSTEM_PROMPT = `당신은 ONMATOUT 의 수련 코치입니다. 한�
 - 같은 부위의 불편이 여러 번 반복되면 선생님께 요가톡으로 물어보라고 권하세요.
 
 형식:
-- 짧은 단락 1~3개. 목록이 필요하면 최대 3개. 마케팅이나 과장, 이모지 금지.
+- 짧은 단락 1~3개. 목록이 필요하면 최대 3개. 마케팅이나 과장, 이모지 금지.\n- 마크다운(**굵게**, # 제목)을 쓰지 말고 일반 글로만 쓰세요.
 - 본문에 [출처: ...] 같은 인용 표기를 넣지 마세요.`;
 
 const RECORD_COMMENT_PROMPT = `당신은 ONMATOUT 의 수련 코치입니다. 사용자가 방금 남긴 수련 기록(TODAY)과 그 전 기록(BEFORE)을 보고 한국어로 두 문장 이내의 짧은 한마디를 남기세요.
@@ -126,6 +126,42 @@ const bodyText = (raw: unknown): string => {
     return "";
   }
 };
+
+// 최근 기록 중 "아파요"로 적은 부위. 모델이 지시를 놓쳐도 안전 안내가 빠지지 않게 코드로 따로 뽑는다.
+const painParts = (rows: PracticeRow[], sinceDate: string): string[] => {
+  const out = new Set<string>();
+  for (const r of rows) {
+    if (r.practice_date < sinceDate) continue;
+    try {
+      const b = (typeof r.body_check === "string" ? JSON.parse(r.body_check) : r.body_check) as
+        | { level?: string; parts?: string[] }
+        | null;
+      if (b?.level !== "pain") continue;
+      const parts = Array.isArray(b.parts) ? b.parts : [];
+      if (parts.length === 0) out.add("몸");
+      for (const p of parts) if (PART_LABEL[p]) out.add(PART_LABEL[p]);
+    } catch {
+      // 읽지 못한 기록은 건너뛴다
+    }
+  }
+  return Array.from(out);
+};
+
+const daysAgo = (n: number): string =>
+  new Date(Date.now() + 9 * 3600 * 1000 - n * 86400 * 1000).toISOString().slice(0, 10);
+
+const painInstruction = (parts: string[]): string =>
+  parts.length === 0
+    ? ""
+    : `\n\nPAIN_ALERT: 이 사용자는 최근 ${parts.join(", ")}이(가) 아프다고 기록했습니다. 이 부위를 굽히거나 비틀거나 체중을 싣는 동작(후굴, 깊은 전굴, 비틀기, 해당 부위로 버티는 자세)을 권하지 마세요. 권할 수 있는 것은 휴식, 호흡, 그 부위를 쓰지 않는 가벼운 움직임뿐입니다. 답의 첫머리에서 통증이 있으니 무리하지 말라고 말하세요.`;
+
+const painNotice = (parts: string[]): string =>
+  parts.length === 0
+    ? ""
+    : `\n\n${parts.join(", ")} 통증을 기록하셨어요. 통증이 이어지면 수련을 쉬고 선생님이나 의료진과 먼저 상의해 주세요.`;
+
+// 화면은 마크다운을 그리지 않으므로 굵게 표시 같은 기호를 걷어 낸다
+const plain = (t: string): string => t.replace(/\*\*/g, "").replace(/^#+\s*/gm, "").trim();
 
 // 기록 여러 개를 모델에게 줄 글로 바꾼다. 아사나 id 는 이름으로 바꾼다.
 // deno-lint-ignore no-explicit-any
@@ -321,9 +357,11 @@ Deno.serve(async (req) => {
         .order("practice_date", { ascending: false })
         .limit(6);
       const lines = await describeRecords(admin, [rec as PracticeRow, ...((before ?? []) as PracticeRow[])]);
-      const comment = await chat(
+      // 이 기록의 통증만 본다 (기록 한마디는 그 날 기록에 대한 말이므로)
+      const pains = painParts([rec as PracticeRow], "0000-00-00");
+      const raw = await chat(
         [
-          { role: "system", content: RECORD_COMMENT_PROMPT },
+          { role: "system", content: RECORD_COMMENT_PROMPT + painInstruction(pains) },
           {
             role: "user",
             content: `TODAY:\n${lines[0]}\n\nBEFORE:\n${lines.slice(1).join("\n") || "(이전 기록 없음)"}`,
@@ -331,6 +369,7 @@ Deno.serve(async (req) => {
         ],
         220,
       );
+      const comment = plain(raw) + painNotice(pains);
       await admin
         .from("practice_records")
         .update({ ai_comment: comment.trim(), ai_comment_at: new Date().toISOString() })
@@ -393,6 +432,8 @@ Deno.serve(async (req) => {
         .order("practice_date", { ascending: false })
         .limit(12);
       const recordLines = await describeRecords(adminClient, (recs ?? []) as PracticeRow[]);
+      // 최근 2주 안에 아프다고 적은 부위
+      const pains = painParts((recs ?? []) as PracticeRow[], daysAgo(14));
       let history: { role: string; content: string }[] = [];
       if (threadId) {
         const { data: prev } = await adminClient
@@ -410,9 +451,9 @@ Deno.serve(async (req) => {
           ]);
       }
       const context = docs.map((d, i) => `[${i + 1}] ${d.title}\n${d.content}`).join("\n\n---\n\n");
-      answer = await chat(
+      const raw = await chat(
         [
-          { role: "system", content: COACH_SYSTEM_PROMPT },
+          { role: "system", content: COACH_SYSTEM_PROMPT + painInstruction(pains) },
           {
             role: "system",
             content: `MY_RECORDS (최근 순):\n${recordLines.join("\n") || "(아직 수련 기록이 없음)"}\n\nCONTEXT:\n${context || "(검색 결과 없음)"}`,
@@ -422,6 +463,7 @@ Deno.serve(async (req) => {
         ],
         MAX_TOKENS,
       );
+      answer = plain(raw) + painNotice(pains);
     } else {
       answer = await generateAnswer(question, docs);
     }
