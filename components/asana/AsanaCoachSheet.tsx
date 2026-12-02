@@ -18,7 +18,7 @@ interface Props {
 
 type Turn = { question: string; answer?: string; failed?: boolean };
 
-// 화면에 보이는 글과, 코치에게 실제로 보내는 질문(아사나 이름 포함)
+// 화면에 보이는 글과, AI에게 실제로 보내는 질문(아사나 이름 포함)
 const PRESETS: { label: string; ask: (name: string) => string }[] = [
   { label: "정렬에서 가장 중요한 점", ask: (n) => `${n} 정렬에서 가장 중요한 점은 무엇인가요?` },
   { label: "자주 하는 실수와 고치는 법", ask: (n) => `${n} 할 때 자주 하는 실수와 고치는 방법을 알려 주세요` },
@@ -31,8 +31,8 @@ const newThreadId = () =>
     return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
   });
 
-// 아사나 상세에서 여는 코치 대화 시트. 이 동작에 대해 묻고 바로 그 자리에서 답을 본다.
-// 대화는 수련 코치의 대화함에도 남는다.
+// 아사나 상세에서 여는 AI 대화 시트. 이 동작에 대해 묻고 바로 그 자리에서 답을 본다.
+// 대화는 AI 상담의 대화함에도 남는다.
 export function AsanaCoachSheet({ visible, onClose, asanaName }: Props) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
@@ -50,7 +50,7 @@ export function AsanaCoachSheet({ visible, onClose, asanaName }: Props) {
 
   const toEnd = () => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 60);
 
-  // shown: 말풍선에 보이는 글, sent: 코치에게 보내는 글 (첫 질문에는 아사나 이름을 붙인다)
+  // shown: 말풍선에 보이는 글, sent: AI에게 보내는 글 (첫 질문에는 아사나 이름을 붙인다)
   const ask = async (shown: string, sent: string) => {
     if (busy || !sent.trim()) return;
     haptics.select();
@@ -75,7 +75,7 @@ export function AsanaCoachSheet({ visible, onClose, asanaName }: Props) {
   const askTyped = () => {
     const q = text.trim();
     if (!q) return;
-    // 같은 대화 안에서는 코치가 앞 문답을 기억하므로, 첫 질문에만 아사나 이름을 붙인다
+    // 같은 대화 안에서는 AI가 앞 문답을 기억하므로, 첫 질문에만 아사나 이름을 붙인다
     ask(q, turns.length === 0 ? `${asanaName}에 대해 궁금해요. ${q}` : q);
   };
 

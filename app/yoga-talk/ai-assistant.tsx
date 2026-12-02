@@ -320,7 +320,7 @@ export default function YogaTalkAiAssistantScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuestion]);
 
-  // 대화 중 뒤로가기는 코치 홈(추천 질문 화면)으로, 홈에서 뒤로가기는 이전 화면으로.
+  // 대화 중 뒤로가기는 AI 상담 홈(추천 질문 화면)으로, 홈에서 뒤로가기는 이전 화면으로.
   // 단, 아사나 등에서 질문을 들고 진입한 경우(initialQuestion)는 기존대로 빠져나감.
   useEffect(() => {
     if (initialQuestion) return;
@@ -400,7 +400,7 @@ export default function YogaTalkAiAssistantScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <DetailHeader
         onBack={() => navigation.goBack()}
-        title="수련 코치"
+        title="AI 상담"
         serif={false}
         eyebrow="Beta"
         trailingSlot={
@@ -477,7 +477,7 @@ export default function YogaTalkAiAssistantScreen() {
                   color={COLORS.textSecondary}
                 />
                 <Text style={styles.disclaimerText}>
-                  코치는 의료 상담이 아니에요. 통증이나 부상은 선생님, 의료진과 상의해 주세요.
+                  AI 답변은 의료 상담이 아니에요. 통증이나 부상은 선생님, 의료진과 상의해 주세요.
                 </Text>
               </View>
             </View>

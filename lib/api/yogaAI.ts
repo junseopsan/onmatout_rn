@@ -23,7 +23,7 @@ export const yogaAIApi = {
   }): Promise<YogaAskResponse> {
     const { data, error } = await supabase.functions.invoke("yoga-ask", {
       body: {
-        // 코치 모드: 서버가 내 최근 수련 기록과 몸 상태, 이 대화의 앞선 문답을 함께 보고 답한다
+        // 기록 기반 모드(coach): 서버가 내 최근 수련 기록과 몸 상태, 이 대화의 앞선 문답을 함께 보고 답한다
         coach: true,
         question: input.question,
         thread_id: input.threadId ?? null,
@@ -34,7 +34,7 @@ export const yogaAIApi = {
     return data as YogaAskResponse;
   },
 
-  // 수련 기록 하나에 대한 코치 한마디를 만들어 기록에 저장하고 돌려준다
+  // 수련 기록 하나에 대한 AI 한마디를 만들어 기록에 저장하고 돌려준다
   async recordComment(recordId: string): Promise<string | null> {
     const { data, error } = await supabase.functions.invoke("yoga-ask", {
       body: { mode: "record_comment", record_id: recordId },

@@ -330,10 +330,10 @@ export default function RecordDetailScreen() {
             </View>
           )}
 
-          {/* 코치 한마디 */}
+          {/* AI 한마디 */}
           <View style={styles.memoCard}>
             <View style={styles.memoHeader}>
-              <Text style={styles.memoTitle}>코치 한마디</Text>
+              <Text style={styles.memoTitle}>AI 한마디</Text>
             </View>
             {coachComment ? (
               <Text style={styles.memoContent}>{coachComment}</Text>

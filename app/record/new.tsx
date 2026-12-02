@@ -160,7 +160,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         queryClient.invalidateQueries({ queryKey: ["recentRecords"] });
         queryClient.invalidateQueries({ queryKey: ["allRecords"] });
 
-        // 코치 한마디는 저장을 기다리게 하지 않고 뒤에서 받는다. 도착하면 목록을 새로 읽는다.
+        // AI 한마디는 저장을 기다리게 하지 않고 뒤에서 받는다. 도착하면 목록을 새로 읽는다.
         const newId = (result.data as { id?: string } | undefined)?.id;
         if (newId) {
           yogaAIApi
