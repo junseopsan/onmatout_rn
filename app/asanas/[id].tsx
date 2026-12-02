@@ -21,7 +21,9 @@ import {
 import * as Clipboard from "expo-clipboard";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, ScrollView, Text, XStack, YStack } from "tamagui";
-import { AsanaAskCoach } from "../../components/asana/AsanaAskCoach";
+import { AsanaCoachSheet } from "../../components/asana/AsanaCoachSheet";
+import { AlertDialog } from "../../components/ui/AlertDialog";
+import { useAuth } from "../../hooks/useAuth";
 import { DetailHeader } from "../../components/ui/DetailHeader";
 import { COLORS } from "../../constants/Colors";
 import { CATEGORIES } from "../../constants/categories";
@@ -96,6 +98,19 @@ export default function AsanaDetailScreen() {
   const { showSnackbar } = useNotification();
   const { id } = route.params;
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const { isAuthenticated } = useAuth();
+  const [coachOpen, setCoachOpen] = useState(false);
+  const openCoach = () => {
+    if (!isAuthenticated) {
+      AlertDialog.login(
+        () => navigation.navigate("Auth"),
+        () => {},
+      );
+      return;
+    }
+    haptics.select();
+    setCoachOpen(true);
+  };
   const scrollRef = useRef<RNScrollView | null>(null);
 
   // 텍스트(이름/산스크리트어/의미)를 탭하면 클립보드로 복사.
@@ -367,18 +382,40 @@ export default function AsanaDetailScreen() {
               >
                 {asana?.sanskrit_name_kr || "아사나"}
               </Text>
-              <XStack
-                backgroundColor="transparent"
-                paddingHorizontal="$4"
-                paddingVertical="$2"
-                borderRadius="$3"
-                borderWidth={1.5}
-                borderColor="$text"
-              >
-                <Text fontSize={14} fontWeight="800" color="$text">
-                  {getLevelText(asana?.level || "1")}
-                </Text>
-              </XStack>
+              <YStack alignItems="flex-end" gap="$2">
+                {/* 이 동작에 대해 수련 코치에게 묻기: 누르면 대화 시트가 열린다 */}
+                {asana?.sanskrit_name_kr ? (
+                  <XStack
+                    alignItems="center"
+                    gap={5}
+                    paddingHorizontal={12}
+                    height={34}
+                    borderRadius={17}
+                    backgroundColor={COLORS.primary}
+                    pressStyle={{ opacity: 0.8 }}
+                    onPress={openCoach}
+                    accessibilityRole="button"
+                    accessibilityLabel="수련 코치에게 묻기"
+                  >
+                    <Ionicons name="sparkles" size={14} color={COLORS.white} />
+                    <Text fontSize={13} fontWeight="700" color={COLORS.white}>
+                      코치에게 묻기
+                    </Text>
+                  </XStack>
+                ) : null}
+                <XStack
+                  backgroundColor="transparent"
+                  paddingHorizontal="$4"
+                  paddingVertical="$2"
+                  borderRadius="$3"
+                  borderWidth={1.5}
+                  borderColor="$text"
+                >
+                  <Text fontSize={14} fontWeight="800" color="$text">
+                    {getLevelText(asana?.level || "1")}
+                  </Text>
+                </XStack>
+              </YStack>
             </XStack>
 
             <Text
@@ -391,11 +428,6 @@ export default function AsanaDetailScreen() {
             >
               {asana?.sanskrit_name_en || ""}
             </Text>
-
-            {/* 이 동작에 대해 수련 코치에게 물어보기 (화면에 들어오면 바로 보이게 이름 아래에 둔다) */}
-            {asana?.sanskrit_name_kr ? (
-              <AsanaAskCoach asanaName={asana.sanskrit_name_kr} />
-            ) : null}
 
             {/* 정보 섹션 */}
             <YStack gap="$6" marginBottom="$8">
@@ -488,6 +520,13 @@ export default function AsanaDetailScreen() {
           <YStack height={60} />
         </YStack>
       </ScrollView>
+      {asana?.sanskrit_name_kr ? (
+        <AsanaCoachSheet
+          visible={coachOpen}
+          onClose={() => setCoachOpen(false)}
+          asanaName={asana.sanskrit_name_kr}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
