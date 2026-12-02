@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQueryClient } from "@tanstack/react-query";
@@ -243,7 +244,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
                   onPress={() => handleRemovePhoto(url)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <Text style={styles.photoRemoveText}>✕</Text>
+                  <Ionicons name="close" size={12} color={COLORS.white} />
                 </TouchableOpacity>
               </View>
             ))}
@@ -298,7 +299,7 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingTop: 60,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingBottom: 24,
   },
   title: {
@@ -418,7 +419,7 @@ const styles = StyleSheet.create({
   bottomActions: {
     flexDirection: "row",
     gap: 12,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingVertical: 20,
     backgroundColor: COLORS.background,
     borderTopWidth: 1,

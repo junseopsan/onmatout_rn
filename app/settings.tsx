@@ -8,6 +8,7 @@ import { supabase } from "../lib/supabase";
 import * as Notifications from "expo-notifications";
 import React, { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Linking,
   Modal,
@@ -386,7 +387,7 @@ export default function SettingsScreen() {
                 알림, 권한 등 기기의 앱 설정으로 이동해요.
               </Text>
             </View>
-            <Text style={styles.arrowText}>›</Text>
+            <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
           </TouchableOpacity>
 
           {/* 역할 / 모드 섹션 (Phase 1) */}
@@ -450,7 +451,7 @@ export default function SettingsScreen() {
                       수련생 역할만 남깁니다. 요가원 정보는 보존돼요.
                     </Text>
                   </View>
-                  <Text style={styles.arrowText}>›</Text>
+                  <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
                 </TouchableOpacity>
               ) : null}
 
@@ -467,7 +468,7 @@ export default function SettingsScreen() {
                         등록했다면 여기서 바로 수락할 수 있어요.
                       </Text>
                     </View>
-                    <Text style={styles.arrowText}>›</Text>
+                    <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
                   </TouchableOpacity>
 
                   <View style={styles.settingItem}>
@@ -510,7 +511,7 @@ export default function SettingsScreen() {
                     출석, 수련생, 수련권을 관리해요.
                   </Text>
                 </View>
-                <Text style={styles.arrowText}>›</Text>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.settingItem}
@@ -523,7 +524,7 @@ export default function SettingsScreen() {
                     여러 요가원을 전환하세요.
                   </Text>
                 </View>
-                <Text style={styles.arrowText}>›</Text>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
               </TouchableOpacity>
             </>
           ) : null}
@@ -545,7 +546,7 @@ export default function SettingsScreen() {
                     지식베이스에 적재합니다.
                   </Text>
                 </View>
-                <Text style={styles.arrowText}>›</Text>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
               </TouchableOpacity>
 
               {isSuperAdmin ? (
@@ -559,7 +560,7 @@ export default function SettingsScreen() {
                       가입 시 보이는 온보딩 화면을 다시 확인합니다.
                     </Text>
                   </View>
-                  <Text style={styles.arrowText}>›</Text>
+                  <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
                 </TouchableOpacity>
               ) : null}
             </>
@@ -580,7 +581,7 @@ export default function SettingsScreen() {
                 버그 신고, 기능 제안, 문의사항을 남겨주세요
               </Text>
             </View>
-            <Text style={styles.arrowText}>›</Text>
+            <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
           </TouchableOpacity>
 
           {/* 약관 및 정책 섹션 */}
@@ -595,7 +596,7 @@ export default function SettingsScreen() {
             <View style={styles.settingContent}>
               <Text style={styles.settingText}>개인정보 처리방침</Text>
             </View>
-            <Text style={styles.arrowText}>›</Text>
+            <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -605,7 +606,7 @@ export default function SettingsScreen() {
             <View style={styles.settingContent}>
               <Text style={styles.settingText}>이용약관</Text>
             </View>
-            <Text style={styles.arrowText}>›</Text>
+            <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
           </TouchableOpacity>
 
           <View style={styles.sectionHeader}>
@@ -623,7 +624,11 @@ export default function SettingsScreen() {
                 현재 계정에서 로그아웃합니다.
               </Text>
             </View>
-            <Text style={styles.arrowText}>{isLoggingOut ? "…" : "›"}</Text>
+            {isLoggingOut ? (
+              <ActivityIndicator size="small" color={COLORS.textSecondary} />
+            ) : (
+              <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
+            )}
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -645,9 +650,11 @@ export default function SettingsScreen() {
                 모든 개인 데이터와 수련 기록이 영구 삭제됩니다.
               </Text>
             </View>
-            <Text style={[styles.arrowText, styles.dangerText]}>
-              {isDeletingAccount ? "…" : "›"}
-            </Text>
+            {isDeletingAccount ? (
+              <ActivityIndicator size="small" color={COLORS.error} />
+            ) : (
+              <Ionicons name="chevron-forward" size={18} color={COLORS.error} />
+            )}
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -741,7 +748,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingTop: 60, // 상태바 높이 + 여백
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingBottom: 16,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.surface,
@@ -759,7 +766,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingBottom: 100,
   },
   settingsContainer: {

@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "../../constants/Colors";
@@ -11,7 +12,7 @@ interface FormHeaderProps {
   rightDisabled?: boolean;
 }
 
-// Floga 스타일 헤더: ✕ + 가운데 pill title + 우측 액션
+// Floga 스타일 헤더: 닫기 + 가운데 pill title + 우측 액션
 export function FormHeader({
   title,
   onClose,
@@ -22,7 +23,7 @@ export function FormHeader({
   return (
     <View style={styles.wrap}>
       <TouchableOpacity style={styles.iconBtn} onPress={onClose}>
-        <Text style={styles.iconText}>✕</Text>
+        <Ionicons name="close" size={20} color={COLORS.text} />
       </TouchableOpacity>
 
       <View style={styles.titlePill}>

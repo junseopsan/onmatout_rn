@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useEffect, useRef, useState } from "react";
@@ -201,7 +202,7 @@ export default function EditRecordScreen() {
             style={styles.closeButton}
             onPress={() => navigation.goBack()}
           >
-            <Text style={styles.closeButtonText}>✕</Text>
+            <Ionicons name="close" size={18} color={COLORS.textSecondary} />
           </TouchableOpacity>
         </View>
 
@@ -285,7 +286,7 @@ export default function EditRecordScreen() {
                   onPress={() => handleRemovePhoto(url)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <Text style={styles.photoRemoveText}>✕</Text>
+                  <Ionicons name="close" size={12} color={COLORS.white} />
                 </TouchableOpacity>
               </View>
             ))}
@@ -440,7 +441,7 @@ const styles = StyleSheet.create({
   bottomActions: {
     flexDirection: "row",
     gap: 12,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingVertical: 20,
     backgroundColor: COLORS.background,
     borderTopWidth: 1,

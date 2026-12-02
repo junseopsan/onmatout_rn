@@ -763,7 +763,7 @@ function ImageRow({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  content: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm },
+  content: { paddingHorizontal: SPACING.gutter, paddingTop: SPACING.sm },
   submitWrap: {
     position: "absolute",
     left: SPACING.lg,

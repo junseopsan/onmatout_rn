@@ -100,11 +100,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   switcherWrap: {
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.gutter,
     paddingBottom: SPACING.sm,
   },
   segmentWrap: {
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.gutter,
     paddingBottom: SPACING.md,
   },
 });

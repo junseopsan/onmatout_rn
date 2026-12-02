@@ -53,7 +53,7 @@ export function ListSkeleton({
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm },
+  wrap: { paddingHorizontal: SPACING.gutter, paddingTop: SPACING.sm },
   row: {
     width: "100%",
     backgroundColor: COLORS.surface,

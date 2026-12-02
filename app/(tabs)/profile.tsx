@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import Reanimated from "react-native-reanimated";
 import { TAB_BAR_HEIGHT } from "../../components/navigation/OnmatoutTabBar";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { CollapsingTop } from "../../components/ui/CollapsingTop";
 import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import DatePickerModal from "../../components/DatePickerModal";
@@ -141,35 +142,33 @@ export default function ProfileScreen() {
     <View style={styles.container}>
       {/* 헤더 - 우측 액션만. 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          {/* 선생님 계정만 — 모드 전환 없이 "내 요가원"으로 이동 */}
-          {isTeacher ? (
+      <PageHeader
+        title="수련"
+        trailingSlot={
+          <View style={styles.headerButtons}>
+            {/* 선생님 계정만: 모드 전환 없이 "내 요가원"으로 이동 */}
+            {isTeacher ? (
+              <TouchableOpacity
+                style={styles.roleChip}
+                activeOpacity={0.85}
+                onPress={() => navigation.navigate("TeacherStudioHome")}
+                hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+              >
+                <Ionicons name="business" size={14} color={COLORS.primary} />
+                <Text style={styles.roleChipText}>내 요가원</Text>
+                <Ionicons name="chevron-forward" size={12} color={COLORS.textMuted} />
+              </TouchableOpacity>
+            ) : null}
             <TouchableOpacity
-              style={styles.roleChip}
-              activeOpacity={0.85}
-              onPress={() => navigation.navigate("TeacherStudioHome")}
-              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+              style={styles.settingsButton}
+              onPress={() => navigation.navigate("Settings")}
+              accessibilityLabel="설정"
             >
-              <Ionicons name="business" size={14} color={COLORS.primary} />
-              <Text style={styles.roleChipText}>내 요가원</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={12}
-                color={COLORS.textMuted}
-              />
+              <Ionicons name="settings-outline" size={20} color={COLORS.text} />
             </TouchableOpacity>
-          ) : null}
-        </View>
-        <View style={styles.headerButtons}>
-          <TouchableOpacity
-            style={styles.settingsButton}
-            onPress={() => navigation.navigate("Settings")}
-          >
-            <Ionicons name="settings-outline" size={24} color={COLORS.text} />
-          </TouchableOpacity>
-        </View>
-      </View>
+          </View>
+        }
+      />
       </CollapsingTop>
 
       <Reanimated.ScrollView
@@ -352,10 +351,9 @@ const styles = StyleSheet.create({
   roleChip: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
     gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 12,
+    height: 40,
     borderRadius: RADIUS.pill,
     backgroundColor: "rgba(139, 92, 246, 0.12)",
     borderWidth: 1,
@@ -366,17 +364,6 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontSize: 11,
     fontWeight: "800",
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: SPACING.sm,
-    paddingHorizontal: 24,
-    paddingBottom: 24,
-  },
-  headerLeft: {
-    flex: 1,
   },
   userName: {
     fontSize: 24,
@@ -415,11 +402,18 @@ const styles = StyleSheet.create({
     color: "white",
   },
   settingsButton: {
-    padding: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.gutter,
     paddingBottom: 100, // 탭바 높이 + 여백
   },
   profileSection: {
@@ -470,7 +464,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 24,
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.gutter,
     paddingTop: 8,
     paddingBottom: 16,
   },
@@ -506,7 +500,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   igBioSection: {
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.gutter,
     paddingBottom: 12,
     gap: 4,
   },
@@ -528,7 +522,7 @@ const styles = StyleSheet.create({
   igActionsRow: {
     flexDirection: "row",
     gap: 8,
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.gutter,
     paddingBottom: 20,
   },
   igActionBtn: {
@@ -550,7 +544,7 @@ const styles = StyleSheet.create({
   },
   statsSection: {
     marginTop: 0,
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.gutter,
   },
   statsGrid: {
     flexDirection: "row",
@@ -633,7 +627,7 @@ const styles = StyleSheet.create({
   },
   recordsSection: {
     marginTop: 24,
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.gutter,
   },
   emptyRecordsContainer: {
     padding: 20,
@@ -651,7 +645,7 @@ const styles = StyleSheet.create({
     height: 40,
   },
   logoutSection: {
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.gutter,
     paddingVertical: 20,
   },
   logoutButton: {

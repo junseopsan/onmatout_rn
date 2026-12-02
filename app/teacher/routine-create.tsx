@@ -269,7 +269,7 @@ export default function TeacherRoutineCreateScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Text style={styles.backGlyph}>‹</Text>
+          <Ionicons name="chevron-back" size={26} color={COLORS.text} />
         </TouchableOpacity>
 
         <View style={styles.titlePill}>
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   searchWrap: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingBottom: 8,
   },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },

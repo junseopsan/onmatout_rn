@@ -17,9 +17,11 @@ import { AsanaCard } from "../../components/AsanaCard";
 import { TAB_BAR_HEIGHT } from "../../components/navigation/OnmatoutTabBar";
 import { CollapsingTop } from "../../components/ui/CollapsingTop";
 import { useCollapsingTop } from "../../hooks/useCollapsingTop";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { SearchBar } from "../../components/ui/SearchBar";
 import { AsanaCardSkeleton } from "../../components/ui/SkeletonLoader";
 import { COLORS } from "../../constants/Colors";
+import { SPACING } from "../../constants/Design";
 import { CATEGORIES, CATEGORY_ORDER } from "../../constants/categories";
 import {
   useAllAsanasForFeed,
@@ -33,7 +35,8 @@ import { RootStackParamList } from "../../navigation/types";
 import { AsanaCategory } from "../../types/asana";
 
 const { width: screenWidth } = Dimensions.get("window");
-const cardWidth = (screenWidth - 32 - 24) / 2; // 32 = 좌우 패딩, 24 = 카드 간 간격
+const CARD_GAP = 12;
+const cardWidth = (screenWidth - SPACING.gutter * 2 - CARD_GAP) / 2;
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -267,7 +270,6 @@ export default function AsanasScreen() {
   const renderCategoryButton = (category: AsanaCategory) => {
     const categoryInfo = CATEGORIES[category];
     const isSelected = selectedCategories.includes(category);
-    const unifiedColor = "#EF4444";
 
     return (
       <TouchableOpacity
@@ -275,17 +277,20 @@ export default function AsanasScreen() {
         style={[
           styles.categoryButton,
           {
-            backgroundColor: "rgba(23, 23, 23, 0.55)", // surface 에 살짝 투명
-            borderColor: isSelected ? unifiedColor : "rgba(170, 170, 170, 0.35)",
-            borderWidth: isSelected ? 2 : 1,
-            marginHorizontal: isSelected ? -0.5 : 0,
+            backgroundColor: isSelected ? COLORS.text : COLORS.surface,
+            borderColor: isSelected ? COLORS.text : COLORS.border,
           },
         ]}
         onPress={() => toggleCategory(category)}
         activeOpacity={0.8}
         delayPressIn={0}
       >
-        <Text style={[styles.categoryText, { color: COLORS.text }]}>
+        <Text
+          style={[
+            styles.categoryText,
+            { color: isSelected ? COLORS.background : COLORS.textSecondary },
+          ]}
+        >
           {categoryInfo.label}
         </Text>
       </TouchableOpacity>
@@ -355,36 +360,31 @@ export default function AsanasScreen() {
     <View style={styles.container}>
       {/* 헤더와 필터를 하나로 묶어서 배경 처리 */}
       <CollapsingTop collapsing={collapsing}>
-        <View style={styles.header}>
-          {/* 검색창과 즐겨찾기 버튼 */}
-          <View style={styles.searchRow}>
-            <View style={styles.searchContainer}>
-              <SearchBar
-                value={searchQuery}
-                onChangeText={handleSearch}
-                placeholder={
-                  showFavoritesOnly
-                    ? "즐겨찾기 아사나 검색..."
-                    : "아사나 이름으로 검색..."
-                }
-              />
-            </View>
-            {isAuthenticated && (
+        <PageHeader
+          title="아사나"
+          trailingSlot={
+            isAuthenticated ? (
               <TouchableOpacity
                 style={styles.favoriteButton}
                 onPress={handleFavoriteFilterToggle}
                 activeOpacity={0.7}
+                accessibilityLabel="즐겨찾기만 보기"
               >
                 <Ionicons
                   name={showFavoritesOnly ? "heart" : "heart-outline"}
-                  size={24}
-                  color={
-                    showFavoritesOnly ? COLORS.primary : COLORS.textSecondary
-                  }
+                  size={20}
+                  color={showFavoritesOnly ? COLORS.primary : COLORS.textSecondary}
                 />
               </TouchableOpacity>
-            )}
-          </View>
+            ) : null
+          }
+        />
+        <View style={styles.header}>
+          <SearchBar
+            value={searchQuery}
+            onChangeText={handleSearch}
+            placeholder={showFavoritesOnly ? "즐겨찾기에서 검색" : "아사나 이름으로 검색"}
+          />
         </View>
 
         {/* 카테고리 필터 */}
@@ -513,23 +513,18 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    paddingTop: 8,
-    paddingHorizontal: 24,
+    paddingHorizontal: SPACING.gutter,
     paddingBottom: 12,
-    zIndex: 10,
-  },
-  searchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
   },
   favoriteButton: {
-    width: 48,
-    height: 48,
+    width: 40,
+    height: 40,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
+    borderRadius: 20,
     backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   subtitle: {
     fontSize: 16,
@@ -537,7 +532,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   listContainer: {
-    paddingHorizontal: 16, // 좌우 여백 추가
+    paddingHorizontal: SPACING.gutter,
   },
   row: {
     justifyContent: "space-between",
@@ -554,7 +549,7 @@ const styles = StyleSheet.create({
   },
   // 스켈레톤 스타일
   skeletonContainer: {
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.gutter,
   },
   skeletonGrid: {
     flexDirection: "row",
@@ -629,31 +624,24 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   categoryContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 0,
     paddingBottom: 12,
-    zIndex: 10,
   },
   categoryScrollView: {
     flexDirection: "row",
     gap: 8,
+    paddingHorizontal: SPACING.gutter,
   },
   categoryButton: {
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 14,
+    height: 32,
     borderRadius: 16,
     borderWidth: 1,
-    minWidth: 62,
-    minHeight: 28, // 고정 높이 설정
   },
   categoryText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "600",
-  },
-  searchContainer: {
-    flex: 1,
   },
   searchInput: {
     backgroundColor: COLORS.surface,

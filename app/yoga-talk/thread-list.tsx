@@ -799,7 +799,7 @@ export default function YogaTalkThreadListScreen() {
     return (
       <View style={styles.safe}>
         <CollapsingTop collapsing={collapsing}>
-          <PageHeader trailingSlot={headerActions} />
+          <PageHeader title="요가톡" trailingSlot={headerActions} />
         </CollapsingTop>
         <ActivityIndicator color={COLORS.primary} style={{ marginTop: collapsing.topH + 80 }} />
       </View>
@@ -812,7 +812,7 @@ export default function YogaTalkThreadListScreen() {
     <View style={styles.safe}>
       {/* 헤더와 필터 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-        <PageHeader trailingSlot={headerActions} />
+        <PageHeader title="요가톡" trailingSlot={headerActions} />
         {filterBar}
       </CollapsingTop>
 
@@ -1339,7 +1339,7 @@ function NewMessageSheet({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
   list: {
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.gutter,
     paddingTop: SPACING.sm,
     paddingBottom: SPACING.xxl,
   },
@@ -1418,7 +1418,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.gutter,
   },
   chip: {
     flexDirection: "row",

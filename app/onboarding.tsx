@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   },
   dotActive: { backgroundColor: COLORS.primary, width: 22 },
   footer: {
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.gutter,
     paddingBottom: SPACING.lg,
   },
 });

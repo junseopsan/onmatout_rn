@@ -75,7 +75,7 @@ export function PageHeader({
 
 const styles = StyleSheet.create({
   wrap: {
-    paddingHorizontal: SPACING.xl,
+    paddingHorizontal: SPACING.gutter,
     paddingTop: SPACING.sm,
     paddingBottom: SPACING.md,
     flexDirection: "row",

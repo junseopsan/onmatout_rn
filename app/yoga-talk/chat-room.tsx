@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  list: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md },
+  list: { paddingHorizontal: SPACING.gutter, paddingVertical: SPACING.md },
   loadingArea: {
     flex: 1,
     alignItems: "center",
@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-end",
     gap: SPACING.sm,
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.gutter,
     paddingVertical: SPACING.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: COLORS.border,

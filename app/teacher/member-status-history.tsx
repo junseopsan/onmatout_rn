@@ -215,7 +215,7 @@ export default function TeacherMemberStatusHistoryScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  list: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm },
+  list: { paddingHorizontal: SPACING.gutter, paddingTop: SPACING.sm },
   row: {
     flexDirection: "row",
     alignItems: "center",

@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: SPACING.sm,
-    marginHorizontal: SPACING.lg,
+    marginHorizontal: SPACING.gutter,
     marginBottom: SPACING.lg,
     paddingVertical: SPACING.sm,
     paddingLeft: SPACING.md,

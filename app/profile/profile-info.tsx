@@ -304,7 +304,7 @@ export default function ProfileInfoScreen() {
                 <Text style={styles.infoValue}>
                   {userProfile?.name || "사용자"}
                 </Text>
-                <Text style={styles.arrowText}>›</Text>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
               </View>
             </TouchableOpacity>
 
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingTop: 60,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingBottom: 16,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.surface,
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingBottom: 100,
   },
   profileContainer: {

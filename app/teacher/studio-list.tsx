@@ -156,7 +156,7 @@ function Meta({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  list: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm, paddingBottom: SPACING.xxl },
+  list: { paddingHorizontal: SPACING.gutter, paddingTop: SPACING.sm, paddingBottom: SPACING.xxl },
   card: { marginBottom: SPACING.md, gap: SPACING.sm },
   headerRow: {
     flexDirection: "row",

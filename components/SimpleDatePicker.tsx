@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
   StyleSheet,
@@ -154,7 +155,12 @@ export default function SimpleDatePicker({
             editable={false}
             pointerEvents="none"
           />
-          <Text style={styles.inputIcon}>{isCalendarVisible ? "▲" : "▼"}</Text>
+          <Ionicons
+            name={isCalendarVisible ? "chevron-up" : "chevron-down"}
+            size={14}
+            color={COLORS.textSecondary}
+            style={{ marginLeft: 8 }}
+          />
         </View>
       </TouchableOpacity>
 
@@ -167,7 +173,7 @@ export default function SimpleDatePicker({
               onPress={goToPreviousMonth}
               style={styles.arrowButton}
             >
-              <Text style={styles.arrowText}>‹</Text>
+              <Ionicons name="chevron-back" size={24} color={COLORS.text} />
             </TouchableOpacity>
 
             <Text style={styles.headerText}>
@@ -179,14 +185,11 @@ export default function SimpleDatePicker({
               style={styles.arrowButton}
               disabled={isNextMonthDisabled()}
             >
-              <Text
-                style={[
-                  styles.arrowText,
-                  isNextMonthDisabled() && styles.disabledArrowText,
-                ]}
-              >
-                ›
-              </Text>
+              <Ionicons
+                name="chevron-forward"
+                size={24}
+                color={isNextMonthDisabled() ? COLORS.textMuted : COLORS.text}
+              />
             </TouchableOpacity>
           </View>
 

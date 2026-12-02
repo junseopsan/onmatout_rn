@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: SPACING.sm,
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.gutter,
     marginBottom: SPACING.md,
   },
   draftAccess: {
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   segmentTextActive: { color: COLORS.white, fontWeight: "700" as const },
-  list: { paddingHorizontal: SPACING.lg, paddingBottom: SPACING.xxl },
+  list: { paddingHorizontal: SPACING.gutter, paddingBottom: SPACING.xxl },
   metaRow: { flexDirection: "row" }, // legacy unused
   metaItem: { flexDirection: "row" }, // legacy unused
   dotSep: { width: 2, height: 2 }, // legacy unused

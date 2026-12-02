@@ -202,7 +202,7 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  list: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.sm },
+  list: { paddingHorizontal: SPACING.gutter, paddingVertical: SPACING.sm },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: COLORS.border },
   row: {
     flexDirection: "row",

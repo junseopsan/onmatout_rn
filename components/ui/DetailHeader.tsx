@@ -67,7 +67,7 @@ export function DetailHeader({
             hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
             style={styles.backBtn}
           >
-            <Text style={styles.backGlyph}>‹</Text>
+            <Ionicons name="chevron-back" size={26} color={COLORS.text} />
           </TouchableOpacity>
         ) : null}
       </View>

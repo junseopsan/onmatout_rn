@@ -295,7 +295,7 @@ export default function ChatRoomEditScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  content: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm },
+  content: { paddingHorizontal: SPACING.gutter, paddingTop: SPACING.sm },
   photoWrap: { alignItems: "center", marginBottom: SPACING.lg },
   photoCircle: {
     width: 88,

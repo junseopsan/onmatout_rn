@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo } from "react";
 import {
   Dimensions,
@@ -31,7 +32,7 @@ export function SelectedAsanaList({ asanas, onRemove }: SelectedAsanaListProps) 
           style={styles.removeButton}
           onPress={() => onRemove(item.id)}
         >
-          <Text style={styles.removeButtonText}>✕</Text>
+          <Ionicons name="close" size={12} color="white" />
         </TouchableOpacity>
       )}
     </View>

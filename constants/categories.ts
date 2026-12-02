@@ -7,52 +7,52 @@ export const CATEGORIES: Record<
   Rest: {
     label: "휴식",
     emoji: "😌",
-    color: "#6B7280",
+    color: "#8A8F98",
   },
   ForwardBend: {
     label: "전굴",
     emoji: "🙇",
-    color: "#84CC16",
+    color: "#7E9A5B",
   },
   BackBend: {
     label: "후굴",
     emoji: "🏹",
-    color: "#EF4444",
+    color: "#BF6B5F",
   },
   Twist: {
     label: "비틀기",
     emoji: "🔄",
-    color: "#F59E0B",
+    color: "#B88A3E",
   },
   Standing: {
     label: "스탠딩",
     emoji: "🧍",
-    color: "#3B82F6",
+    color: "#5F7FA8",
   },
   Inversion: {
     label: "도립",
     emoji: "🤸",
-    color: "#EC4899",
+    color: "#B0708F",
   },
   Core: {
     label: "코어",
     emoji: "💪",
-    color: "#10B981",
+    color: "#5B9A86",
   },
   SideBend: {
     label: "측굴",
     emoji: "↔️",
-    color: "#8B5CF6",
+    color: "#8576B0",
   },
   Basic: {
     label: "기본",
     emoji: "⭐",
-    color: "#06B6D4",
+    color: "#5E97A3",
   },
   Armbalance: {
     label: "암밸런스",
     emoji: "🤸‍♂️",
-    color: "#F97316",
+    color: "#C28457",
   },
 };
 

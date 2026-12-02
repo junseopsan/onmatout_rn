@@ -322,7 +322,7 @@ export default function StudentRoutineDetailScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  content: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm, paddingBottom: SPACING.xxl },
+  content: { paddingHorizontal: SPACING.gutter, paddingTop: SPACING.sm, paddingBottom: SPACING.xxl },
   card: { marginBottom: SPACING.md },
   description: { ...TEXT.body, color: COLORS.text, lineHeight: 22 },
   section: { marginTop: SPACING.lg },

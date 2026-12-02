@@ -315,13 +315,13 @@ export function MembersBody() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  searchWrap: { paddingHorizontal: SPACING.lg, marginBottom: SPACING.md },
+  searchWrap: { paddingHorizontal: SPACING.gutter, marginBottom: SPACING.md },
   filterRow: {
     flexDirection: "row",
     gap: SPACING.sm,
     marginTop: SPACING.sm,
   },
-  list: { paddingHorizontal: SPACING.lg, paddingBottom: SPACING.xxl },
+  list: { paddingHorizontal: SPACING.gutter, paddingBottom: SPACING.xxl },
   talkBtn: {
     width: 26,
     height: 34,

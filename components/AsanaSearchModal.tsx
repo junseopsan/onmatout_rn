@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
 import {
   Alert,
@@ -231,7 +232,7 @@ export default function AsanaSearchModal({
         />
         {isSelected && (
           <View style={styles.asanaCheckmark}>
-            <Text style={styles.asanaCheckmarkText}>✓</Text>
+            <Ionicons name="checkmark" size={10} color="white" />
           </View>
         )}
       </View>

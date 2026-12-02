@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  content: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm, paddingBottom: SPACING.lg },
+  content: { paddingHorizontal: SPACING.gutter, paddingTop: SPACING.sm, paddingBottom: SPACING.lg },
   contentGrow: { flexGrow: 1 },
   flexSpacer: { flex: 1, minHeight: SPACING.lg },
   card: { marginBottom: SPACING.md },

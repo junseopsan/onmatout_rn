@@ -778,7 +778,7 @@ const styles = StyleSheet.create({
   },
   menuText: { color: COLORS.text, fontSize: 16, fontWeight: "600" },
   content: {
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.gutter,
     paddingTop: SPACING.sm,
     paddingBottom: SPACING.xxl,
   },

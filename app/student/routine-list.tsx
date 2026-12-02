@@ -91,7 +91,7 @@ export default function StudentRoutineListScreen() {
     <View style={styles.safe}>
       {/* 헤더와 탭 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-      <PageHeader />
+      <PageHeader title="시퀀스" />
 
       <View style={styles.tabsRow}>
         <SegmentTab
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   tabsRow: {
     flexDirection: "row",
     gap: SPACING.sm,
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.gutter,
     marginBottom: SPACING.md,
   },
   segmentTab: {
@@ -245,5 +245,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   segmentTextActive: { color: COLORS.white, fontWeight: "700" as const },
-  list: { paddingHorizontal: SPACING.lg, paddingBottom: TAB_BAR_HEIGHT + 96 },
+  list: { paddingHorizontal: SPACING.gutter, paddingBottom: TAB_BAR_HEIGHT + 96 },
 });
