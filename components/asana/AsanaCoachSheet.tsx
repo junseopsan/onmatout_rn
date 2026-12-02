@@ -84,7 +84,7 @@ export function AsanaCoachSheet({ visible, onClose, asanaName }: Props) {
       visible={visible}
       onClose={onClose}
       title={asanaName}
-      description="수련 코치에게 이 동작을 물어보세요"
+      description="이 동작에 대해 AI에게 물어보세요"
       heightPct={0.78}
       scrollable={false}
       footer={
@@ -131,7 +131,7 @@ export function AsanaCoachSheet({ visible, onClose, asanaName }: Props) {
               </TouchableOpacity>
             ))}
             <Text style={styles.note}>
-              코치는 내 수련 기록과 몸 상태를 함께 보고 답해요. 의료 상담은 아니에요.
+              내 수련 기록과 몸 상태를 함께 보고 답해요. 의료 상담은 아니에요.
             </Text>
           </View>
         ) : null}

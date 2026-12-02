@@ -383,23 +383,23 @@ export default function AsanaDetailScreen() {
                 {asana?.sanskrit_name_kr || "아사나"}
               </Text>
               <YStack alignItems="flex-end" gap="$2">
-                {/* 이 동작에 대해 수련 코치에게 묻기: 누르면 대화 시트가 열린다 */}
+                {/* AI 에게 이 동작 묻기: 누르면 대화 시트가 열린다 */}
                 {asana?.sanskrit_name_kr ? (
                   <XStack
                     alignItems="center"
-                    gap={5}
-                    paddingHorizontal={12}
-                    height={34}
-                    borderRadius={17}
+                    gap={4}
+                    paddingHorizontal={11}
+                    height={32}
+                    borderRadius={16}
                     backgroundColor={COLORS.primary}
                     pressStyle={{ opacity: 0.8 }}
                     onPress={openCoach}
                     accessibilityRole="button"
-                    accessibilityLabel="수련 코치에게 묻기"
+                    accessibilityLabel="AI에게 이 동작 물어보기"
                   >
-                    <Ionicons name="sparkles" size={14} color={COLORS.white} />
-                    <Text fontSize={13} fontWeight="700" color={COLORS.white}>
-                      코치에게 묻기
+                    <Ionicons name="sparkles" size={13} color={COLORS.white} />
+                    <Text fontSize={13} fontWeight="800" color={COLORS.white}>
+                      AI
                     </Text>
                   </XStack>
                 ) : null}
