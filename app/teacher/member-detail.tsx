@@ -18,9 +18,7 @@ import QRCode from "react-native-qrcode-svg";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../components/ui/Button";
 import { DetailHeader } from "../../components/ui/DetailHeader";
-import { IconBadge } from "../../components/ui/IconBadge";
 import { PillInput } from "../../components/ui/PillInput";
-import { SectionLabel } from "../../components/ui/SectionLabel";
 import { Sheet } from "../../components/ui/Sheet";
 import { StatusChip, type StatusKind } from "../../components/ui/StatusChip";
 import { SurfaceCard } from "../../components/ui/SurfaceCard";
@@ -35,12 +33,8 @@ import { yogaTalkApi } from "../../lib/api/yogaTalk";
 import { formatPhone } from "../../lib/format";
 import { RootStackParamList } from "../../navigation/types";
 import type {
-  Attendance,
-  Class,
-  Membership,
   StudentProfile,
 } from "../../types/teacher";
-import { kstToday } from "../../lib/utils/date";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherMemberDetail">;
@@ -53,10 +47,7 @@ export default function TeacherMemberDetailScreen() {
   const { studentProfileId } = route.params;
 
   const [student, setStudent] = useState<StudentProfile | null>(null);
-  const [membership, setMembership] = useState<Membership | null>(null);
-  const [membershipClass, setMembershipClass] = useState<Class | null>(null);
   const [studioName, setStudioName] = useState<string | null>(null);
-  const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [isTeacherOfStudio, setIsTeacherOfStudio] = useState(false);
@@ -68,29 +59,14 @@ export default function TeacherMemberDetailScreen() {
   const [savingMemo, setSavingMemo] = useState(false);
 
   const load = useCallback(async () => {
-    const [s, m, a, tp] = await Promise.all([
+    const [s, tp] = await Promise.all([
       teacherApi.getStudent(studentProfileId),
-      teacherApi.getStudentMembership(studentProfileId),
-      teacherApi.listStudentAttendance(studentProfileId, 20),
       user?.id
         ? teacherApi.getMyTeacherProfile(user.id)
         : Promise.resolve(null),
     ]);
     setStudent(s);
-    setMembership(m);
-    setAttendance(a);
     setStudioName(tp?.studio_name ?? null);
-
-    if (m?.class_id) {
-      try {
-        const cls = await teacherApi.getClass(m.class_id);
-        setMembershipClass(cls);
-      } catch {
-        setMembershipClass(null);
-      }
-    } else {
-      setMembershipClass(null);
-    }
 
     // 선생님 등록 여부 확인 (active studio 기준)
     if (s.user_id && activeStudio?.id) {
@@ -147,7 +123,7 @@ export default function TeacherMemberDetailScreen() {
     }
     Alert.alert(
       "선생님으로 등록",
-      `${student.name} 님을 ${activeStudio.name} 요가원의 선생님으로 등록할까요? 수련생 관리와 출석을 도와줄 수 있어요.`,
+      `${student.name} 님을 ${activeStudio.name} 요가원의 선생님으로 등록할까요? 수련생 관리를 도와줄 수 있어요.`,
       [
         { text: "취소", style: "cancel" },
         {
@@ -193,7 +169,7 @@ export default function TeacherMemberDetailScreen() {
     if (!student) return;
     const isRegistered = !!(student as any).user_id;
     const message = isRegistered
-      ? `${student.name} 님을 요가원에서 내보낼까요? 앱 연결이 해제되고 명단에서 보관 처리돼요. 출석, 수련권 등 기록은 보존되고, 같은 번호로 재가입하면 복원돼요.`
+      ? `${student.name} 님을 요가원에서 내보낼까요? 앱 연결이 해제되고 명단에서 보관 처리돼요. 기록은 보존되고, 같은 번호로 재가입하면 복원돼요.`
       : `${student.name} 님을 명단에서 완전히 삭제할까요? 아직 앱에 가입하지 않은 회원이라 기록과 함께 삭제되며 되돌릴 수 없어요.`;
     Alert.alert(isRegistered ? "요가원에서 내보내기" : "명단에서 삭제", message, [
       { text: "취소", style: "cancel" },
@@ -225,34 +201,6 @@ export default function TeacherMemberDetailScreen() {
     } finally {
       setSavingMemo(false);
     }
-  };
-
-  const toggleHold = async () => {
-    if (!membership) return;
-    const paused = membership.status === "paused";
-    Alert.alert(
-      paused ? "수련권 재개" : "수련권 일시정지",
-      paused
-        ? "정지된 기간만큼 종료일이 자동으로 연장돼요."
-        : "정지하는 동안 사용기한이 멈추고, 재개 시 그만큼 연장돼요.",
-      [
-        { text: "취소", style: "cancel" },
-        {
-          text: paused ? "재개" : "일시정지",
-          style: paused ? "default" : "destructive",
-          onPress: async () => {
-            try {
-              const updated = paused
-                ? await teacherApi.resumeMembership(membership)
-                : await teacherApi.holdMembership(membership.id);
-              setMembership(updated);
-            } catch (e: any) {
-              Alert.alert("실패", e?.message ?? "잠시 후 다시 시도해 주세요.");
-            }
-          },
-        },
-      ],
-    );
   };
 
   const demoteFromTeacher = async () => {
@@ -339,19 +287,7 @@ export default function TeacherMemberDetailScreen() {
     );
   }
 
-  // 목록(members-tab)과 동일 기준: status=active 인데 활성 수련권이 없으면 '수련권 없음'
-  const todayStr = kstToday();
-  const hasActivePass =
-    !!membership &&
-    membership.status === "active" &&
-    membership.end_date >= todayStr &&
-    (membership.type === "count"
-      ? (membership.used_count ?? 0) < (membership.total_count ?? 0)
-      : true);
-  const effectiveStatus: StatusKind =
-    student.status === "active" && !hasActivePass
-      ? "no_pass"
-      : (student.status as StatusKind);
+  const effectiveStatus = student.status as StatusKind;
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -519,8 +455,8 @@ export default function TeacherMemberDetailScreen() {
                 </Text>
                 <Text style={styles.promoteDesc}>
                   {isTeacherOfStudio
-                    ? "이 수련생은 현재 요가원의 선생님이에요.\n출석, 수련생 관리를 도와줄 수 있어요."
-                    : "이 수련생을 현재 요가원의 선생님으로 등록하면\n출석, 수련생 관리를 함께 할 수 있어요."}
+                    ? "이 수련생은 현재 요가원의 선생님이에요.\n수련생 관리를 도와줄 수 있어요."
+                    : "이 수련생을 현재 요가원의 선생님으로 등록하면\n수련생 관리를 함께 할 수 있어요."}
                 </Text>
               </View>
               <Button
@@ -536,117 +472,6 @@ export default function TeacherMemberDetailScreen() {
             </View>
           </SurfaceCard>
         ) : null}
-
-        {/* Membership */}
-        <View style={styles.section}>
-          <SectionLabel
-            trailing={
-              <TouchableOpacity
-                style={styles.sectionAction}
-                onPress={() =>
-                  navigation.navigate("TeacherMembershipCreate", {
-                    studentProfileId: student.id,
-                  })
-                }
-              >
-                <Text style={styles.sectionActionText}>+ 발급</Text>
-              </TouchableOpacity>
-            }
-          >
-            수련권
-          </SectionLabel>
-          {membership ? (
-            <SurfaceCard style={styles.card}>
-              {/* Row 1: 요가원 칩(좌) + 유형 칩(우) */}
-              <View style={styles.mClassRow}>
-                {studioName ? (
-                  <View style={styles.studioChip}>
-                    <Text style={styles.studioChipText} numberOfLines={1}>
-                      {studioName}
-                    </Text>
-                  </View>
-                ) : (
-                  <View />
-                )}
-                <MembershipTypePill m={membership} />
-              </View>
-              {/* Row 2: 수련권 이름(좌) + 일시정지/재개(우) */}
-              <View style={styles.mTitleRow}>
-                <Text
-                  style={[styles.mClassTitle, { flex: 1 }]}
-                  numberOfLines={1}
-                >
-                  {membership.plan_name ??
-                    (membershipClass ? membershipClass.title : "수련권")}
-                </Text>
-                {isDirectorOfActive ? (
-                  <TouchableOpacity
-                    style={styles.holdBtn}
-                    onPress={toggleHold}
-                    activeOpacity={0.85}
-                  >
-                    <Ionicons
-                      name={
-                        membership.status === "paused"
-                          ? "play-outline"
-                          : "pause-outline"
-                      }
-                      size={14}
-                      color={COLORS.text}
-                    />
-                    <Text style={styles.holdBtnText}>
-                      {membership.status === "paused" ? "재개" : "일시정지"}
-                    </Text>
-                  </TouchableOpacity>
-                ) : null}
-              </View>
-              {/* 서브: 기간 + 일시정지 표시 */}
-              <View style={styles.mSubRow}>
-                <Text style={styles.mDateRange}>
-                  {membership.start_date.slice(5)} ~{" "}
-                  {membership.end_date.slice(5)}
-                </Text>
-                {membership.status === "paused" ? (
-                  <View style={styles.pausedChip}>
-                    <Ionicons name="pause" size={12} color={COLORS.warning} />
-                    <Text style={styles.pausedChipText}>일시정지됨</Text>
-                  </View>
-                ) : null}
-              </View>
-              <MembershipBlock m={membership} />
-
-              <TouchableOpacity
-                style={styles.mAttendanceLink}
-                onPress={() =>
-                  navigation.navigate("TeacherMemberAttendance", {
-                    studentProfileId: student.id,
-                  })
-                }
-                activeOpacity={0.7}
-              >
-                <IconBadge
-                  name="list-outline"
-                  size={26}
-                  color={COLORS.primary}
-                />
-                <Text style={styles.mAttendanceLinkText}>
-                  {attendance.length > 0
-                    ? `이 수련권 출석 ${attendance.length}건 보기`
-                    : "출석 내역 보기"}
-                </Text>
-                <Ionicons
-                  name="chevron-forward"
-                  size={14}
-                  color={COLORS.textMuted}
-                />
-              </TouchableOpacity>
-            </SurfaceCard>
-          ) : (
-            <SurfaceCard style={styles.card}>
-              <Text style={styles.empty}>발급된 수련권이 없어요.</Text>
-            </SurfaceCard>
-          )}
-        </View>
 
         {/* 요가원 초대 카드 (앱 미가입 시만) - 화면 최하단 */}
         {!student.user_id && activeStudio?.invite_code ? (
@@ -730,42 +555,6 @@ export default function TeacherMemberDetailScreen() {
 
     </SafeAreaView>
   );
-}
-
-function MembershipTypePill({ m }: { m: Membership }) {
-  let icon: keyof typeof Ionicons.glyphMap = "ticket";
-  let label = "횟수권";
-  if (m.type === "period_weekly") {
-    icon = "calendar";
-    label = `주 ${m.weekly_limit}회`;
-  } else if (m.type === "period_unlimited") {
-    icon = "infinite";
-    label = "무제한";
-  }
-  return (
-    <View style={styles.mTypePill}>
-      <Ionicons name={icon} size={11} color={COLORS.primary} />
-      <Text style={styles.mTypePillText}>{label}</Text>
-    </View>
-  );
-}
-
-function MembershipBlock({ m }: { m: Membership }) {
-  if (m.type === "count") {
-    const total = m.total_count ?? 0;
-    const pct = total > 0 ? Math.min(100, (m.used_count / total) * 100) : 0;
-    return (
-      <View style={{ gap: 6 }}>
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${pct}%` }]} />
-        </View>
-        <Text style={styles.mValue}>
-          사용 {m.used_count}/{total}회
-        </Text>
-      </View>
-    );
-  }
-  return null;
 }
 
 const styles = StyleSheet.create({

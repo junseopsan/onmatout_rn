@@ -15,3 +15,17 @@ export async function getCurrentCoords(): Promise<Coords | null> {
     return null;
   }
 }
+
+/** 위치 권한을 이미 허용한 경우에만 현재 위치 조회. 권한을 새로 묻지 않는다. */
+export async function getGrantedCoords(): Promise<Coords | null> {
+  try {
+    const { status } = await Location.getForegroundPermissionsAsync();
+    if (status !== "granted") return null;
+    const pos = await Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+    });
+    return { lat: pos.coords.latitude, lng: pos.coords.longitude };
+  } catch {
+    return null;
+  }
+}

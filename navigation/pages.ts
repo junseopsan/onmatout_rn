@@ -33,14 +33,10 @@ import RecordDetailScreen from "../app/record/detail";
 import EditRecordScreen from "../app/record/edit";
 import NewRecordScreen from "../app/record/new";
 import OnboardingScreen from "../app/onboarding";
-import TeacherMemberAttendanceScreen from "../app/teacher/member-attendance";
 import TeacherMemberStatusHistoryScreen from "../app/teacher/member-status-history";
 import TeacherStudioInviteScreen from "../app/teacher/studio-invite";
-import TeacherCheckinQrScreen from "../app/teacher/checkin-qr";
-import StudentCheckinScanScreen from "../app/student/checkin-scan";
+import TeacherInviteUsersScreen from "../app/teacher/invite-users";
 import TeacherMemberDetailScreen from "../app/teacher/member-detail";
-import TeacherMembershipCreateScreen from "../app/teacher/membership-create";
-import TeacherMembershipPlansScreen from "../app/teacher/membership-plans";
 import AppContainer from "../app/screens/AppContainer";
 import SettingsScreen from "../app/settings";
 import NotificationsScreen from "../app/notifications";
@@ -208,33 +204,13 @@ export const pageList: PageConfig[] = [
     options: { headerShown: false },
   },
   {
-    name: "TeacherCheckinQr",
-    component: TeacherCheckinQrScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "StudentCheckinScan",
-    component: StudentCheckinScanScreen,
+    name: "TeacherInviteUsers",
+    component: TeacherInviteUsersScreen,
     options: { headerShown: false },
   },
   {
     name: "TeacherMemberDetail",
     component: TeacherMemberDetailScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "TeacherMembershipCreate",
-    component: TeacherMembershipCreateScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "TeacherMembershipPlans",
-    component: TeacherMembershipPlansScreen,
-    options: { headerShown: false },
-  },
-  {
-    name: "TeacherMemberAttendance",
-    component: TeacherMemberAttendanceScreen,
     options: { headerShown: false },
   },
   {

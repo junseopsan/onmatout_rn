@@ -153,7 +153,6 @@ export function MembersBody() {
       key={s.id}
       student={s}
       isTeacher={isTeacher(s)}
-      noActivePass={s.status === "active" && !s.active_membership}
       onPress={() =>
         navigation.navigate("TeacherMemberDetail", {
           studentProfileId: s.id,
@@ -180,11 +179,7 @@ export function MembersBody() {
   const hasCustom = (s: StudentProfile) =>
     !!((s as any).custom_status as string | null | undefined)?.trim();
   const activeMembers = roleFiltered.filter(
-    (s) => !hasCustom(s) && s.status === "active" && !!s.active_membership,
-  );
-  // status 는 active 지만 활성 수련권이 없는 회원 (미발급/만료)
-  const noPassMembers = roleFiltered.filter(
-    (s) => !hasCustom(s) && s.status === "active" && !s.active_membership,
+    (s) => !hasCustom(s) && s.status === "active",
   );
   const pausedMembers = roleFiltered.filter(
     (s) => !hasCustom(s) && s.status !== "active",
@@ -263,22 +258,10 @@ export function MembersBody() {
             </>
           ) : null}
 
-          {noPassMembers.length > 0 ? (
-            <View
-              style={{ marginTop: activeMembers.length > 0 ? SPACING.xl : 0 }}
-            >
-              <SectionLabel>수련권 없음 ({noPassMembers.length})</SectionLabel>
-              {noPassMembers.map(renderRow)}
-            </View>
-          ) : null}
-
           {pausedMembers.length > 0 ? (
             <View
               style={{
-                marginTop:
-                  activeMembers.length > 0 || noPassMembers.length > 0
-                    ? SPACING.xl
-                    : 0,
+                marginTop: activeMembers.length > 0 ? SPACING.xl : 0,
               }}
             >
               <SectionLabel>휴식중 ({pausedMembers.length})</SectionLabel>
@@ -290,9 +273,7 @@ export function MembersBody() {
             <View
               style={{
                 marginTop:
-                  activeMembers.length > 0 ||
-                  noPassMembers.length > 0 ||
-                  pausedMembers.length > 0
+                  activeMembers.length > 0 || pausedMembers.length > 0
                     ? SPACING.xl
                     : 0,
               }}

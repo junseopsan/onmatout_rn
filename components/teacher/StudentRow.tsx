@@ -12,9 +12,6 @@ interface StudentRowProps {
   onPress?: (student: StudentProfile) => void;
   rightSlot?: React.ReactNode;
   isTeacher?: boolean;
-  /** status=active 이지만 활성 수련권이 없을 때 → '수련권 없음' 칩 표시.
-   *  호출부가 수련권 정보를 로드한 경우에만 넘긴다(미지정 시 기존 status 그대로). */
-  noActivePass?: boolean;
 }
 
 export function StudentRow({
@@ -22,7 +19,6 @@ export function StudentRow({
   onPress,
   rightSlot,
   isTeacher,
-  noActivePass,
 }: StudentRowProps) {
   const customStatus = (student as any).custom_status as
     | string
@@ -30,8 +26,7 @@ export function StudentRow({
     | undefined;
   const hasLinkedUser = !!student.user_id;
   const baseStatus = student.status as StatusKind;
-  const effectiveStatus: StatusKind =
-    noActivePass && baseStatus === "active" ? "no_pass" : baseStatus;
+  const effectiveStatus: StatusKind = baseStatus;
 
   return (
     <TouchableOpacity

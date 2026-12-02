@@ -1,14 +1,4 @@
 import { supabase } from "../supabase";
-import type {
-  Membership,
-  StudentProfile,
-} from "../../types/teacher";
-
-export type StudentTeacherLink = {
-  studentProfile: StudentProfile;
-  teacherName: string | null;
-  activeMembership: Membership | null;
-};
 
 export type StudioJoinResult = {
   studioId: string;

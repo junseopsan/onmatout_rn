@@ -80,7 +80,7 @@ export default function AuthMatchScreen() {
         setResult({
           type: "success",
           title: "요가원 연결 완료",
-          message: `${res.studioName || "요가원"}에 연결되었어요.\n이제 출석과 요가톡을 쓸 수 있어요.`,
+          message: `${res.studioName || "요가원"}에 연결되었어요.\n이제 선생님과 요가톡을 할 수 있어요.`,
         });
       }
     } catch (e: any) {

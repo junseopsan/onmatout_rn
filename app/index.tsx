@@ -9,7 +9,9 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { useAuth } from "../hooks/useAuth";
 import { useOtaUpdate } from "../hooks/useOtaUpdate";
 import { useRoles } from "../hooks/useRoles";
+import { invitesApi } from "../lib/api/invites";
 import { extractInviteCode } from "../lib/invite";
+import { getGrantedCoords } from "../lib/location";
 import { parseRoutineIdFromUrl } from "../lib/links";
 import { registerPushTokenForUser } from "../lib/pushTokens";
 import { queryClient } from "../lib/queryClient";
@@ -75,6 +77,20 @@ function SessionEffects() {
     if ((user.profile as any)?.push_notifications !== false) {
       registerPushTokenForUser(user.id).catch(() => undefined);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // "근처 선생님에게 보이기"를 켠 사람은 앱을 켤 때 위치를 새로 남긴다 (오래된 위치로는 찾지 못한다).
+  // 권한을 이미 허용한 경우에만 하고, 여기서 권한을 새로 묻지 않는다.
+  const locationFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!user?.id || locationFor.current === user.id) return;
+    locationFor.current = user.id;
+    (async () => {
+      if (!(await invitesApi.getDiscoverable(user.id))) return;
+      const coords = await getGrantedCoords();
+      if (coords) await invitesApi.updateLocation(coords.lat, coords.lng);
+    })().catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 

@@ -199,40 +199,16 @@ export default function AppNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="TeacherCheckinQr"
-        component={pageList.find((p) => p.name === "TeacherCheckinQr")?.component!}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="StudentCheckinScan"
-        component={pageList.find((p) => p.name === "StudentCheckinScan")?.component!}
+        name="TeacherInviteUsers"
+        component={
+          pageList.find((p) => p.name === "TeacherInviteUsers")?.component!
+        }
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="TeacherMemberDetail"
         component={
           pageList.find((p) => p.name === "TeacherMemberDetail")?.component!
-        }
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="TeacherMembershipCreate"
-        component={
-          pageList.find((p) => p.name === "TeacherMembershipCreate")?.component!
-        }
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="TeacherMembershipPlans"
-        component={
-          pageList.find((p) => p.name === "TeacherMembershipPlans")?.component!
-        }
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="TeacherMemberAttendance"
-        component={
-          pageList.find((p) => p.name === "TeacherMemberAttendance")?.component!
         }
         options={{ headerShown: false }}
       />

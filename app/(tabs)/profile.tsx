@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import Reanimated from "react-native-reanimated";
 import { TAB_BAR_HEIGHT } from "../../components/navigation/OnmatoutTabBar";
+import { NotificationBell } from "../../components/ui/NotificationBell";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { CollapsingTop } from "../../components/ui/CollapsingTop";
 import { useCollapsingTop } from "../../hooks/useCollapsingTop";
@@ -159,6 +160,7 @@ export default function ProfileScreen() {
                 <Ionicons name="chevron-forward" size={12} color={COLORS.textMuted} />
               </TouchableOpacity>
             ) : null}
+            <NotificationBell />
             <TouchableOpacity
               style={styles.settingsButton}
               onPress={() => navigation.navigate("Settings")}
@@ -178,7 +180,7 @@ export default function ProfileScreen() {
         scrollEventThrottle={16}
         contentContainerStyle={[styles.scrollContent, { paddingTop: collapsing.topH }]}
       >
-        {/* 내 요가원: 수련권 남은 횟수, QR 출석, 최근 출석 */}
+        {/* 연결된 요가원과 소개 */}
         <MyStudioCard />
 
         {/* 인스타그램 스타일 프로필 카드 */}

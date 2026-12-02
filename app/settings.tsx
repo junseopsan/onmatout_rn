@@ -29,7 +29,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useRoles } from "../hooks/useRoles";
 import { kbApi } from "../lib/api/kb";
 import { legalAPI } from "../lib/api/legal";
-import { nearbyApi } from "../lib/api/nearby";
+import { invitesApi } from "../lib/api/invites";
 import { userAPI } from "../lib/api/user";
 import { getCurrentCoords } from "../lib/location";
 import { RootStackParamList } from "../navigation/types";
@@ -85,7 +85,7 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     if (!user?.id || !roles.includes("student")) return;
-    nearbyApi
+    invitesApi
       .getDiscoverable(user.id)
       .then(setDiscoverable)
       .catch(() => undefined);
@@ -98,7 +98,7 @@ export default function SettingsScreen() {
       if (!coords) {
         // 거절/실패 → 켜지 않음 (토글 off 유지)
         setDiscoverable(false);
-        await nearbyApi.setDiscoverable(false).catch(() => undefined);
+        await invitesApi.setDiscoverable(false).catch(() => undefined);
         showSnackbar(
           "위치 권한을 허용해야 근처 선생님에게 보일 수 있어요.",
           "warning",
@@ -107,8 +107,8 @@ export default function SettingsScreen() {
       }
       setDiscoverable(true);
       try {
-        await nearbyApi.setDiscoverable(true);
-        await nearbyApi.updateLocation(coords.lat, coords.lng);
+        await invitesApi.setDiscoverable(true);
+        await invitesApi.updateLocation(coords.lat, coords.lng);
       } catch {
         setDiscoverable(false);
         showSnackbar("변경하지 못했어요. 다시 시도해 주세요.", "error");
@@ -116,7 +116,7 @@ export default function SettingsScreen() {
     } else {
       setDiscoverable(false);
       try {
-        await nearbyApi.setDiscoverable(false);
+        await invitesApi.setDiscoverable(false);
       } catch {
         setDiscoverable(true);
         showSnackbar("변경하지 못했어요. 다시 시도해 주세요.", "error");
@@ -407,7 +407,7 @@ export default function SettingsScreen() {
                   <View style={styles.settingContent}>
                     <Text style={styles.settingText}>선생님 되기</Text>
                     <Text style={styles.settingDescription}>
-                      내 요가원을 만들고 수련생, 출석, 수련권을 관리할 수 있어요.
+                      내 요가원을 만들고 수련생을 관리하며 요가톡으로 소통할 수 있어요.
                     </Text>
                   </View>
                   <Text style={styles.arrowText}>+</Text>
@@ -421,7 +421,7 @@ export default function SettingsScreen() {
                   onPress={() => {
                     Alert.alert(
                       "선생님 역할 해제",
-                      "선생님 역할을 해제하면 수련생, 출석 관리 기능을 사용할 수 없어요. 이미 만든 요가원 정보는 보존됩니다. 해제할까요?",
+                      "선생님 역할을 해제하면 수련생 관리 기능을 사용할 수 없어요. 이미 만든 요가원 정보는 보존됩니다. 해제할까요?",
                       [
                         { text: "취소", style: "cancel" },
                         {
@@ -509,7 +509,7 @@ export default function SettingsScreen() {
                 <View style={styles.settingContent}>
                   <Text style={styles.settingText}>내 요가원</Text>
                   <Text style={styles.settingDescription}>
-                    출석, 수련생, 수련권을 관리해요.
+                    수련생을 관리하고 초대해요.
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
@@ -695,10 +695,9 @@ export default function SettingsScreen() {
                   text: "수련생 등록과 초대 코드 발급",
                 },
                 {
-                  icon: "checkmark-done-outline",
-                  text: "출석 체크 (직접 누르거나 수련생이 QR로)",
+                  icon: "chatbubbles-outline",
+                  text: "수련생과 1:1 요가톡, 요가원 단체 대화",
                 },
-                { icon: "ticket-outline", text: "수련권(횟수권/기간권) 남은 횟수 관리" },
                 { icon: "albums-outline", text: "복습 시퀀스 만들고 공유하기" },
               ].map((it) => (
                 <View key={it.text} style={styles.tInfoRow}>
@@ -714,8 +713,7 @@ export default function SettingsScreen() {
 
             <Text style={styles.tInfoNote}>
               선생님이 되면 &quot;내 요가원&quot;에서 요가원 정보를 등록하고
-              출석, 수련권을<Text style={{ fontSize: 12, fontFamily: FONT.sansRegular }}>{"\n"}</Text>{" "}
-              관리할 수 있어요.
+              수련생을 초대할 수 있어요.
             </Text>
 
             <View style={styles.tInfoActions}>

@@ -12,13 +12,9 @@ export type RootStackParamList = {
   ScanInvite: undefined;
   TabNavigator: undefined;
   TeacherStudioInvite: undefined;
-  TeacherCheckinQr: undefined;
-  StudentCheckinScan: undefined;
+  TeacherInviteUsers: undefined;
   TeacherMemberDetail: { studentProfileId: string };
-  TeacherMemberAttendance: { studentProfileId: string };
   TeacherMemberStatusHistory: { studentProfileId: string };
-  TeacherMembershipCreate: { studentProfileId: string };
-  TeacherMembershipPlans: { studioId: string; studioName?: string };
   TeacherMemberEdit: { studentProfileId: string };
   TeacherRoutineList: undefined;
   TeacherRoutineCreate:

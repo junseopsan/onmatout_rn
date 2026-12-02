@@ -279,7 +279,7 @@ export default function TeacherStudioFormScreen() {
     if (!editing || !studioId) return;
     Alert.alert(
       "요가원 삭제",
-      "이 요가원을 삭제할까요? 수련권, 수련생 연결 등 관련 데이터가 함께 사라지며 되돌릴 수 없어요.",
+      "이 요가원을 삭제할까요? 수련생 연결 등 관련 데이터가 함께 사라지며 되돌릴 수 없어요.",
       [
         { text: "취소", style: "cancel" },
         {
@@ -575,10 +575,10 @@ export default function TeacherStudioFormScreen() {
               ) : null
             }
           >
-            수련권 가격 안내
+            가격 안내
           </SectionLabel>
           <PillInput
-            placeholder="수련권 가격 안내를 입력해주세요"
+            placeholder="가격 안내를 입력해주세요"
             value={pricing}
             onChangeText={setPricing}
             multiline

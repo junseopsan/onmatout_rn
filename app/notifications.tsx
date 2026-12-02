@@ -14,7 +14,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DetailHeader } from "../components/ui/DetailHeader";
-import { nearbyApi } from "../lib/api/nearby";
+import { invitesApi } from "../lib/api/invites";
+import { useStudentStudioStore } from "../stores/studentStudioStore";
+import { useAuth } from "../hooks/useAuth";
 import { EmptyState } from "../components/ui/EmptyState";
 import { IconBadge } from "../components/ui/IconBadge";
 import { COLORS } from "../constants/Colors";
@@ -41,6 +43,7 @@ const TYPE_META: Record<
 
 export default function NotificationsScreen() {
   const navigation = useNavigation<Nav>();
+  const { user } = useAuth();
   const [items, setItems] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -95,24 +98,28 @@ export default function NotificationsScreen() {
       navigation.navigate("YogaTalkThread", { threadId: n.data.thread_id });
     } else if (n.type === "student_invite" && n.data?.invite_id) {
       Alert.alert(
-        "선생님 초대",
-        `${n.body ?? "선생님이 초대했어요"}\n\n수락하면 선생님과 연결됩니다.`,
+        "요가원 초대",
+        `${n.body ?? "요가원에서 초대했어요."}\n\n수락하면 이 요가원의 수련생으로 연결되고 선생님과 요가톡을 할 수 있어요.`,
         [
           { text: "나중에", style: "cancel" },
           {
             text: "거절",
             style: "destructive",
-            onPress: () =>
-              nearbyApi.declineInvite(n.data!.invite_id).catch(() => undefined),
+            onPress: () => invitesApi.decline(n.data!.invite_id).catch(() => undefined),
           },
           {
             text: "수락",
             onPress: async () => {
               try {
-                await nearbyApi.acceptInvite(n.data!.invite_id);
-                Alert.alert("연결 완료", "선생님과 연결됐어요.");
+                await invitesApi.accept(n.data!.invite_id);
+                if (user?.id) useStudentStudioStore.getState().loadMemberships(user.id);
+                Alert.alert("연결 완료", "요가원과 연결됐어요.");
               } catch (e: any) {
-                Alert.alert("실패", e?.message ?? "다시 시도해 주세요.");
+                const msg = String(e?.message ?? "");
+                Alert.alert(
+                  "수락하지 못했어요",
+                  msg.includes("INVITE_CLOSED") ? "이미 처리한 초대예요." : "잠시 후 다시 시도해 주세요.",
+                );
               }
             },
           },

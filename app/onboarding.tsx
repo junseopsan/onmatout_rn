@@ -48,7 +48,7 @@ const SLIDES: Slide[] = [
     key: "care",
     kicker: "케어",
     title: "선생님과 함께",
-    desc: "출석 체크, 수련권, 복습 시퀀스까지\n수업 밖에서도 이어지는 케어.",
+    desc: "요가톡 상담과 복습 시퀀스까지\n수업 밖에서도 이어지는 케어.",
   },
   {
     key: "om",
@@ -62,11 +62,11 @@ const SLIDES: Slide[] = [
 const ROLE_CARDS: { label: string; desc: string }[] = [
   {
     label: "수련생",
-    desc: "출석과 수련 기록, 선생님과 요가톡",
+    desc: "수련 기록, 선생님과 요가톡",
   },
   {
     label: "선생님",
-    desc: "요가원, 수련생, 수련권 관리 (원장)",
+    desc: "요가원과 수련생 관리, 요가톡",
   },
 ];
 

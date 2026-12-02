@@ -33,8 +33,9 @@ export function NotificationBell() {
       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       style={styles.btn}
       activeOpacity={0.7}
+      accessibilityLabel="알림"
     >
-      <Ionicons name="notifications-outline" size={24} color={COLORS.text} />
+      <Ionicons name="notifications-outline" size={20} color={COLORS.text} />
       {unread > 0 ? (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{unread > 99 ? "99+" : unread}</Text>
@@ -46,10 +47,14 @@ export function NotificationBell() {
 
 const styles = StyleSheet.create({
   btn: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   badge: {
     position: "absolute",

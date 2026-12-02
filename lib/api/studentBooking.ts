@@ -11,45 +11,75 @@ export type StudentStudioMembership = {
   };
 };
 
-export type MyMembershipInfo = {
+export type StudioFullInfo = {
   id: string;
-  type: string;
-  class_id: string | null;
-  class_title: string | null;
-  total_count: number | null;
-  used_count: number | null;
-  weekly_limit: number | null;
-  start_date: string | null;
-  end_date: string | null;
+  name: string;
+  location: string | null;
+  map_url: string | null;
+  phone: string | null;
+  hours_text: string | null;
+  website_url: string | null;
+  instagram_url: string | null;
+  kakao_url: string | null;
+  description: string | null;
+  policy_text: string | null;
+  pricing_text: string | null;
+  pricing_image_url: string | null;
+  policy_image_url: string | null;
+  description_image_url: string | null;
+  rules_image_url: string | null;
+  photos: string[];
+  hours_by_day: Record<string, string> | null;
+  bank_account: string | null;
+  qna_enabled: boolean;
+  ownerName: string | null;
 };
 
 export const studentBookingApi = {
-
-  async listActiveMemberships(
-    studentProfileId: string,
-  ): Promise<MyMembershipInfo[]> {
-    const { data, error } = await supabase
-      .from("memberships")
+  async getStudioFullInfo(studioId: string): Promise<StudioFullInfo | null> {
+    const { data: studio, error } = await supabase
+      .from("pivot_studios")
       .select(
-        "id, type, class_id, total_count, used_count, weekly_limit, start_date, end_date, classes(title)",
+        "id, name, location, map_url, phone, hours_text, website_url, instagram_url, kakao_url, description, policy_text, pricing_text, pricing_image_url, policy_image_url, description_image_url, rules_image_url, photos, hours_by_day, bank_account, qna_enabled, owner_id",
       )
-      .eq("student_id", studentProfileId)
-      .eq("status", "active")
-      .order("end_date", { ascending: true, nullsFirst: false });
+      .eq("id", studioId)
+      .maybeSingle();
     if (error) throw error;
-    return ((data ?? []) as any[]).map((m) => ({
-      id: m.id as string,
-      type: m.type as string,
-      class_id: (m.class_id as string | null) ?? null,
-      class_title:
-        (Array.isArray(m.classes) ? m.classes[0]?.title : m.classes?.title) ??
-        null,
-      total_count: (m.total_count as number | null) ?? null,
-      used_count: (m.used_count as number | null) ?? null,
-      weekly_limit: (m.weekly_limit as number | null) ?? null,
-      start_date: (m.start_date as string | null) ?? null,
-      end_date: (m.end_date as string | null) ?? null,
-    }));
+    if (!studio) return null;
+    let ownerName: string | null = null;
+    if (studio.owner_id) {
+      const { data: ownerProfile } = await supabase
+        .from("public_profiles")
+        .select("name")
+        .eq("user_id", studio.owner_id)
+        .maybeSingle();
+      ownerName = (ownerProfile?.name as string | null) ?? null;
+    }
+    return {
+      id: studio.id as string,
+      name: studio.name as string,
+      location: (studio.location as string | null) ?? null,
+      map_url: (studio.map_url as string | null) ?? null,
+      phone: (studio.phone as string | null) ?? null,
+      hours_text: (studio.hours_text as string | null) ?? null,
+      website_url: (studio.website_url as string | null) ?? null,
+      instagram_url: (studio.instagram_url as string | null) ?? null,
+      kakao_url: (studio.kakao_url as string | null) ?? null,
+      description: (studio.description as string | null) ?? null,
+      policy_text: (studio.policy_text as string | null) ?? null,
+      pricing_text: (studio.pricing_text as string | null) ?? null,
+      pricing_image_url: (studio.pricing_image_url as string | null) ?? null,
+      policy_image_url: (studio.policy_image_url as string | null) ?? null,
+      description_image_url:
+        (studio.description_image_url as string | null) ?? null,
+      rules_image_url: (studio.rules_image_url as string | null) ?? null,
+      photos: (studio.photos as string[] | null) ?? [],
+      hours_by_day:
+        (studio.hours_by_day as Record<string, string> | null) ?? null,
+      bank_account: (studio.bank_account as string | null) ?? null,
+      qna_enabled: (studio.qna_enabled as boolean | null) ?? false,
+      ownerName,
+    };
   },
 
   // All studios the user is registered as a student in (1 per student_profiles row)

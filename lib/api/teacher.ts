@@ -1,10 +1,5 @@
 import { supabase } from "../supabase";
 import type {
-  Attendance,
-  Class,
-  ClassSchedule,
-  Membership,
-  MembershipInsert,
   Routine,
   RoutineInsert,
   RoutineItem,
@@ -12,18 +7,7 @@ import type {
   StudentProfile,
   StudentProfileUpdate,
 } from "../../types/teacher";
-import { addDays, daysBetween, kstToday } from "../utils/date";
 
-export type AttendanceWithClass = Attendance & {
-  classes: {
-    title: string;
-    class_schedules: {
-      day_of_week: number;
-      start_time: string;
-      end_time: string;
-    }[];
-  } | null;
-};
 export type TeacherProfile = {
   user_id: string;
   studio_name: string | null;
@@ -39,10 +23,7 @@ export type StudentStatusHistory = {
   created_at: string;
 };
 
-export type StudentProfileWithSummary = StudentProfile & {
-  active_membership?: Membership | null;
-  recent_attendance_count?: number;
-};
+export type StudentProfileWithSummary = StudentProfile;
 
 export const teacherApi = {
   async listMyStudents(teacherId: string, studioId?: string | null) {
@@ -57,31 +38,7 @@ export const teacherApi = {
     q = studioId ? q.eq("studio_id", studioId) : q.eq("teacher_id", teacherId);
     const { data, error } = await q.order("created_at", { ascending: false });
     if (error) throw error;
-    const students = (data ?? []) as StudentProfileWithSummary[];
-    if (students.length === 0) return students;
-
-    // 회원별 '활성 수련권' 부착 — status=active + 만료 전 (+ 횟수권은 잔여 있음).
-    // 이게 없으면 회원은 '수련권 없음'(미발급/만료)으로 분류된다.
-    const ids = students.map((s) => s.id);
-    const today = kstToday();
-    const { data: mships } = await supabase
-      .from("memberships")
-      .select("*")
-      .in("student_id", ids)
-      .eq("status", "active")
-      .gte("end_date", today);
-    const usable = (m: Membership) =>
-      m.type === "count" ? (m.used_count ?? 0) < (m.total_count ?? 0) : true;
-    const byStudent = new Map<string, Membership>();
-    for (const m of (mships ?? []) as Membership[]) {
-      if (!usable(m)) continue;
-      const prev = byStudent.get(m.student_id);
-      if (!prev || m.end_date > prev.end_date) byStudent.set(m.student_id, m);
-    }
-    return students.map((s) => ({
-      ...s,
-      active_membership: byStudent.get(s.id) ?? null,
-    }));
+    return (data ?? []) as StudentProfileWithSummary[];
   },
 
   async getStudent(studentProfileId: string) {
@@ -128,34 +85,6 @@ export const teacherApi = {
     if (error) throw error;
   },
 
-  async getStudentMembership(studentProfileId: string) {
-    // 활성 + 일시정지 모두 대상 (정지된 수련권도 선생님이 재개할 수 있도록)
-    const { data, error } = await supabase
-      .from("memberships")
-      .select("*")
-      .eq("student_id", studentProfileId)
-      .in("status", ["active", "paused"])
-      .order("status", { ascending: true }) // active < paused
-      .order("created_at", { ascending: false }) // 가장 최근에 발급한 수련권 우선
-      .limit(1)
-      .maybeSingle();
-    if (error) throw error;
-    return data as Membership | null;
-  },
-
-  async listStudentAttendance(studentProfileId: string, limit = 20) {
-    const { data, error } = await supabase
-      .from("attendance")
-      .select(
-        "*, classes:class_id(title, class_schedules(day_of_week, start_time, end_time))",
-      )
-      .eq("student_id", studentProfileId)
-      .order("attendance_date", { ascending: false })
-      .limit(limit);
-    if (error) throw error;
-    return (data ?? []) as AttendanceWithClass[];
-  },
-
   // 학생 상태(수련 중/휴식/커스텀/내보냄) 변경 이력
   async listStudentStatusHistory(studentProfileId: string) {
     const { data, error } = await supabase
@@ -165,76 +94,6 @@ export const teacherApi = {
       .order("created_at", { ascending: false });
     if (error) throw error;
     return (data ?? []) as StudentStatusHistory[];
-  },
-
-  async getClass(classId: string) {
-    const { data, error } = await supabase
-      .from("classes")
-      .select("*, class_schedules(*)")
-      .eq("id", classId)
-      .single();
-    if (error) throw error;
-    return data as Class & { class_schedules: ClassSchedule[] };
-  },
-
-  async createMembership(input: MembershipInsert) {
-    const { data, error } = await supabase
-      .from("memberships")
-      .insert(input)
-      .select()
-      .single();
-    if (error) throw error;
-    return data as Membership;
-  },
-
-  // 수련권 일시정지: status=paused + 시작일 기록
-  async holdMembership(id: string) {
-    const today = kstToday();
-    const { data, error } = await supabase
-      .from("memberships")
-      .update({
-        status: "paused",
-        hold_started_at: today,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data as Membership;
-  },
-
-  // 수련권 재개: 정지 기간만큼 종료일 연장 + status=active
-  async resumeMembership(m: Membership) {
-    // 정지한 날부터 오늘까지(한국 날짜)의 일수만큼 종료일을 늦춘다
-    let endDate = m.end_date;
-    if (m.hold_started_at && endDate) {
-      const heldDays = Math.max(0, daysBetween(m.hold_started_at, kstToday()));
-      endDate = addDays(endDate, heldDays);
-    }
-    const { data, error } = await supabase
-      .from("memberships")
-      .update({
-        status: "active",
-        hold_started_at: null,
-        end_date: endDate,
-        updated_at: new Date().toISOString(),
-      })
-      // 이미 재개된 수련권이면 다시 연장하지 않는다 (재개 버튼 두 번 누름 방지)
-      .eq("status", "paused")
-      .eq("id", m.id)
-      .select()
-      .maybeSingle();
-    if (error) throw error;
-    if (data) return data as Membership;
-    // 이미 재개된 상태였다 — 지금 값을 그대로 돌려준다
-    const { data: cur, error: curErr } = await supabase
-      .from("memberships")
-      .select("*")
-      .eq("id", m.id)
-      .single();
-    if (curErr) throw curErr;
-    return cur as Membership;
   },
 
   async listMyRoutines(teacherId: string) {
