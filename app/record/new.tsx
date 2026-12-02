@@ -35,6 +35,8 @@ import { useAuthStore } from "../../stores/authStore";
 import { RecordFormData } from "../../types/record";
 import { pickedDateString } from "../../lib/utils/date";
 import { FONT } from "../../constants/Typography";
+import { BodyCheckInput } from "../../components/record/BodyCheckInput";
+import type { BodyCheck } from "../../constants/bodyCheck";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -53,6 +55,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   const [memo, setMemo] = useState("");
   const [searchModalVisible, setSearchModalVisible] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
+  const [bodyCheck, setBodyCheck] = useState<BodyCheck>({});
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const { showSnackbar } = useNotification();
 
@@ -140,6 +143,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         asanas: selectedAsanas.map((asana) => asana.id),
         memo: memo.trim(),
         photos,
+        body_check: bodyCheck,
         date: pickedDateString(selectedDate), // 선택한 날짜
       };
 
@@ -215,6 +219,12 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
           )}
         </View>
 
+
+        {/* 몸 상태 (선택) */}
+        <View style={styles.section}>
+          <SectionLabel>몸 상태 (선택)</SectionLabel>
+          <BodyCheckInput value={bodyCheck} onChange={setBodyCheck} />
+        </View>
 
         {/* 메모 작성 (선택) */}
         <View style={styles.section}>

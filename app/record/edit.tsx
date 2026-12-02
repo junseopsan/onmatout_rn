@@ -29,6 +29,9 @@ import { RootStackParamList } from "../../navigation/types";
 import { RecordFormData } from "../../types/record";
 import { pickedDateString } from "../../lib/utils/date";
 import { FONT } from "../../constants/Typography";
+import { BodyCheckInput } from "../../components/record/BodyCheckInput";
+import { parseBodyCheck, type BodyCheck } from "../../constants/bodyCheck";
+import { SectionLabel } from "../../components/ui/SectionLabel";
 
 type EditRecordRouteProp = RouteProp<RootStackParamList, "EditRecord">;
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -46,6 +49,7 @@ export default function EditRecordScreen() {
   const [memo, setMemo] = useState("");
   const [searchModalVisible, setSearchModalVisible] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
+  const [bodyCheck, setBodyCheck] = useState<BodyCheck>({});
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const scrollViewRef = useRef<ScrollView | null>(null);
   const [memoSectionY, setMemoSectionY] = useState(0);
@@ -82,6 +86,7 @@ export default function EditRecordScreen() {
   useEffect(() => {
     if (record) {
       setMemo(record.memo || "");
+      setBodyCheck(parseBodyCheck(record.body_check) ?? {});
       // 수련 날짜 설정
       const dateStr = record.practice_date || record.date || record.created_at;
       setSelectedDate(new Date(dateStr));
@@ -155,6 +160,7 @@ export default function EditRecordScreen() {
         asanas: selectedAsanas.map((asana) => asana.id),
         memo: memo.trim(),
         photos,
+        body_check: bodyCheck,
         date: pickedDateString(selectedDate), // 선택한 날짜
       };
 
@@ -240,6 +246,12 @@ export default function EditRecordScreen() {
               />
             </View>
           )}
+        </View>
+
+        {/* 몸 상태 (선택) */}
+        <View style={styles.section}>
+          <SectionLabel>몸 상태 (선택)</SectionLabel>
+          <BodyCheckInput value={bodyCheck} onChange={setBodyCheck} />
         </View>
 
         {/* 메모 작성 */}

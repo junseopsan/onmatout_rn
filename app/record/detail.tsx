@@ -25,6 +25,7 @@ import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { AsanaCategory } from "../../types/asana";
 import { FONT } from "../../constants/Typography";
+import { bodyCheckLines, parseBodyCheck } from "../../constants/bodyCheck";
 
 type RecordDetailRouteProp = RouteProp<RootStackParamList, "RecordDetail">;
 
@@ -35,6 +36,7 @@ export default function RecordDetailScreen() {
   const { record } = route.params;
 
   const deleteRecordMutation = useDeleteRecord();
+  const bodyLines = bodyCheckLines(parseBodyCheck(record.body_check));
   const { showSnackbar } = useNotification();
   const [showStoryShareModal, setShowStoryShareModal] = useState(false);
   const user = useAuthStore((st) => st.user);
@@ -302,6 +304,20 @@ export default function RecordDetailScreen() {
               </View>
             </View>
           )}
+
+          {/* 몸 상태 */}
+          {bodyLines.length > 0 ? (
+            <View style={styles.memoCard}>
+              <View style={styles.memoHeader}>
+                <Text style={styles.memoTitle}>몸 상태</Text>
+              </View>
+              {bodyLines.map((line) => (
+                <Text key={line} style={styles.memoContent}>
+                  {line}
+                </Text>
+              ))}
+            </View>
+          ) : null}
 
           {/* 메모 섹션 */}
           {record.memo && (

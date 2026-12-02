@@ -1,3 +1,5 @@
+import type { BodyCheck } from "../constants/bodyCheck";
+
 export interface Record {
   id: string;
   user_id: string;
@@ -11,6 +13,7 @@ export interface Record {
   photos: string[]; // 사진 URL 배열 (최대 3장)
   created_at: string;
   updated_at: string;
+  body_check?: BodyCheck | null; // 몸 상태 체크 (선택)
   attendance_id?: string | null; // 요가원 출석으로 자동 생긴 기록이면 출석 id
 }
 
@@ -20,6 +23,7 @@ export interface RecordFormData {
   memo: string;
   states?: string[];
   photos: string[];
+  body_check?: BodyCheck | null;
   date?: string; // 선택적 날짜 필드 (기본값: 오늘)
 }
 

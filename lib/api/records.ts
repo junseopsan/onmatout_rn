@@ -1,3 +1,4 @@
+import { normalizeBodyCheck, parseBodyCheck } from "../../constants/bodyCheck";
 import { Record, RecordFormData } from "../../types/record";
 import { ensureAuthenticated, supabase } from "../supabase";
 import { logger } from "../utils/logger";
@@ -42,6 +43,7 @@ export const recordsAPI = {
         memo: recordData.memo,
         states: recordData.states,
         photos: recordData.photos || [],
+        body_check: normalizeBodyCheck(recordData.body_check),
         updated_at: new Date().toISOString(),
       };
 
@@ -113,6 +115,7 @@ export const recordsAPI = {
           memo: data.memo || "",
           states: states,
           photos: photos,
+          body_check: parseBodyCheck(data.body_check),
           created_at: data.created_at,
           updated_at: data.updated_at,
         };
@@ -197,6 +200,7 @@ export const recordsAPI = {
           states: formData.states,
           memo: formData.memo,
           photos: formData.photos || [],
+          body_check: normalizeBodyCheck(formData.body_check),
           practice_date: formData.date, // 수련 날짜 업데이트
           updated_at: new Date().toISOString(),
         })
@@ -260,6 +264,7 @@ export const recordsAPI = {
         states: states,
         memo: data.memo || "",
         photos: photos,
+        body_check: parseBodyCheck(data.body_check),
         created_at: data.created_at,
         updated_at: data.updated_at,
       };
@@ -376,6 +381,7 @@ export const recordsAPI = {
             memo: item.memo || "",
             states: states,
             photos: photos,
+            body_check: parseBodyCheck(item.body_check),
             created_at: item.created_at,
             updated_at: item.updated_at,
             attendance_id: item.attendance_id ?? null,
