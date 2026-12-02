@@ -149,7 +149,7 @@ export default function ProfileScreen() {
             onPress={() => navigation.navigate("Settings")}
             accessibilityLabel="설정"
           >
-            <Ionicons name="settings-outline" size={20} color={COLORS.text} />
+            <Ionicons name="settings-outline" size={23} color={COLORS.text} />
           </TouchableOpacity>
         </View>
       </View>
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
   headerButtons: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 2,
   },
   profileButton: {
     padding: 4,
@@ -382,14 +382,10 @@ const styles = StyleSheet.create({
     color: "white",
   },
   settingsButton: {
-    width: 40,
+    width: 36,
     height: 40,
-    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
   },
   content: {
     flex: 1,
