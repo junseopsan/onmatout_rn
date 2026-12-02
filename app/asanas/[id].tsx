@@ -392,6 +392,11 @@ export default function AsanaDetailScreen() {
               {asana?.sanskrit_name_en || ""}
             </Text>
 
+            {/* 이 동작에 대해 수련 코치에게 물어보기 (화면에 들어오면 바로 보이게 이름 아래에 둔다) */}
+            {asana?.sanskrit_name_kr ? (
+              <AsanaAskCoach asanaName={asana.sanskrit_name_kr} />
+            ) : null}
+
             {/* 정보 섹션 */}
             <YStack gap="$6" marginBottom="$8">
               {/* 카테고리 */}
@@ -478,11 +483,6 @@ export default function AsanaDetailScreen() {
               </Text>
             </YStack>
           )}
-
-          {/* 이 동작에 대해 수련 코치에게 물어보기 */}
-          {asana?.sanskrit_name_kr ? (
-            <AsanaAskCoach asanaName={asana.sanskrit_name_kr} />
-          ) : null}
 
           {/* 하단 여백 (너무 넓지 않게 적당히만 추가) */}
           <YStack height={60} />

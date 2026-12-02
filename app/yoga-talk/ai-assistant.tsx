@@ -32,6 +32,7 @@ import { shortDate } from "../../lib/utils/date";
 import { SendBodySummarySheet } from "../../components/record/SendBodySummarySheet";
 import { useStudentStudios } from "../../hooks/useStudentStudios";
 import { Button } from "../../components/ui/Button";
+import { RevealText } from "../../components/ui/RevealText";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "YogaAiAssistant">;
@@ -130,6 +131,8 @@ type Turn = {
   response?: YogaAskResponse;
   error?: string;
   rating?: 1 | -1;
+  /** 방금 받은 답이면 문장 단위로 떠오르게 보여 준다 (지난 대화는 바로 전부 보인다) */
+  fresh?: boolean;
 };
 
 function uuid(): string {
@@ -350,7 +353,7 @@ export default function YogaTalkAiAssistantScreen() {
       });
       setTurns((prev) => {
         const copy = [...prev];
-        copy[turnIndex] = { question: q, response: res };
+        copy[turnIndex] = { question: q, response: res, fresh: true };
         return copy;
       });
       // 매번 세션 목록 갱신 (마지막 활동 시간/카운트 업데이트)
@@ -507,9 +510,12 @@ export default function YogaTalkAiAssistantScreen() {
                         </Text>
                       </View>
                     ) : null}
-                    <Text style={styles.aText}>
-                      {stripMarkdown(t.response.answer)}
-                    </Text>
+                    <RevealText
+                      text={stripMarkdown(t.response.answer)}
+                      animate={!!t.fresh}
+                      style={styles.aText}
+                      onStep={() => scrollRef.current?.scrollToEnd({ animated: true })}
+                    />
                     {t.response.sources.length > 0 ? (
                       <View style={styles.sourceRow}>
                         <Ionicons

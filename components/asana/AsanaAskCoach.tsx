@@ -63,7 +63,6 @@ export function AsanaAskCoach({ asanaName }: Props) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.title}>이 동작이 궁금하다면</Text>
-      <Text style={styles.sub}>수련 코치가 내 수련 기록과 몸 상태를 함께 보고 답해요.</Text>
 
       <View style={styles.list}>
         {PRESETS.map((p) => (
@@ -86,36 +85,25 @@ export function AsanaAskCoach({ asanaName }: Props) {
         maxLength={200}
         returnKeyType="send"
         onSubmitEditing={askTyped}
-        containerStyle={{ marginTop: SPACING.md }}
+        containerStyle={{ marginTop: 6 }}
       />
-      <Button
-        title="코치에게 물어보기"
-        onPress={askTyped}
-        disabled={text.trim().length === 0}
-        fullWidth
-        style={{ marginTop: SPACING.sm }}
-      />
+      {text.trim().length > 0 ? (
+        <Button title="코치에게 물어보기" onPress={askTyped} fullWidth style={{ marginTop: SPACING.sm }} />
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: SPACING.xl },
-  title: { color: COLORS.text, fontSize: 18, fontFamily: FONT.sansBold },
-  sub: {
-    color: COLORS.textSecondary,
-    fontSize: 13,
-    fontFamily: FONT.sansRegular,
-    lineHeight: 19,
-    marginTop: 6,
-  },
-  list: { marginTop: SPACING.md, gap: SPACING.sm },
+  wrap: { marginBottom: SPACING.xxl },
+  title: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
+  list: { marginTop: SPACING.sm, gap: 6 },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: SPACING.sm,
     paddingHorizontal: SPACING.lg,
-    paddingVertical: 14,
+    paddingVertical: 11,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.surface,
     borderWidth: 1,

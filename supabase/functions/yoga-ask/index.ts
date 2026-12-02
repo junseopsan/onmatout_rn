@@ -30,6 +30,8 @@ const LLM_MODEL = "gpt-4o-mini";
 // 그 모델을 쓸 수 없으면(이름 변경, 권한 등) 기본 모델로 한 번 더 시도한다.
 const COACH_MODEL = Deno.env.get("COACH_MODEL") ?? "gpt-4.1";
 const MAX_TOKENS = 800;
+// 코치 답은 짧게 (3~5문장)
+const COACH_MAX_TOKENS = 450;
 const MATCH_THRESHOLD = 0.3;
 const MATCH_COUNT = 6;
 
@@ -79,7 +81,7 @@ const COACH_SYSTEM_PROMPT = `당신은 ONMATOUT 의 수련 코치입니다. 한�
 - 같은 부위의 불편이 여러 번 반복되면 선생님께 요가톡으로 물어보라고 권하세요.
 
 형식:
-- 짧은 단락 1~3개. 목록이 필요하면 최대 3개. 마케팅이나 과장, 이모지 금지.\n- 마크다운(**굵게**, # 제목)을 쓰지 말고 일반 글로만 쓰세요.
+- 답은 3~5문장으로 짧게. 가장 중요한 것 하나에 집중하고, 나머지는 사용자가 더 물으면 그때 말하세요. 목록은 꼭 필요할 때만 최대 3개.\n- 마케팅이나 과장, 이모지 금지.\n- 마크다운(**굵게**, # 제목)을 쓰지 말고 일반 글로만 쓰세요.
 - 본문에 [출처: ...] 같은 인용 표기를 넣지 마세요.`;
 
 const RECORD_COMMENT_PROMPT = `당신은 ONMATOUT 의 수련 코치입니다. 사용자가 방금 남긴 수련 기록(TODAY)과 그 전 기록(BEFORE)을 보고 한국어로 두 문장 이내의 짧은 한마디를 남기세요.
@@ -482,7 +484,7 @@ Deno.serve(async (req) => {
           ...history,
           { role: "user", content: question },
         ],
-        MAX_TOKENS,
+        COACH_MAX_TOKENS,
       );
       usedModel = coached.model;
       answer = plain(coached.text) + painNotice(pains);
