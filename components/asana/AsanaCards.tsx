@@ -9,6 +9,8 @@ import { supabase } from "../../lib/supabase";
 
 interface Props {
   asanaId: string;
+  /** 밝은 화면 위에 놓일 때 */
+  light?: boolean;
 }
 
 // 카드 이미지 비율 (1080 x 1350)
@@ -17,7 +19,7 @@ const GAP = 10;
 
 // 아사나 카드(앞면, 뒷면). 인스타그램에 게시된 카드가 있는 아사나에만 나타난다.
 // 누르면 크게 본다.
-export function AsanaCards({ asanaId }: Props) {
+export function AsanaCards({ asanaId, light = false }: Props) {
   const [zoom, setZoom] = useState<string | null>(null);
   const { data: urls } = useQuery({
     queryKey: ["asanaCardImages", asanaId],
@@ -36,7 +38,7 @@ export function AsanaCards({ asanaId }: Props) {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.title}>아사나 카드</Text>
+      <Text style={[styles.title, light && { color: "#6B6B6B" }]}>아사나 카드</Text>
       <View style={styles.row}>
         {urls.map((u) => (
           <Pressable key={u} onPress={() => setZoom(u)} style={({ pressed }) => pressed && { opacity: 0.85 }}>

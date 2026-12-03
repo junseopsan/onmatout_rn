@@ -28,7 +28,6 @@ import { FigureThemeSwitch } from "../../components/asana/FigureThemeSwitch";
 import { AsanaCoachSheet } from "../../components/asana/AsanaCoachSheet";
 import { AlertDialog } from "../../components/ui/AlertDialog";
 import { useAuth } from "../../hooks/useAuth";
-import { DetailHeader } from "../../components/ui/DetailHeader";
 import { COLORS } from "../../constants/Colors";
 import { CATEGORIES } from "../../constants/categories";
 import { useNotification } from "../../contexts/NotificationContext";
@@ -37,6 +36,7 @@ import { haptics } from "../../lib/haptics";
 import { RootStackParamList } from "../../navigation/types";
 import { getAsanaFullImageSource, getAsanaThumbnailSource } from "../../lib/asanaImages";
 import { ASANA_DETAIL_IMAGES } from "./detailImages";
+import { StatusBar } from "expo-status-bar";
 
 const { width: screenWidth } = Dimensions.get("window");
 const imageHeight = screenWidth * 0.85; // 화면 너비의 85% 높이로 증가
@@ -117,7 +117,11 @@ export default function AsanaDetailScreen() {
       return !prev;
     });
   };
-  const figureBg = lightFigure ? "#FFFFFF" : COLORS.background;
+  // 밝게 보기를 켜면 그림만이 아니라 이 화면 전체가 흰 바탕, 검은 글씨로 바뀐다
+  const pal = lightFigure
+    ? { bg: "#FFFFFF", text: "#111111", sub: "#6B6B6B", muted: "#9A9A9A" }
+    : { bg: COLORS.background, text: COLORS.text, sub: COLORS.textSecondary, muted: COLORS.textMuted };
+  const figureBg = pal.bg;
   const [coachOpen, setCoachOpen] = useState(false);
   const openCoach = () => {
     if (!isAuthenticated) {
@@ -270,14 +274,20 @@ export default function AsanaDetailScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: COLORS.background }}
+      style={{ flex: 1, backgroundColor: pal.bg }}
       edges={["top"]}
     >
-      <DetailHeader
-        title=""
-        serif={false}
-        onBack={() => navigation.goBack()}
-      />
+      <StatusBar style={lightFigure ? "dark" : "light"} />
+      <View style={{ height: 52, justifyContent: "center", paddingHorizontal: 12 }}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}
+          accessibilityLabel="뒤로"
+        >
+          <Ionicons name="chevron-back" size={26} color={pal.text} />
+        </TouchableOpacity>
+      </View>
       <ScrollView
         flex={1}
         showsVerticalScrollIndicator={false}
@@ -385,11 +395,11 @@ export default function AsanaDetailScreen() {
         </YStack>
 
         {/* 내용 영역 */}
-        <YStack padding="$6" backgroundColor={COLORS.background}>
+        <YStack padding="$6" backgroundColor={pal.bg}>
           <XStack alignItems="center" justifyContent="space-between" marginBottom="$3">
             <XStack alignItems="center" gap="$1" flex={1}>
-              <Ionicons name="copy-outline" size={12} color={COLORS.textMuted} />
-              <Text fontSize={12} color={COLORS.textMuted}>
+              <Ionicons name="copy-outline" size={12} color={pal.muted} />
+              <Text fontSize={12} color={pal.muted}>
                 이름이나 의미를 탭하면 복사돼요
               </Text>
             </XStack>
@@ -426,21 +436,21 @@ export default function AsanaDetailScreen() {
               <Text
                 fontSize={22}
                 fontWeight="800"
-                color="$text"
+                color={pal.text}
                 flex={1}
                 onPress={() => copyText(asana?.sanskrit_name_kr)}
                 pressStyle={{ opacity: 0.6 }}
               >
                 {asana?.sanskrit_name_kr || "아사나"}
               </Text>
-              <Text fontSize={14} fontWeight="700" color={COLORS.textSecondary}>
+              <Text fontSize={14} fontWeight="700" color={pal.sub}>
                 {getLevelText(asana?.level || "1")}
               </Text>
             </XStack>
 
             <Text
               fontSize={18}
-              color="$textSecondary"
+              color={pal.sub}
               fontStyle="italic"
               marginBottom="$4"
               onPress={() => copyText(asana?.sanskrit_name_en)}
@@ -456,12 +466,12 @@ export default function AsanaDetailScreen() {
                 <Text
                   fontSize={14}
                   fontWeight="600"
-                  color="$textSecondary"
+                  color={pal.sub}
                   marginBottom="$2"
                 >
                   카테고리
                 </Text>
-                <Text fontSize={16} color="$text" fontWeight="500">
+                <Text fontSize={16} color={pal.text} fontWeight="500">
                   {asana?.category_name_en &&
                   asana.category_name_en !== "nan" &&
                   asana.category_name_en !== "" &&
@@ -477,14 +487,14 @@ export default function AsanaDetailScreen() {
                   <Text
                     fontSize={14}
                     fontWeight="600"
-                    color="$textSecondary"
+                    color={pal.sub}
                     marginBottom="$2"
                   >
                     산스크리트어
                   </Text>
                   <Text
                     fontSize={20}
-                    color="$text"
+                    color={pal.text}
                     fontWeight="500"
                     onPress={() => copyText((asana as any).sanskrit_name)}
                     pressStyle={{ opacity: 0.6 }}
@@ -500,14 +510,14 @@ export default function AsanaDetailScreen() {
                   <Text
                     fontSize={14}
                     fontWeight="600"
-                    color="$textSecondary"
+                    color={pal.sub}
                     marginBottom="$2"
                   >
                     아사나 의미
                   </Text>
                   <Text
                     fontSize={16}
-                    color="$text"
+                    color={pal.text}
                     fontWeight="500"
                     onPress={() => copyText(asana.asana_meaning)}
                     pressStyle={{ opacity: 0.6 }}
@@ -520,10 +530,10 @@ export default function AsanaDetailScreen() {
           </YStack>
 
           {/* 내 카드: 이 아사나로 쓴 글, 오늘의 카드로 쓰기 */}
-          {asana?.id ? <AsanaMyCard asana={asana as any} /> : null}
+          {asana?.id ? <AsanaMyCard asana={asana as any} light={lightFigure} /> : null}
 
           {/* 아사나 카드 (인스타그램에 게시된 카드가 있는 아사나만) */}
-          {asana?.id ? <AsanaCards asanaId={asana.id} /> : null}
+          {asana?.id ? <AsanaCards asanaId={asana.id} light={lightFigure} /> : null}
 
           {/* 효과 */}
           {asana?.effect && (
@@ -531,12 +541,12 @@ export default function AsanaDetailScreen() {
               <Text
                 fontSize={20}
                 fontWeight="700"
-                color="$text"
+                color={pal.text}
                 marginBottom="$4"
               >
                 효과
               </Text>
-              <Text fontSize={16} color="$textSecondary" lineHeight={26}>
+              <Text fontSize={16} color={pal.sub} lineHeight={26}>
                 {asana.effect}
               </Text>
             </YStack>
