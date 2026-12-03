@@ -104,24 +104,45 @@ export default function AsanaDetailScreen() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const { isAuthenticated } = useAuth();
   // 그림 보기 방식 (어두운 배경 / 밝은 배경). 고른 값은 기기에 기억한다.
+  // lightFigure: 화면에 적용된 색. switchLight: 스위치 손잡이 위치 (누르는 즉시 움직인다)
   const [lightFigure, setLightFigure] = useState(false);
+  const [switchLight, setSwitchLight] = useState(false);
+  // 바탕색은 서서히 바뀌고(0 = 어두움, 1 = 밝음), 내용은 잠깐 흐려졌다가 새 색으로 다시 나타난다.
+  const themeAnim = useRef(new Animated.Value(0)).current;
+  const contentFade = useRef(new Animated.Value(1)).current;
+  const switching = useRef(false);
   useEffect(() => {
     AsyncStorage.getItem("asana.detail.lightFigure")
-      .then((v) => setLightFigure(v === "1"))
+      .then((v) => {
+        const on = v === "1";
+        setLightFigure(on);
+        setSwitchLight(on);
+        themeAnim.setValue(on ? 1 : 0);
+      })
       .catch(() => undefined);
-  }, []);
+  }, [themeAnim]);
   const toggleFigure = () => {
+    if (switching.current) return;
+    switching.current = true;
     haptics.select();
-    setLightFigure((prev) => {
-      AsyncStorage.setItem("asana.detail.lightFigure", prev ? "0" : "1").catch(() => undefined);
-      return !prev;
+    const next = !lightFigure;
+    setSwitchLight(next);
+    AsyncStorage.setItem("asana.detail.lightFigure", next ? "1" : "0").catch(() => undefined);
+    Animated.timing(themeAnim, { toValue: next ? 1 : 0, duration: 360, useNativeDriver: false }).start();
+    Animated.timing(contentFade, { toValue: 0, duration: 140, useNativeDriver: true }).start(() => {
+      setLightFigure(next);
+      Animated.timing(contentFade, { toValue: 1, duration: 220, useNativeDriver: true }).start(() => {
+        switching.current = false;
+      });
     });
   };
   // 밝게 보기를 켜면 그림만이 아니라 이 화면 전체가 흰 바탕, 검은 글씨로 바뀐다
   const pal = lightFigure
     ? { bg: "#FFFFFF", text: "#111111", sub: "#6B6B6B", muted: "#9A9A9A" }
     : { bg: COLORS.background, text: COLORS.text, sub: COLORS.textSecondary, muted: COLORS.textMuted };
-  const figureBg = pal.bg;
+  // 바탕은 맨 바깥의 움직이는 색이 맡으므로 안쪽 영역은 투명하게 둔다
+  const figureBg = "transparent";
+  const animatedBg = themeAnim.interpolate({ inputRange: [0, 1], outputRange: [COLORS.background, "#FFFFFF"] });
   const [coachOpen, setCoachOpen] = useState(false);
   const openCoach = () => {
     if (!isAuthenticated) {
@@ -273,21 +294,37 @@ export default function AsanaDetailScreen() {
   }
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: pal.bg }}
-      edges={["top"]}
-    >
-      <StatusBar style={lightFigure ? "dark" : "light"} />
-      <View style={{ height: 52, justifyContent: "center", paddingHorizontal: 12 }}>
+    <Animated.View style={{ flex: 1, backgroundColor: animatedBg }}>
+    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+      <StatusBar style={switchLight ? "dark" : "light"} />
+      {/* 위쪽 줄: 뒤로 가기와 배경 스위치. 스크롤해도 제자리에 있다 */}
+      <View
+        style={{
+          height: 52,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingLeft: 12,
+          paddingRight: 16,
+        }}
+      >
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}
           accessibilityLabel="뒤로"
         >
-          <Ionicons name="chevron-back" size={26} color={pal.text} />
+          {/* 화살표 색도 바탕과 함께 서서히 바뀌도록 두 장을 겹쳐 둔다 */}
+          <Animated.View style={{ position: "absolute", opacity: themeAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }}>
+            <Ionicons name="chevron-back" size={26} color={COLORS.text} />
+          </Animated.View>
+          <Animated.View style={{ opacity: themeAnim }}>
+            <Ionicons name="chevron-back" size={26} color="#111111" />
+          </Animated.View>
         </TouchableOpacity>
+        <FigureThemeSwitch light={switchLight} onToggle={toggleFigure} />
       </View>
+      <Animated.View style={{ flex: 1, opacity: contentFade }}>
       <ScrollView
         flex={1}
         showsVerticalScrollIndicator={false}
@@ -388,14 +425,10 @@ export default function AsanaDetailScreen() {
               />
             </YStack>
           )}
-          {/* 그림 보기 전환: 어두운 배경에 밝은 선, 또는 밝은 배경에 검은 선 */}
-          <View style={{ position: "absolute", top: 12, right: 16 }}>
-            <FigureThemeSwitch light={lightFigure} onToggle={toggleFigure} />
-          </View>
         </YStack>
 
         {/* 내용 영역 */}
-        <YStack padding="$6" backgroundColor={pal.bg}>
+        <YStack padding="$6" backgroundColor="transparent">
           <XStack alignItems="center" justifyContent="space-between" marginBottom="$3">
             <XStack alignItems="center" gap="$1" flex={1}>
               <Ionicons name="copy-outline" size={12} color={pal.muted} />
@@ -556,6 +589,7 @@ export default function AsanaDetailScreen() {
           <YStack height={60} />
         </YStack>
       </ScrollView>
+      </Animated.View>
       {asana?.sanskrit_name_kr ? (
         <AsanaCoachSheet
           visible={coachOpen}
@@ -564,5 +598,6 @@ export default function AsanaDetailScreen() {
         />
       ) : null}
     </SafeAreaView>
+    </Animated.View>
   );
 }
