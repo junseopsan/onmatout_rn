@@ -2,7 +2,6 @@ import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -22,6 +21,7 @@ import { SPACING } from "../../constants/Design";
 import { teacherApi } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
 import { FONT } from "../../constants/Typography";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherMemberEdit">;
@@ -133,7 +133,7 @@ export default function TeacherMemberEditScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.safe}>
-        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 80 }} />
+        <LoadingDots style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }

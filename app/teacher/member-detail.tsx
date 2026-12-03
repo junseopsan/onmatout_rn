@@ -3,7 +3,6 @@ import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect, useState, useRef } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Platform,
   RefreshControl,
@@ -35,6 +34,7 @@ import { RootStackParamList } from "../../navigation/types";
 import type {
   StudentProfile,
 } from "../../types/teacher";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherMemberDetail">;
@@ -295,7 +295,7 @@ export default function TeacherMemberDetailScreen() {
           title="수련생"
           serif={false}
         />
-        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 80 }} />
+        <LoadingDots style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }

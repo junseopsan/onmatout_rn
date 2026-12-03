@@ -4,7 +4,6 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Dimensions,
   FlatList,
@@ -37,6 +36,7 @@ import { teacherApi } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
 import type { AsanaCategory } from "../../types/asana";
 import { FONT } from "../../constants/Typography";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherRoutineCreate">;
@@ -460,7 +460,7 @@ export default function TeacherRoutineCreateScreen() {
       {/* Carousel */}
       <View style={styles.carouselWrap}>
         {isLoading ? (
-          <ActivityIndicator color={COLORS.accent} />
+          <LoadingDots />
         ) : filtered.length === 0 ? (
           <View style={styles.noResults}>
             <Ionicons name="search" size={28} color={COLORS.textMuted} />

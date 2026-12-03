@@ -33,6 +33,7 @@ import { CardProgress } from "../../components/record/CardProgress";
 import { CardWall } from "../../components/record/CardWall";
 import { Chip } from "../../components/ui/Chip";
 import { collectCards, openCardDates } from "../../lib/cards";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 export default function ProfileScreen() {
   const collapsing = useCollapsingTop(true);
@@ -283,9 +284,7 @@ export default function ProfileScreen() {
 
           {isLoading ? (
             <View style={styles.emptyRecordsContainer}>
-              <Text style={styles.emptyRecordsText}>
-                수련 기록을 불러오는 중...
-              </Text>
+              <LoadingDots />
             </View>
           ) : recordsToList.length === 0 ? (
             <View style={styles.emptyRecordsContainer}>

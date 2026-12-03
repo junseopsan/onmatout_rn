@@ -37,6 +37,7 @@ import type {
   StudentProfile,
 } from "../../types/teacher";
 import { SequenceGrid } from "../../components/routine/SequenceGrid";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -155,7 +156,7 @@ export default function TeacherRoutineDetailScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <DetailHeader onBack={() => navigation.goBack()} title="시퀀스" serif={false} />
-        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 80 }} />
+        <LoadingDots style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -434,7 +435,7 @@ function ShareSheet({
       </Text>
 
       {loading ? (
-        <ActivityIndicator color={COLORS.accent} style={{ marginVertical: SPACING.xl }} />
+        <LoadingDots style={{ marginVertical: SPACING.xl }} />
       ) : (
         <>
           {students.length > 0 ? (

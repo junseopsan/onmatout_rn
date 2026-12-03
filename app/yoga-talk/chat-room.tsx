@@ -10,7 +10,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import {
   AppState,
-  ActivityIndicator,
   Alert,
   FlatList,
   KeyboardAvoidingView,
@@ -34,6 +33,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { chatApi, type ChatMessage, type ChatRoom } from "../../lib/api/chat";
 import { notifyYogaTalkRead } from "../../stores/yogaTalkBadgeStore";
 import { RootStackParamList } from "../../navigation/types";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "ChatRoom">;
@@ -319,8 +319,7 @@ export default function ChatRoomScreen() {
         {loading ? (
           // 로딩 중에도 flex:1 영역을 차지해 입력창이 항상 하단에 고정되게 한다.
           <View style={styles.loadingArea}>
-            <ActivityIndicator color={COLORS.accent} />
-            <Text style={styles.loadingText}>대화를 불러오는 중…</Text>
+            <LoadingDots />
           </View>
         ) : messages.length === 0 ? (
           <EmptyState

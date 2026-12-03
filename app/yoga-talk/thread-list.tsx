@@ -52,6 +52,7 @@ import { supabase } from "../../lib/supabase";
 import { RootStackParamList } from "../../navigation/types";
 import { timeAgo } from "../../lib/utils/date";
 import { StudioSwitcher } from "../../components/teacher/StudioSwitcher";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Filter =
@@ -814,7 +815,7 @@ export default function YogaTalkThreadListScreen() {
           <PageHeader eyebrowSlot={isTeacher ? <StudioSwitcher /> : undefined} trailingSlot={headerActions} />
           {filterBar}
         </CollapsingTop>
-        <ActivityIndicator color={COLORS.accent} style={{ marginTop: collapsing.topH + 80 }} />
+        <LoadingDots style={{ marginTop: collapsing.topH + 80 }} />
       </View>
     );
   }

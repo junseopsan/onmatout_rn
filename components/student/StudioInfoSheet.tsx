@@ -15,6 +15,7 @@ import { RADIUS, SPACING } from "../../constants/Design";
 import { studentBookingApi, type StudioFullInfo } from "../../lib/api/studentBooking";
 import { haptics } from "../../lib/haptics";
 import { Sheet } from "../ui/Sheet";
+import { LoadingDots } from "../ui/LoadingDots";
 
 interface Props {
   studioId: string | null;
@@ -88,12 +89,12 @@ export function StudioInfoSheet({ studioId, studioName, visible, onClose }: Prop
     <Sheet visible={visible} onClose={onClose} title={studio?.name ?? studioName ?? "요가원"} heightPct={0.75}>
       {studio ? (
         <StudioInfoBody studio={studio} />
-      ) : (
-        <View style={styles.emptyWrap}>
-          <Text style={styles.empty}>
-            {failed ? "요가원 정보를 불러오지 못했어요." : "불러오는 중이에요."}
-          </Text>
-        </View>
+      ) : failed ? (
+          <View style={styles.emptyWrap}>
+            <Text style={styles.empty}>요가원 정보를 불러오지 못했어요.</Text>
+          </View>
+        ) : (
+          <LoadingDots style={{ marginVertical: 32 }} />
       )}
     </Sheet>
   );

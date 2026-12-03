@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { FONT } from "../../constants/Typography";
@@ -9,6 +9,7 @@ import { haptics } from "../../lib/haptics";
 import { PillInput } from "../ui/PillInput";
 import { RevealText } from "../ui/RevealText";
 import { Sheet } from "../ui/Sheet";
+import { LoadingDots } from "../ui/LoadingDots";
 
 interface Props {
   visible: boolean;
@@ -146,7 +147,7 @@ export function AsanaCoachSheet({ visible, onClose, asanaName }: Props) {
             ) : t.failed ? (
               <Text style={styles.failText}>답을 받지 못했어요. 잠시 후 다시 물어봐 주세요.</Text>
             ) : (
-              <ActivityIndicator color={COLORS.accent} style={styles.spinner} />
+              <LoadingDots style={styles.spinner} />
             )}
           </View>
         ))}

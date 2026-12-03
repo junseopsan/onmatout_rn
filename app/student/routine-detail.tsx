@@ -26,6 +26,7 @@ import { teacherApi } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
 import type { Routine, RoutineItem } from "../../types/teacher";
 import { SequenceGrid } from "../../components/routine/SequenceGrid";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -136,7 +137,7 @@ export default function StudentRoutineDetailScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <DetailHeader onBack={() => navigation.goBack()} title="시퀀스" serif={false} />
-        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 80 }} />
+        <LoadingDots style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }

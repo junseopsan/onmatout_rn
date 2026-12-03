@@ -9,7 +9,6 @@ import React, {
   useState,
 } from "react";
 import {
-  ActivityIndicator,
   Animated,
   AppState,
   Dimensions,
@@ -37,6 +36,7 @@ import { RootStackParamList } from "../../navigation/types";
 import { getAsanaFullImageSource, getAsanaThumbnailSource } from "../../lib/asanaImages";
 import { ASANA_DETAIL_IMAGES } from "./detailImages";
 import { StatusBar } from "expo-status-bar";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 const { width: screenWidth } = Dimensions.get("window");
 const imageHeight = screenWidth * 0.85; // 화면 너비의 85% 높이로 증가
@@ -251,10 +251,7 @@ export default function AsanaDetailScreen() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }}>
         <YStack flex={1} justifyContent="center" alignItems="center">
-          <ActivityIndicator size="large" color={COLORS.textSecondary} />
-          <Text fontSize={16} color="$textSecondary" marginTop="$3">
-            아사나 정보를 불러오는 중...
-          </Text>
+          <LoadingDots />
         </YStack>
       </SafeAreaView>
     );

@@ -12,6 +12,7 @@ import { haptics } from "../../lib/haptics";
 import { Button } from "../ui/Button";
 import { PillInput } from "../ui/PillInput";
 import { Sheet } from "../ui/Sheet";
+import { LoadingDots } from "../ui/LoadingDots";
 
 interface Props {
   visible: boolean;
@@ -82,7 +83,7 @@ export function SendBodySummarySheet({ visible, onClose, onSent }: Props) {
       }
     >
       {isLoading ? (
-        <Text style={styles.muted}>기록을 불러오는 중이에요.</Text>
+        <LoadingDots style={{ marginVertical: 24 }} />
       ) : empty ? (
         <Text style={styles.muted}>
           최근 2주 동안 남긴 수련 기록이 없어요. 수련을 기록하고 몸 상태를 체크하면 여기에서 정리해 보낼 수 있어요.

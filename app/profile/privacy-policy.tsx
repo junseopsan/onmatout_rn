@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,6 +9,7 @@ import { COLORS } from "../../constants/Colors";
 import { LegalMarkdown } from "../../components/LegalMarkdown";
 import { legalAPI } from "../../lib/api/legal";
 import { FONT } from "../../constants/Typography";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 // 개인정보처리방침 — legal_documents(doc_key=privacy_policy)에서 조회.
 // 소스 하드코딩을 제거하고 서버 최신 문구를 렌더한다(BO에서 편집).
@@ -33,7 +33,7 @@ export default function PrivacyPolicyScreen() {
     <View style={styles.container}>
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {loading ? (
-          <ActivityIndicator color={COLORS.accent} style={styles.loading} />
+          <LoadingDots style={styles.loading} />
         ) : body ? (
           <LegalMarkdown body={body} />
         ) : (

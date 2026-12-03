@@ -3,7 +3,6 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   RefreshControl,
@@ -28,6 +27,7 @@ import {
 import { RootStackParamList } from "../navigation/types";
 import { timeAgo } from "../lib/utils/date";
 import { FONT } from "../constants/Typography";
+import { LoadingDots } from "../components/ui/LoadingDots";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -145,7 +145,7 @@ export default function NotificationsScreen() {
       />
 
       {loading ? (
-        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 60 }} />
+        <LoadingDots style={{ marginTop: 60 }} />
       ) : items.length === 0 ? (
         <EmptyState
           icon="🔔"

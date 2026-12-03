@@ -1,5 +1,6 @@
 import React from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { LoadingDots } from "./LoadingDots";
 import { COLORS } from "../../constants/Colors";
 import { FONT } from "../../constants/Typography";
 
@@ -31,7 +32,7 @@ export const Loading: React.FC<LoadingProps> = ({
 
   return (
     <View style={containerStyle}>
-      <ActivityIndicator size={size} color={color} />
+      <LoadingDots size={size === "small" ? 5 : 7} color={color} />
       {text && (
         <Text
           style={{

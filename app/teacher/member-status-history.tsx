@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StudentStatusSheet } from "../../components/teacher/StudentStatusSheet";
 import { DetailHeader } from "../../components/ui/DetailHeader";
@@ -13,6 +13,7 @@ import { SPACING } from "../../constants/Design";
 import { teacherApi, type StudentStatusHistory } from "../../lib/api/teacher";
 import { RootStackParamList } from "../../navigation/types";
 import { FONT } from "../../constants/Typography";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherMemberStatusHistory">;
@@ -163,7 +164,7 @@ export default function TeacherMemberStatusHistoryScreen() {
       />
 
       {loading ? (
-        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 60 }} />
+        <LoadingDots style={{ marginTop: 60 }} />
       ) : rows.length === 0 ? (
         <EmptyState
           icon="🗓️"

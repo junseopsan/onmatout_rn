@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   imageFallbackText: { color: "#7B6F65", fontSize: 32, fontFamily: FONT.sansRegular },
-  footer: { alignItems: "center", paddingTop: 10 },
+  footer: { alignItems: "center", paddingTop: 6 },
   name: {
     color: "#2D2421",
     fontSize: 15,
@@ -220,9 +220,9 @@ const styles = StyleSheet.create({
   },
   sub: {
     color: "#7B6F65",
-    fontSize: 10,
-    marginTop: 4,
-    letterSpacing: 1.1,
+    fontSize: 9,
+    marginTop: 2,
+    letterSpacing: 0.7,
     textTransform: "uppercase",
     fontFamily: FONT.sansSemiBold,
     textAlign: "center",

@@ -3,7 +3,6 @@ import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   AppState,
   FlatList,
@@ -36,6 +35,7 @@ import {
 import { supabase } from "../../lib/supabase";
 import { RootStackParamList } from "../../navigation/types";
 import { notifyYogaTalkRead } from "../../stores/yogaTalkBadgeStore";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "YogaTalkThread">;
@@ -451,7 +451,7 @@ export default function YogaTalkThreadScreen() {
           serif={false}
           title={headerName ?? "대화"}
         />
-        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 80 }} />
+        <LoadingDots style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -621,7 +621,7 @@ export default function YogaTalkThreadScreen() {
         }}
       >
         {topicsLoading && topicThreads.length === 0 ? (
-          <ActivityIndicator color={COLORS.accent} style={{ marginTop: 24 }} />
+          <LoadingDots style={{ marginTop: 24 }} />
         ) : topicThreads.length === 0 ? (
           <Text style={styles.sheetEmpty}>아직 대화가 없어요.</Text>
         ) : (

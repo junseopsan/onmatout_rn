@@ -3,7 +3,6 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback } from "react";
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -19,6 +18,7 @@ import { RADIUS, SPACING } from "../../constants/Design";
 import { FONT, TEXT } from "../../constants/Typography";
 import { usePivotStudios } from "../../hooks/usePivotStudios";
 import { RootStackParamList } from "../../navigation/types";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -46,7 +46,7 @@ export default function TeacherStudioListScreen() {
       />
 
       {loading && studios.length === 0 ? (
-        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 60 }} />
+        <LoadingDots style={{ marginTop: 60 }} />
       ) : studios.length === 0 ? (
         <EmptyState
           icon="🏠"

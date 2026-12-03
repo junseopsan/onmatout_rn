@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar } from "../../components/ui/Avatar";
 import { Button } from "../../components/ui/Button";
@@ -17,6 +17,7 @@ import { invitesApi, type InviteCandidate } from "../../lib/api/invites";
 import { haptics } from "../../lib/haptics";
 import { getCurrentCoords } from "../../lib/location";
 import { RootStackParamList } from "../../navigation/types";
+import { LoadingDots } from "../../components/ui/LoadingDots";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -160,7 +161,7 @@ export default function TeacherInviteUsersScreen() {
           <View style={styles.section}>
             <SectionLabel>검색 결과</SectionLabel>
             {searching && results.length === 0 ? (
-              <ActivityIndicator color={COLORS.accent} style={styles.spinner} />
+              <LoadingDots style={styles.spinner} />
             ) : searchError ? (
               <Text style={styles.empty}>검색하지 못했어요. 잠시 후 다시 시도해 주세요.</Text>
             ) : results.length === 0 ? (
@@ -176,7 +177,7 @@ export default function TeacherInviteUsersScreen() {
         <View style={styles.section}>
           <SectionLabel>근처에서 찾기</SectionLabel>
           {nearbyState === "loading" ? (
-            <ActivityIndicator color={COLORS.accent} style={styles.spinner} />
+            <LoadingDots style={styles.spinner} />
           ) : nearby === null ? (
             <>
               <Text style={styles.empty}>
