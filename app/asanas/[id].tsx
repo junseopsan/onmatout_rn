@@ -394,7 +394,11 @@ export default function AsanaDetailScreen() {
               backgroundColor: lightFigure ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.10)",
             }}
           >
-            <Ionicons name="contrast-outline" size={18} color={lightFigure ? "#111111" : COLORS.text} />
+            <Ionicons
+              name={lightFigure ? "moon-outline" : "sunny-outline"}
+              size={18}
+              color={lightFigure ? "#111111" : COLORS.text}
+            />
           </TouchableOpacity>
         </YStack>
 
