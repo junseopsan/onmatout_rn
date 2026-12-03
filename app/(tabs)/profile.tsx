@@ -18,7 +18,6 @@ import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import DatePickerModal from "../../components/DatePickerModal";
 import SimpleRecordCard from "../../components/SimpleRecordCard";
 import StoryShareModal from "../../components/StoryShareModal";
-import { FabButton } from "../../components/ui/FabButton";
 import { MyStudioCard } from "../../components/student/MyStudioCard";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
@@ -32,6 +31,7 @@ import { CardProgress } from "../../components/record/CardProgress";
 import { CardWall } from "../../components/record/CardWall";
 import { collectCards, openCardDates } from "../../lib/cards";
 import { LoadingDots } from "../../components/ui/LoadingDots";
+import { AddRecordMenu } from "../../components/record/AddRecordMenu";
 
 export default function ProfileScreen() {
   const collapsing = useCollapsingTop(true);
@@ -150,6 +150,11 @@ export default function ProfileScreen() {
       {/* 헤더 - 우측 액션만. 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
       <View style={styles.header}>
+        {/* 새로 쓰기: 카드 또는 기록 */}
+        <AddRecordMenu
+          canWriteCard={canWriteCard}
+          onPick={(mode) => navigation.navigate("NewRecord", { mode })}
+        />
         <MyStudioCard />
         <View style={styles.headerButtons}>
           <NotificationBell />
@@ -310,7 +315,7 @@ export default function ProfileScreen() {
             cards.length === 0 ? (
               <View style={styles.emptyRecordsContainer}>
                 <Text style={styles.emptyRecordsText}>
-                  아직 모은 카드가 없어요.{"\n"}오늘의 카드를 한 장 골라 글을 써 보세요.
+                  아직 모은 카드가 없어요.{"\n"}왼쪽 위 + 에서 카드를 골라 글을 써 보세요.
                 </Text>
               </View>
             ) : (
@@ -359,13 +364,6 @@ export default function ProfileScreen() {
         }}
       />
 
-      {canWriteCard ? (
-        <FabButton
-          label="오늘의 카드"
-          onPress={() => navigation.navigate("NewRecord")}
-          style={styles.fab}
-        />
-      ) : null}
     </View>
   );
 }

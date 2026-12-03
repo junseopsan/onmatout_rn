@@ -31,7 +31,9 @@ import { storageAPI } from "../../lib/api/storage";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { RecordFormData } from "../../types/record";
-import { kstToday } from "../../lib/utils/date";
+import { kstToday, pickedDateString } from "../../lib/utils/date";
+import SimpleDatePicker from "../../components/SimpleDatePicker";
+import { useNotification } from "../../contexts/NotificationContext";
 import { CardCollectOverlay, type CollectedInfo } from "../../components/record/CardCollectOverlay";
 import { Chip } from "../../components/ui/Chip";
 import { useAllRecords } from "../../hooks/useDashboard";
@@ -53,10 +55,14 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const route = useRoute<RouteProp<RootStackParamList, "NewRecord">>();
-  // 오늘의 카드: 하루에 한 장. 이 아사나에 대한 글을 쓰면 카드가 모인다.
-  const [cardAsana, setCardAsana] = useState<Asana | null>(
-    (route.params?.cardAsana as Asana | undefined) ?? null,
-  );
+  // 두 가지로 쓴다.
+  //  - card:   오늘의 카드. 아사나 한 장을 고르고 그 아사나에 대한 생각을 쓴다. 하루에 한 장.
+  //  - record: 오늘의 기록. 수련한 아사나 여러 개와 메모. 날짜는 자유롭고 카드로 세지 않는다.
+  const mode: "card" | "record" = route.params?.mode ?? "card";
+  const isCard = mode === "card";
+  const [recordDate, setRecordDate] = useState(new Date());
+  const { showSnackbar } = useNotification();
+  const [cardAsana, setCardAsana] = useState<Asana | null>(null);
   const [cardPickerVisible, setCardPickerVisible] = useState(false);
   const [collected, setCollected] = useState<CollectedInfo | null>(null);
   // 카드를 쓸 수 있는 날은 오늘과 어제 중 아직 비어 있는 날
@@ -132,7 +138,43 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
     navigation.goBack();
   };
 
-  // 기록 저장
+  // 오늘의 기록 저장 (카드 없이)
+  const saveRecordOnly = async () => {
+    if (selectedAsanas.length === 0) {
+      Alert.alert("알림", "수련한 아사나를 1개 이상 골라 주세요.");
+      return;
+    }
+    try {
+      setLoading(true);
+      const fallbackTitle =
+        selectedAsanas.length === 1
+          ? selectedAsanas[0].sanskrit_name_kr
+          : `${selectedAsanas[0].sanskrit_name_kr} 외 ${selectedAsanas.length - 1}개`;
+      const result = await recordsAPI.createRecord(
+        {
+          title: memo.trim() || fallbackTitle,
+          asanas: selectedAsanas.map((a) => a.id),
+          memo: memo.trim(),
+          photos,
+          date: pickedDateString(recordDate),
+        },
+        user?.id,
+      );
+      if (result.success) {
+        queryClient.invalidateQueries({ queryKey: ["allRecords"] });
+        showSnackbar("수련 기록을 저장했어요.", "success");
+        handleClose();
+      } else {
+        Alert.alert("오류", result.message || "기록 저장에 실패했습니다.");
+      }
+    } catch {
+      Alert.alert("오류", "기록 저장 중 오류가 발생했습니다.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 저장
   const handleSave = async () => {
     // 로그인 체크
     if (!isAuthenticated) {
@@ -140,6 +182,11 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         () => navigation.navigate("Auth" as never),
         () => {} // 취소 시 아무것도 하지 않음
       );
+      return;
+    }
+
+    if (!isCard) {
+      await saveRecordOnly();
       return;
     }
 
@@ -159,14 +206,12 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
     try {
       setLoading(true);
 
-      // 카드가 맨 앞, 함께 수련한 아사나가 그 뒤 (카드와 겹치는 것은 뺀다)
-      const others = selectedAsanas.filter((a) => a.id !== cardAsana.id);
       const fallbackTitle = cardAsana.sanskrit_name_kr;
       const isNewCard = !collectedIds.has(cardAsana.id);
 
       const recordData: RecordFormData = {
         title: memo.trim() || fallbackTitle,
-        asanas: [cardAsana.id, ...others.map((asana) => asana.id)],
+        asanas: [cardAsana.id],
         card_asana_id: cardAsana.id,
         memo: memo.trim(),
         photos,
@@ -215,13 +260,15 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <DetailHeader title="오늘의 수련" serif={false} onBack={handleClose} />
+      <DetailHeader title={isCard ? "오늘의 카드" : "오늘의 기록"} serif={false} onBack={handleClose} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
       >
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+          {isCard ? (
+            <>
           {/* 오늘의 카드 (필수): 하루에 한 장 */}
         <View style={styles.section}>
           <SectionLabel>오늘의 카드</SectionLabel>
@@ -310,22 +357,51 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
           </Text>
         </View>
 
-        {/* 함께 수련한 아사나 (선택) */}
-        <View style={styles.section}>
-          <SectionLabel>함께 수련한 아사나 (선택)</SectionLabel>
-          <Button
-            title="+ 아사나"
-            size="small"
-            variant="secondary"
-            onPress={() => setSearchModalVisible(true)}
-            style={{ alignSelf: "flex-start" }}
-          />
-          {selectedAsanas.length > 0 && (
-            <View style={styles.selectedAsanas}>
-              <SelectedAsanaList asanas={selectedAsanas} onRemove={handleAsanaRemove} />
-            </View>
+            </>
+          ) : (
+            <>
+              {/* 수련 날짜 */}
+              <View style={styles.section}>
+                <SectionLabel>수련 날짜</SectionLabel>
+                <SimpleDatePicker selectedDate={recordDate} onDateChange={setRecordDate} />
+              </View>
+
+              {/* 수련한 아사나 (필수) */}
+              <View style={styles.section}>
+                <SectionLabel>수련한 아사나</SectionLabel>
+                <Button
+                  title="+ 아사나"
+                  size="medium"
+                  onPress={() => setSearchModalVisible(true)}
+                  style={{ alignSelf: "flex-start" }}
+                />
+                <Text style={styles.asanaCountText}>
+                  수련한 자세를 추가하세요 ({selectedAsanas.length}/20)
+                </Text>
+                {selectedAsanas.length > 0 && (
+                  <View style={styles.selectedAsanas}>
+                    <SelectedAsanaList asanas={selectedAsanas} onRemove={handleAsanaRemove} />
+                  </View>
+                )}
+              </View>
+
+              {/* 메모 (선택) */}
+              <View style={styles.section}>
+                <SectionLabel>메모 (선택)</SectionLabel>
+                <TextInput
+                  style={styles.memoInput}
+                  placeholder="오늘 수련에서 느낀 점을 자유롭게 적어 보세요."
+                  placeholderTextColor={COLORS.textMuted}
+                  value={memo}
+                  onChangeText={setMemo}
+                  multiline
+                  maxLength={500}
+                  textAlignVertical="top"
+                />
+                <Text style={styles.characterCount}>{memo.length}/500</Text>
+              </View>
+            </>
           )}
-        </View>
 
         {/* 사진 첨부 (선택) */}
         <View style={styles.section}>
@@ -369,7 +445,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         {/* 저장 버튼 */}
         <View style={styles.bottomActions}>
           <Button
-            title="카드 모으기"
+            title={isCard ? "카드 모으기" : "저장"}
             size="large"
             loading={loading}
             disabled={selectedAsanas.length === 0}

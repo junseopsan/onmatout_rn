@@ -35,8 +35,8 @@ export type RootStackParamList = {
   StudentRoutineList: undefined;
   StudentRoutineDetail: { routineId: string };
   Asanas: undefined;
-  // cardAsana: 카드를 미리 골라 둔 채로 열 때
-  NewRecord: { cardAsana?: { id: string; sanskrit_name_kr: string; sanskrit_name_en?: string; image_number?: string | null; category_name_en?: string | null } } | undefined;
+  // mode: "card" 는 오늘의 카드(하루 한 장, 그 아사나에 대한 생각), "record" 는 오늘의 기록(여러 아사나, 날짜 자유)
+  NewRecord: { mode?: "card" | "record" } | undefined;
   RecordDetail: { record: any };
   EditRecord: { record: any };
   Settings: undefined;
