@@ -36,7 +36,7 @@ export function AddRecordMenu({ canWriteCard, onPick }: Props) {
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         accessibilityLabel="새로 쓰기"
       >
-        <Ionicons name="add" size={22} color={COLORS.white} />
+        <Ionicons name="add" size={28} color={COLORS.text} />
       </TouchableOpacity>
 
       <Modal visible={!!pos} transparent animationType="fade" onRequestClose={() => setPos(null)}>
@@ -79,12 +79,11 @@ export function AddRecordMenu({ canWriteCard, onPick }: Props) {
 
 const styles = StyleSheet.create({
   btn: {
-    width: 36,
+    width: 32,
     height: 36,
-    borderRadius: 18,
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "center",
-    backgroundColor: COLORS.primary,
+    marginLeft: -4,
   },
   menu: {
     position: "absolute",

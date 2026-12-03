@@ -53,7 +53,12 @@ export default function TabNavigator() {
             } else if (route.name === "Routines") {
               iconName = focused ? "list" : "list-outline";
             } else if (route.name === "Profile") {
-              iconName = focused ? "moon" : "moon-outline";
+              // 낮(6시~18시)에는 해, 그 밖에는 달. 기기 시각 기준.
+              const hour = new Date().getHours();
+              const day = hour >= 6 && hour < 18;
+              iconName = day
+                ? focused ? "sunny" : "sunny-outline"
+                : focused ? "moon" : "moon-outline";
             } else {
               iconName = "help-outline";
             }

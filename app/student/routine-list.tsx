@@ -16,7 +16,6 @@ import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import { RoutineCard } from "../../components/routine/RoutineCard";
 import { AlertDialog } from "../../components/ui/AlertDialog";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { FabButton } from "../../components/ui/FabButton";
 import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
@@ -92,6 +91,30 @@ export default function StudentRoutineListScreen() {
     <View style={styles.safe}>
       {/* 헤더와 탭 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
+      {/* 머리줄: 왼쪽 + 는 새 시퀀스 (수련 탭의 + 와 같은 자리) */}
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.addBtn}
+          onPress={handleCreate}
+          activeOpacity={0.7}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityLabel="새 시퀀스"
+        >
+          <Ionicons name="add" size={28} color={COLORS.text} />
+        </TouchableOpacity>
+        <View style={{ flex: 1 }} />
+        {isTeacher ? (
+          <TouchableOpacity
+            style={styles.manageLink}
+            onPress={() => navigation.navigate("TeacherRoutineList")}
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Text style={styles.manageText}>공유 관리</Text>
+            <Ionicons name="chevron-forward" size={14} color={COLORS.textSecondary} />
+          </TouchableOpacity>
+        ) : null}
+      </View>
       <View style={styles.tabsRow}>
         <SegmentTab
           label="전체"
@@ -110,18 +133,6 @@ export default function StudentRoutineListScreen() {
             setTab("shared");
           }}
         />
-        <View style={{ flex: 1 }} />
-        {isTeacher ? (
-          <TouchableOpacity
-            style={styles.manageLink}
-            onPress={() => navigation.navigate("TeacherRoutineList")}
-            activeOpacity={0.7}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Text style={styles.manageText}>공유 관리</Text>
-            <Ionicons name="chevron-forward" size={14} color={COLORS.textSecondary} />
-          </TouchableOpacity>
-        ) : null}
       </View>
       </CollapsingTop>
 
@@ -181,12 +192,6 @@ export default function StudentRoutineListScreen() {
           ))}
         </Reanimated.ScrollView>
       )}
-
-      <FabButton
-        label="새 시퀀스"
-        onPress={handleCreate}
-        style={styles.fab}
-      />
     </View>
   );
 }
@@ -215,12 +220,14 @@ function SegmentTab({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  fab: {
-    position: "absolute",
-    right: SPACING.lg,
-    bottom: TAB_BAR_HEIGHT + SPACING.md,
-    opacity: 0.94,
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.gutter,
+    paddingTop: SPACING.sm,
+    height: 36 + SPACING.sm,
   },
+  addBtn: { width: 32, height: 36, alignItems: "flex-start", justifyContent: "center", marginLeft: -4 },
   tabsRow: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -238,7 +245,7 @@ const styles = StyleSheet.create({
   segmentCount: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sans },
   segmentUnderline: { height: 2, alignSelf: "stretch", borderRadius: 1, backgroundColor: "transparent" },
   segmentUnderlineActive: { backgroundColor: COLORS.text },
-  manageLink: { flexDirection: "row", alignItems: "center", gap: 2, paddingBottom: 12 },
+  manageLink: { flexDirection: "row", alignItems: "center", gap: 2 },
   manageText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
-  list: { paddingHorizontal: SPACING.gutter, paddingBottom: TAB_BAR_HEIGHT + 96 },
+  list: { paddingHorizontal: SPACING.gutter, paddingBottom: TAB_BAR_HEIGHT + 32 },
 });
