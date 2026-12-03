@@ -42,11 +42,11 @@ export function SessionRow({
         <Ionicons
           name={iconName}
           size={14}
-          color={active ? COLORS.primary : COLORS.textSecondary}
+          color={active ? COLORS.accent : COLORS.textSecondary}
         />
         <View style={{ flex: 1 }}>
           <Text
-            style={[styles.title, active && { color: COLORS.primary }]}
+            style={[styles.title, active && { color: COLORS.accent }]}
             numberOfLines={1}
           >
             {title}
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   rowActive: {
-    backgroundColor: "rgba(230, 50, 50, 0.10)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
   },
   main: {
     flex: 1,

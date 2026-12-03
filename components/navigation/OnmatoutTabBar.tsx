@@ -136,7 +136,7 @@ export function OnmatoutTabBar({ state, descriptors, navigation }: BottomTabBarP
         const { options } = descriptors[route.key];
         const focused = state.index === index;
         const color = focused
-          ? options.tabBarActiveTintColor ?? COLORS.primary
+          ? options.tabBarActiveTintColor ?? COLORS.text
           : options.tabBarInactiveTintColor ?? COLORS.textSecondary;
         const label =
           typeof options.tabBarLabel === "string" ? options.tabBarLabel : options.title ?? route.name;

@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 44,
     fontFamily: FONT.sansBold,
-    color: COLORS.primary,
+    color: COLORS.accent,
   },
   statLabel: {
     fontSize: 15,
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     width: 240,
     height: 240,
     borderRadius: 120,
-    backgroundColor: "rgba(230, 50, 50, 0.22)",
+    backgroundColor: "rgba(255, 255, 255, 0.13)",
   },
   seqBlobB: {
     position: "absolute",

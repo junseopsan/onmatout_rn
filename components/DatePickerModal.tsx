@@ -84,7 +84,7 @@ export default function DatePickerModal({
             <View style={styles.headerLeft} />
             <Text style={styles.title}>년월 선택</Text>
             <TouchableOpacity onPress={handleReset} style={styles.resetButton}>
-              <Ionicons name="refresh" size={16} color={COLORS.primary} />
+              <Ionicons name="refresh" size={16} color={COLORS.accent} />
             </TouchableOpacity>
           </View>
 
@@ -94,7 +94,7 @@ export default function DatePickerModal({
                 style={styles.selectAllButton}
                 onPress={handleSelectAll}
               >
-                <Ionicons name="list" size={20} color={COLORS.primary} />
+                <Ionicons name="list" size={20} color={COLORS.accent} />
                 <Text style={styles.selectAllText}>전체 수련 기록 보기</Text>
               </TouchableOpacity>
             </View>
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   selectAllText: {
     fontSize: 15,
     fontFamily: FONT.sansSemiBold,
-    color: COLORS.primary,
+    color: COLORS.accent,
   },
   title: {
     fontSize: 18,
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   },
   selectedButton: {
     backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+    borderColor: COLORS.accent,
   },
   yearText: {
     fontSize: 14,

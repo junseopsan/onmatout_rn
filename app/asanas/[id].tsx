@@ -330,7 +330,7 @@ export default function AsanaDetailScreen() {
                           borderRadius="$10"
                           backgroundColor={
                             currentImageIndex === index
-                              ? COLORS.primary
+                              ? COLORS.text
                               : "rgba(255,255,255,0.3)"
                           }
                         />

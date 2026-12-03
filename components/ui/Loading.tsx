@@ -12,7 +12,7 @@ interface LoadingProps {
 
 export const Loading: React.FC<LoadingProps> = ({
   size = "large",
-  color = COLORS.primary,
+  color = COLORS.accent,
   text,
   fullScreen = false,
 }) => {

@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
   },
   segmentActive: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.text,
   },
   label: {
     fontSize: 14,
@@ -66,6 +66,6 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   labelActive: {
-    color: COLORS.white,
+    color: COLORS.background,
   },
 });

@@ -160,7 +160,7 @@ export default function TeacherInviteUsersScreen() {
           <View style={styles.section}>
             <SectionLabel>검색 결과</SectionLabel>
             {searching && results.length === 0 ? (
-              <ActivityIndicator color={COLORS.primary} style={styles.spinner} />
+              <ActivityIndicator color={COLORS.accent} style={styles.spinner} />
             ) : searchError ? (
               <Text style={styles.empty}>검색하지 못했어요. 잠시 후 다시 시도해 주세요.</Text>
             ) : results.length === 0 ? (
@@ -176,7 +176,7 @@ export default function TeacherInviteUsersScreen() {
         <View style={styles.section}>
           <SectionLabel>근처에서 찾기</SectionLabel>
           {nearbyState === "loading" ? (
-            <ActivityIndicator color={COLORS.primary} style={styles.spinner} />
+            <ActivityIndicator color={COLORS.accent} style={styles.spinner} />
           ) : nearby === null ? (
             <>
               <Text style={styles.empty}>

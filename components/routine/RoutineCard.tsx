@@ -138,7 +138,7 @@ export function RoutineCard({
 
       <View style={styles.body}>
         <View style={styles.creatorRow}>
-          <Ionicons name="person-circle" size={16} color={COLORS.primary} />
+          <Ionicons name="person-circle" size={16} color={COLORS.accent} />
           <Text style={styles.creatorText} numberOfLines={1}>
             {routine.teacher_studio_name ?? routine.creator_name ?? creatorFallback}
           </Text>
@@ -263,10 +263,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: "rgba(230, 50, 50, 0.92)",
+    backgroundColor: "rgba(255, 255, 255, 0.12)",
   },
   publicBadgeText: {
-    color: COLORS.white,
+    color: COLORS.textSecondary,
     fontSize: 10,
     fontFamily: FONT.sansBold,
     letterSpacing: 0.2,
@@ -296,10 +296,10 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.45)",
-    backgroundColor: "rgba(230, 50, 50, 0.14)",
+    borderColor: "rgba(255, 255, 255, 0.27)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
   },
-  countChipText: { color: COLORS.primary, fontSize: 12, fontFamily: FONT.sansBold },
+  countChipText: { color: COLORS.accent, fontSize: 12, fontFamily: FONT.sansBold },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   title: {
     color: COLORS.text,
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   },
   likeBtn: { flexDirection: "row", alignItems: "center", gap: 4 },
   likeText: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sansBold },
-  likeTextActive: { color: COLORS.primary },
+  likeTextActive: { color: COLORS.accent },
   commentStat: {
     flexDirection: "row",
     alignItems: "center",

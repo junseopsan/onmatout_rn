@@ -32,7 +32,7 @@ type StatusMode = "active" | "paused" | "custom";
 const STATUS_OPTIONS: { value: StatusMode; label: string; color: string }[] = [
   { value: "active", label: "수련중", color: COLORS.success },
   { value: "paused", label: "휴식중", color: COLORS.warning },
-  { value: "custom", label: "커스텀", color: COLORS.primary },
+  { value: "custom", label: "커스텀", color: COLORS.accent },
 ];
 
 export default function TeacherMemberEditScreen() {
@@ -133,7 +133,7 @@ export default function TeacherMemberEditScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.safe}>
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }

@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
   },
   kicker: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 13,
     fontFamily: FONT.sansBold,
     letterSpacing: 3,
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: SPACING.md,
     borderLeftWidth: 3,
-    borderLeftColor: COLORS.primary,
+    borderLeftColor: COLORS.accent,
   },
   roleCardLabel: {
     color: COLORS.text,

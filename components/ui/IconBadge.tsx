@@ -20,7 +20,7 @@ interface IconBadgeProps {
 // 글리프(name)만 바뀌고 스타일은 항상 동일하다.
 export function IconBadge({
   name,
-  color = COLORS.primary,
+  color = COLORS.accent,
   size = 24,
   iconSize,
   style,

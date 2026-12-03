@@ -27,7 +27,8 @@ export function Chip({
   size = "md",
   style,
 }: ChipProps) {
-  const activeColor = color ?? COLORS.primary;
+  // 선택 표시는 밝게 채운다. color 를 주면 그 색으로 (예: 통증 표시)
+  const activeColor = color ?? COLORS.text;
   return (
     <TouchableOpacity
       style={[
@@ -44,7 +45,7 @@ export function Chip({
         style={[
           size === "sm" ? styles.textSm : styles.textMd,
           active
-            ? { color: COLORS.white, fontFamily: FONT.sansBold }
+            ? { color: color ? COLORS.white : COLORS.background, fontFamily: FONT.sansBold }
             : { color: COLORS.text },
         ]}
       >
@@ -56,7 +57,7 @@ export function Chip({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: 999,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,

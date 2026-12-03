@@ -136,7 +136,7 @@ export default function StudentRoutineDetailScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <DetailHeader onBack={() => navigation.goBack()} title="시퀀스" serif={false} />
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -173,13 +173,13 @@ export default function StudentRoutineDetailScreen() {
                   activeOpacity={0.8}
                 >
                   {cloning ? (
-                    <ActivityIndicator size="small" color={COLORS.primary} />
+                    <ActivityIndicator size="small" color={COLORS.accent} />
                   ) : (
                     <>
                       <Ionicons
                         name="duplicate-outline"
                         size={14}
-                        color={COLORS.primary}
+                        color={COLORS.accent}
                       />
                       <Text style={styles.importBtnText}>내 시퀀스로</Text>
                     </>
@@ -237,12 +237,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.35)",
+    borderColor: "rgba(255, 255, 255, 0.21)",
   },
   importBtnText: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 12,
     fontFamily: FONT.sansBold,
   },
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     borderTopColor: COLORS.border,
   },
   rowIndex: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 13,
     fontFamily: FONT.sansBold,
     width: 22,

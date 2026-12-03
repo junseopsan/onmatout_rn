@@ -16,6 +16,10 @@ export const COLORS = {
   primaryLight: "#F06A66",
   primaryDark: "#C22828",
 
+  // Accent — 꾸밈용 강조(선택 표시, 배지, 강조 글자와 아이콘). 아사나 카드의 종이색 계열.
+  // 빨강(primary)은 주요 버튼, 좋아요, 안읽음 표시에만 쓴다. 여기저기 쓰면 화면이 온통 빨개진다.
+  accent: "#E9E1D3",
+
   // Secondary — anahata 에메랄드 (따뜻한 액센트, 성공/완료에도 사용)
   secondary: "#10B981",
   secondaryLight: "#34D399",

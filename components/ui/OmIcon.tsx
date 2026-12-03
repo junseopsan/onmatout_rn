@@ -28,7 +28,7 @@ export function OmIcon({ size = 24, color, style }: OmIconProps) {
       viewBox={`0 0 ${VB_W} ${VB_H}`}
       style={style}
     >
-      <Path d={OM_PATH} fill={color ?? COLORS.primary} />
+      <Path d={OM_PATH} fill={color ?? COLORS.accent} />
     </Svg>
   );
 }

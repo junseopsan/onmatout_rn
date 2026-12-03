@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   },
   todayText: {
     fontFamily: FONT.sansBold,
-    color: COLORS.primary,
+    color: COLORS.accent,
   },
   disabledDayText: {
     color: COLORS.border,

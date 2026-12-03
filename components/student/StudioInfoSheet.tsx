@@ -157,12 +157,12 @@ function StudioInfoBody({ studio }: { studio: StudioFullInfo }) {
                 <Ionicons
                   name="location-outline"
                   size={15}
-                  color={COLORS.primary}
+                  color={COLORS.accent}
                 />
                 <Text
                   style={[
                     styles.guideBody,
-                    { flex: 1, color: COLORS.primary },
+                    { flex: 1, color: COLORS.accent },
                   ]}
                 >
                   {studio.location}
@@ -170,7 +170,7 @@ function StudioInfoBody({ studio }: { studio: StudioFullInfo }) {
                 <Ionicons
                   name="open-outline"
                   size={14}
-                  color={COLORS.primary}
+                  color={COLORS.accent}
                 />
               </Pressable>
             ) : (
@@ -265,7 +265,7 @@ function StudioInfoBody({ studio }: { studio: StudioFullInfo }) {
                   <Ionicons
                     name="card-outline"
                     size={15}
-                    color={COLORS.primary}
+                    color={COLORS.accent}
                   />
                   <Text style={styles.accountLabel}>계좌번호</Text>
                 </View>
@@ -359,13 +359,13 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: SPACING.md,
     paddingVertical: 6,
-    backgroundColor: "rgba(230, 50, 50, 0.10)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.4)",
+    borderColor: "rgba(255, 255, 255, 0.24)",
   },
   infoBtnText: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 12,
     fontWeight: "700",
   },
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
   },
   tabItemOn: {
-    backgroundColor: "rgba(230, 50, 50, 0.18)",
+    backgroundColor: "rgba(255, 255, 255, 0.11)",
   },
   tabText: {
     color: COLORS.textSecondary,
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   tabTextOn: {
-    color: COLORS.primary,
+    color: COLORS.accent,
   },
   emptyWrap: {
     paddingVertical: 24,
@@ -410,10 +410,10 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   accountBox: {
-    backgroundColor: "rgba(230, 50, 50, 0.10)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.4)",
+    borderColor: "rgba(255, 255, 255, 0.24)",
     padding: 14,
     gap: 6,
     marginBottom: 10,
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   accountLabel: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 13,
     fontWeight: "800",
   },
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   passType: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 15,
     fontWeight: "800",
   },
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
-  statValueHi: { color: COLORS.primary, fontSize: 16, fontWeight: "800" },
+  statValueHi: { color: COLORS.accent, fontSize: 16, fontWeight: "800" },
   guideSection: {
     backgroundColor: COLORS.surfaceDark,
     borderRadius: 14,
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   guideTitle: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 13,
     fontWeight: "800",
     marginBottom: 8,
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   planPrice: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 14,
     fontWeight: "800",
     fontVariant: ["tabular-nums"],

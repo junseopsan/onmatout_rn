@@ -342,7 +342,7 @@ export function RoutineCommentsSheet({
           >
             {loading ? (
               <ActivityIndicator
-                color={COLORS.primary}
+                color={COLORS.accent}
                 style={{ marginTop: 40 }}
               />
             ) : (
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
   author: { color: COLORS.text, fontSize: 13, fontFamily: FONT.sansBold, flexShrink: 1 },
   time: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansRegular },
   content: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansRegular, lineHeight: 20 },
-  mention: { color: COLORS.primary, fontFamily: FONT.sansSemiBold },
+  mention: { color: COLORS.accent, fontFamily: FONT.sansSemiBold },
   actions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 5 },
   actionText: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sansBold },
   editBox: { gap: 8, marginTop: 2 },
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
   },
   editActions: { flexDirection: "row", justifyContent: "flex-end", gap: 18 },
   editCancel: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sansBold },
-  editSave: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
+  editSave: { color: COLORS.accent, fontSize: 13, fontFamily: FONT.sansBold },
   inputBar: {
     flexDirection: "row",
     alignItems: "flex-end",

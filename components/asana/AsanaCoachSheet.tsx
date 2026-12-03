@@ -146,7 +146,7 @@ export function AsanaCoachSheet({ visible, onClose, asanaName }: Props) {
             ) : t.failed ? (
               <Text style={styles.failText}>답을 받지 못했어요. 잠시 후 다시 물어봐 주세요.</Text>
             ) : (
-              <ActivityIndicator color={COLORS.primary} style={styles.spinner} />
+              <ActivityIndicator color={COLORS.accent} style={styles.spinner} />
             )}
           </View>
         ))}

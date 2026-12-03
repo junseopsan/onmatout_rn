@@ -46,7 +46,7 @@ export default function TeacherStudioListScreen() {
       />
 
       {loading && studios.length === 0 ? (
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: 60 }} />
+        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 60 }} />
       ) : studios.length === 0 ? (
         <EmptyState
           icon="🏠"
@@ -71,7 +71,7 @@ export default function TeacherStudioListScreen() {
                   </Text>
                   {isActive ? (
                     <View style={styles.activeBadge}>
-                      <Ionicons name="checkmark" size={12} color={COLORS.primary} />
+                      <Ionicons name="checkmark" size={12} color={COLORS.accent} />
                       <Text style={styles.activeBadgeText}>활성</Text>
                     </View>
                   ) : null}
@@ -102,7 +102,7 @@ export default function TeacherStudioListScreen() {
                     }
                     activeOpacity={0.85}
                   >
-                    <Ionicons name="create-outline" size={14} color={COLORS.primary} />
+                    <Ionicons name="create-outline" size={14} color={COLORS.accent} />
                     <Text style={styles.actionGhostText}>정보 수정</Text>
                   </TouchableOpacity>
                 </View>
@@ -160,11 +160,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: RADIUS.pill,
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.4)",
+    borderColor: "rgba(255, 255, 255, 0.24)",
   },
-  activeBadgeText: { color: COLORS.primary, fontSize: 11, fontFamily: FONT.sansBold, marginTop: 1 },
+  activeBadgeText: { color: COLORS.accent, fontSize: 11, fontFamily: FONT.sansBold, marginTop: 1 },
   metaRow: { gap: 4 },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   metaText: { ...TEXT.caption, color: COLORS.textSecondary, flex: 1 },
@@ -183,9 +183,9 @@ const styles = StyleSheet.create({
   switchBtn: { marginTop: SPACING.sm },
   actionGhost: {
     flex: 1,
-    backgroundColor: "rgba(230, 50, 50, 0.10)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.35)",
+    borderColor: "rgba(255, 255, 255, 0.21)",
   },
-  actionGhostText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
+  actionGhostText: { color: COLORS.accent, fontSize: 13, fontFamily: FONT.sansBold },
 });

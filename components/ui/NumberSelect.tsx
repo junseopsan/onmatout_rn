@@ -92,13 +92,13 @@ export function NumberSelect({
               <Text
                 style={[
                   styles.optText,
-                  on && { color: COLORS.primary, fontFamily: FONT.sansBold },
+                  on && { color: COLORS.accent, fontFamily: FONT.sansBold },
                 ]}
               >
                 {o.label}
               </Text>
               {on ? (
-                <Ionicons name="checkmark" size={18} color={COLORS.primary} />
+                <Ionicons name="checkmark" size={18} color={COLORS.accent} />
               ) : null}
             </TouchableOpacity>
           );
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     minHeight: 48,
   },
-  boxFocused: { borderColor: COLORS.primary },
+  boxFocused: { borderColor: COLORS.accent },
   input: {
     flex: 1,
     color: COLORS.text,
@@ -157,6 +157,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     borderRadius: RADIUS.md,
   },
-  optRowOn: { backgroundColor: "rgba(230, 50, 50, 0.08)" },
+  optRowOn: { backgroundColor: "rgba(255, 255, 255, 0.05)" },
   optText: { color: COLORS.text, fontSize: 16, fontFamily: FONT.sansSemiBold },
 });

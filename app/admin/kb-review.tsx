@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     marginBottom: SPACING.sm,
   },
-  count: { color: COLORS.primary, fontSize: 12, fontFamily: FONT.sansBold, marginBottom: 6 },
+  count: { color: COLORS.accent, fontSize: 12, fontFamily: FONT.sansBold, marginBottom: 6 },
   q: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular, marginBottom: 4 },
   a: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansRegular, lineHeight: 20 },
   sheetQ: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular, marginBottom: 6 },

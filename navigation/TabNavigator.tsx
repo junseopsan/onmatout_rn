@@ -60,7 +60,7 @@ export default function TabNavigator() {
 
             return <Ionicons name={iconName} size={size} color={color} />;
           },
-          tabBarActiveTintColor: COLORS.primary,
+          tabBarActiveTintColor: COLORS.text,
           tabBarInactiveTintColor: COLORS.textSecondary,
           // 지연 마운트되는 탭 화면의 기본 배경이 비치지 않게
           sceneStyle: { backgroundColor: COLORS.background },

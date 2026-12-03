@@ -61,7 +61,7 @@ export function StudioSwitcher() {
               style={[
                 styles.roleBadgeText,
                 isDirectorOfActive
-                  ? { color: COLORS.primary }
+                  ? { color: COLORS.accent }
                   : { color: COLORS.textSecondary },
               ]}
             >
@@ -96,7 +96,7 @@ export function StudioSwitcher() {
                 <Ionicons
                   name={isActive ? "radio-button-on" : "radio-button-off"}
                   size={18}
-                  color={isActive ? COLORS.primary : COLORS.textMuted}
+                  color={isActive ? COLORS.accent : COLORS.textMuted}
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowName}>{s.name}</Text>
@@ -116,7 +116,7 @@ export function StudioSwitcher() {
                     style={[
                       styles.roleBadgeText,
                       {
-                        color: isOwner ? COLORS.primary : COLORS.textSecondary,
+                        color: isOwner ? COLORS.accent : COLORS.textSecondary,
                       },
                     ]}
                   >
@@ -136,9 +136,9 @@ export function StudioSwitcher() {
           }}
           activeOpacity={0.85}
         >
-          <Ionicons name="settings-outline" size={16} color={COLORS.primary} />
+          <Ionicons name="settings-outline" size={16} color={COLORS.accent} />
           <Text style={styles.manageBtnText}>요가원 관리, 추가</Text>
-          <Ionicons name="arrow-forward" size={14} color={COLORS.primary} />
+          <Ionicons name="arrow-forward" size={14} color={COLORS.accent} />
         </TouchableOpacity>
       </Sheet>
     </>
@@ -173,8 +173,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   roleBadgeDirector: {
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
-    borderColor: "rgba(230, 50, 50, 0.4)",
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
+    borderColor: "rgba(255, 255, 255, 0.24)",
   },
   roleBadgeTeacher: {
     backgroundColor: COLORS.surfaceDark,
@@ -197,8 +197,8 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
   },
   rowActive: {
-    borderColor: COLORS.primary,
-    backgroundColor: "rgba(230, 50, 50, 0.08)",
+    borderColor: COLORS.accent,
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
   },
   rowName: { ...TEXT.bodyMed, color: COLORS.text },
   rowSub: { ...TEXT.caption, color: COLORS.textSecondary, marginTop: 2 },
@@ -208,10 +208,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     paddingVertical: SPACING.md,
-    backgroundColor: "rgba(230, 50, 50, 0.10)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.35)",
+    borderColor: "rgba(255, 255, 255, 0.21)",
   },
-  manageBtnText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
+  manageBtnText: { color: COLORS.accent, fontSize: 13, fontFamily: FONT.sansBold },
 });

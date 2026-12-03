@@ -681,7 +681,7 @@ export default function YogaTalkThreadListScreen() {
             <Image source={{ uri: r.image_url }} style={styles.roomAvatar} />
           ) : (
             <View style={styles.roomAvatar}>
-              <Ionicons name="chatbubbles" size={22} color={COLORS.primary} />
+              <Ionicons name="chatbubbles" size={22} color={COLORS.accent} />
             </View>
           )}
         </View>
@@ -798,7 +798,7 @@ export default function YogaTalkThreadListScreen() {
         <CollapsingTop collapsing={collapsing}>
           <PageHeader eyebrowSlot={isTeacher ? <StudioSwitcher /> : undefined} trailingSlot={headerActions} />
         </CollapsingTop>
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: collapsing.topH + 80 }} />
+        <ActivityIndicator color={COLORS.accent} style={{ marginTop: collapsing.topH + 80 }} />
       </View>
     );
   }
@@ -895,7 +895,7 @@ export default function YogaTalkThreadListScreen() {
                 <Ionicons
                   name={on ? "folder" : "folder-outline"}
                   size={18}
-                  color={on ? COLORS.primary : COLORS.textSecondary}
+                  color={on ? COLORS.accent : COLORS.textSecondary}
                 />
                 <Text style={styles.addFolderName} numberOfLines={1}>
                   {f.name}
@@ -917,7 +917,7 @@ export default function YogaTalkThreadListScreen() {
           <Ionicons
             name="add-circle-outline"
             size={18}
-            color={COLORS.primary}
+            color={COLORS.accent}
           />
           <Text style={styles.newFolderText}>새 폴더 만들기</Text>
         </TouchableOpacity>
@@ -1033,7 +1033,7 @@ export default function YogaTalkThreadListScreen() {
                   <Ionicons
                     name="folder-outline"
                     size={18}
-                    color={COLORS.primary}
+                    color={COLORS.accent}
                   />
                   <Text style={styles.addFolderName} numberOfLines={1}>
                     {f.name}
@@ -1057,7 +1057,7 @@ export default function YogaTalkThreadListScreen() {
               <Ionicons
                 name="add-circle-outline"
                 size={18}
-                color={COLORS.primary}
+                color={COLORS.accent}
               />
               <Text style={styles.newFolderText}>새 폴더 만들기</Text>
             </TouchableOpacity>
@@ -1275,7 +1275,7 @@ function NewMessageSheet({
           <View style={styles.sheetContent}>
             {loading ? (
               <ActivityIndicator
-                color={COLORS.primary}
+                color={COLORS.accent}
                 style={{ marginVertical: 24 }}
               />
             ) : contacts.length === 0 ? (
@@ -1303,7 +1303,7 @@ function NewMessageSheet({
                       ) : null}
                     </View>
                     {busyId === c.id ? (
-                      <ActivityIndicator size="small" color={COLORS.primary} />
+                      <ActivityIndicator size="small" color={COLORS.accent} />
                     ) : (
                       <Ionicons
                         name="chevron-forward"
@@ -1348,7 +1348,7 @@ const styles = StyleSheet.create({
   rowSub: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sansRegular },
   rowSubUnread: { color: COLORS.text, fontFamily: FONT.sansBold },
   receipt: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansBold },
-  receiptRead: { color: COLORS.primary },
+  receiptRead: { color: COLORS.accent },
   rowRight: {
     alignItems: "flex-end",
     gap: 4,
@@ -1388,14 +1388,14 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 999,
+    borderRadius: 10,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  chipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  chipActive: { backgroundColor: COLORS.text, borderColor: COLORS.text },
   chipText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansBold },
-  chipTextActive: { color: COLORS.white },
+  chipTextActive: { color: COLORS.background },
   chipBadge: {
     minWidth: 18,
     height: 18,
@@ -1494,12 +1494,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
   },
-  newFolderText: { color: COLORS.primary, fontSize: 14, fontFamily: FONT.sansBold },
+  newFolderText: { color: COLORS.accent, fontSize: 14, fontFamily: FONT.sansBold },
   roomAvatar: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: "rgba(230, 50, 50, 0.14)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     alignItems: "center",
     justifyContent: "center",
   },

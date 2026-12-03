@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: COLORS.border,
   },
-  boxFocused: { borderColor: COLORS.primary },
+  boxFocused: { borderColor: COLORS.accent },
   boxError: { borderColor: COLORS.error },
   inputRow: { flexDirection: "row", alignItems: "center", minHeight: 24 },
   inputFlex: { flex: 1 },

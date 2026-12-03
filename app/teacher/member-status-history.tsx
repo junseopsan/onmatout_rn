@@ -61,7 +61,7 @@ const KIND_META: Record<Kind, { color: string; icon: keyof typeof Ionicons.glyph
   custom: { color: COLORS.warning, icon: "bookmark" },
   archived: { color: COLORS.textMuted, icon: "exit-outline" },
   mPause: { color: COLORS.warning, icon: "ticket-outline" },
-  mResume: { color: COLORS.primary, icon: "ticket" },
+  mResume: { color: COLORS.accent, icon: "ticket" },
 };
 
 export default function TeacherMemberStatusHistoryScreen() {
@@ -163,7 +163,7 @@ export default function TeacherMemberStatusHistoryScreen() {
       />
 
       {loading ? (
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: 60 }} />
+        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 60 }} />
       ) : rows.length === 0 ? (
         <EmptyState
           icon="🗓️"

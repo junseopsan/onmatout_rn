@@ -247,7 +247,7 @@ export function MembersBody() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor={COLORS.primary}
+              tintColor={COLORS.accent}
             />
           }
         >

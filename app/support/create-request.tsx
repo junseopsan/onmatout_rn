@@ -124,7 +124,7 @@ export default function CreateSupportRequestScreen() {
                     size={20}
                     color={
                       category === cat.value
-                        ? COLORS.primary
+                        ? COLORS.accent
                         : COLORS.textSecondary
                     }
                   />
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   categoryButtonActive: {
     backgroundColor: COLORS.primary + "20",
-    borderColor: COLORS.primary,
+    borderColor: COLORS.accent,
   },
   categoryText: {
     fontSize: 14,
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT.sans,
   },
   categoryTextActive: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontFamily: FONT.sansSemiBold,
   },
   titleInput: {

@@ -155,7 +155,7 @@ export default function TeacherRoutineDetailScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <DetailHeader onBack={() => navigation.goBack()} title="시퀀스" serif={false} />
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -425,7 +425,7 @@ function ShareSheet({
           onPress={onShareStory}
           activeOpacity={0.85}
         >
-          <Ionicons name="share-outline" size={13} color={COLORS.primary} />
+          <Ionicons name="share-outline" size={13} color={COLORS.accent} />
           <Text style={styles.storyBtnText}>스토리에 공유</Text>
         </TouchableOpacity>
       </View>
@@ -434,7 +434,7 @@ function ShareSheet({
       </Text>
 
       {loading ? (
-        <ActivityIndicator color={COLORS.primary} style={{ marginVertical: SPACING.xl }} />
+        <ActivityIndicator color={COLORS.accent} style={{ marginVertical: SPACING.xl }} />
       ) : (
         <>
           {students.length > 0 ? (
@@ -455,7 +455,7 @@ function ShareSheet({
                     {alreadyShared ? (
                       <Text style={styles.targetTag}>공유됨</Text>
                     ) : submitting === s.id ? (
-                      <ActivityIndicator color={COLORS.primary} size="small" />
+                      <ActivityIndicator color={COLORS.accent} size="small" />
                     ) : (
                       <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
                     )}
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     borderTopColor: COLORS.border,
   },
   rowIndex: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 13,
     fontFamily: FONT.sansBold,
     width: 22,
@@ -663,11 +663,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: RADIUS.pill,
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.4)",
+    borderColor: "rgba(255, 255, 255, 0.24)",
   },
-  storyBtnText: { color: COLORS.primary, fontSize: 12, fontFamily: FONT.sansBold },
+  storyBtnText: { color: COLORS.accent, fontSize: 12, fontFamily: FONT.sansBold },
   targetRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -684,9 +684,9 @@ const styles = StyleSheet.create({
   targetText: { ...TEXT.bodyMed, color: COLORS.text, flex: 1 },
   targetTag: {
     ...TEXT.micro,
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontFamily: FONT.sansBold,
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,

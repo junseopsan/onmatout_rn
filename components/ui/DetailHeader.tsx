@@ -83,7 +83,7 @@ export function DetailHeader({
                 <Ionicons
                   name={avatarIcon}
                   size={16}
-                  color={COLORS.primary}
+                  color={COLORS.accent}
                 />
               </View>
             ) : null}
@@ -106,7 +106,7 @@ export function DetailHeader({
                 {
                   color:
                     trailing.tone === "primary"
-                      ? COLORS.primary
+                      ? COLORS.accent
                       : COLORS.text,
                 },
               ]}
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "rgba(230, 50, 50, 0.14)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -201,14 +201,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 999,
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.4)",
+    borderColor: "rgba(255, 255, 255, 0.24)",
   },
   chipText: {
     fontSize: 10,
     fontFamily: FONT.sansBold,
-    color: COLORS.primary,
+    color: COLORS.accent,
     letterSpacing: 0.2,
   },
   trailingText: {

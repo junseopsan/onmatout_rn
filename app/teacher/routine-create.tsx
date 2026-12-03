@@ -330,7 +330,7 @@ export default function TeacherRoutineCreateScreen() {
           onPress={() => setPasteOpen(true)}
           activeOpacity={0.85}
         >
-          <Ionicons name="clipboard-outline" size={16} color={COLORS.primary} />
+          <Ionicons name="clipboard-outline" size={16} color={COLORS.accent} />
           <Text style={styles.pasteBtnText}>붙여넣기</Text>
         </TouchableOpacity>
       </View>
@@ -460,7 +460,7 @@ export default function TeacherRoutineCreateScreen() {
       {/* Carousel */}
       <View style={styles.carouselWrap}>
         {isLoading ? (
-          <ActivityIndicator color={COLORS.primary} />
+          <ActivityIndicator color={COLORS.accent} />
         ) : filtered.length === 0 ? (
           <View style={styles.noResults}>
             <Ionicons name="search" size={28} color={COLORS.textMuted} />
@@ -507,7 +507,7 @@ export default function TeacherRoutineCreateScreen() {
               name="lock-closed"
               size={13}
               color={
-                visibility === "private" ? COLORS.primary : COLORS.textSecondary
+                visibility === "private" ? COLORS.accent : COLORS.textSecondary
               }
             />
             <Text
@@ -528,7 +528,7 @@ export default function TeacherRoutineCreateScreen() {
               name="earth"
               size={13}
               color={
-                visibility === "public" ? COLORS.primary : COLORS.textSecondary
+                visibility === "public" ? COLORS.accent : COLORS.textSecondary
               }
             />
             <Text
@@ -824,11 +824,11 @@ const styles = StyleSheet.create({
     height: 48,
     paddingHorizontal: 12,
     borderRadius: 12,
-    backgroundColor: "rgba(230, 50, 50, 0.10)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.35)",
+    borderColor: "rgba(255, 255, 255, 0.21)",
   },
-  pasteBtnText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
+  pasteBtnText: { color: COLORS.accent, fontSize: 13, fontFamily: FONT.sansBold },
   carouselWrap: { flex: 1, justifyContent: "center", paddingVertical: 12 },
   chipsRowWrap: { paddingBottom: 4 },
   noResults: {
@@ -916,9 +916,9 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
   },
-  segBtnOn: { backgroundColor: "rgba(230, 50, 50, 0.14)" },
+  segBtnOn: { backgroundColor: "rgba(255, 255, 255, 0.08)" },
   segText: { color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sansBold },
-  segTextOn: { color: COLORS.primary },
+  segTextOn: { color: COLORS.accent },
   actionRow: {
     flexDirection: "row",
     gap: 8,

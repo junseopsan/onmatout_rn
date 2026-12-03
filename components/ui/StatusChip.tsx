@@ -23,7 +23,7 @@ const BASE_LABEL: Record<StatusKind, string> = {
 };
 
 const BASE_COLOR: Record<StatusKind, string> = {
-  active: COLORS.primary,
+  active: COLORS.accent,
   paused: COLORS.warning,
   archived: COLORS.textSecondary,
 };
@@ -38,7 +38,7 @@ export function StatusChip({
 }: StatusChipProps) {
   const label = customLabel?.trim() || BASE_LABEL[status];
   // 커스텀 상태는 primary 톤으로 강조
-  const color = customLabel?.trim() ? COLORS.primary : BASE_COLOR[status];
+  const color = customLabel?.trim() ? COLORS.accent : BASE_COLOR[status];
 
   const wrap = size === "md" ? styles.wrapMd : styles.wrapSm;
   const text = size === "md" ? styles.textMd : styles.textSm;

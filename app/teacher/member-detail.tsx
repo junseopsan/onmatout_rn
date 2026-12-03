@@ -282,7 +282,7 @@ export default function TeacherMemberDetailScreen() {
           title="수련생"
           serif={false}
         />
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -439,7 +439,7 @@ export default function TeacherMemberDetailScreen() {
               <Ionicons
                 name="create-outline"
                 size={16}
-                color={COLORS.primary}
+                color={COLORS.accent}
               />
             </TouchableOpacity>
           )}
@@ -481,7 +481,7 @@ export default function TeacherMemberDetailScreen() {
                 <Ionicons
                   name="qr-code-outline"
                   size={14}
-                  color={COLORS.primary}
+                  color={COLORS.accent}
                 />
                 <Text style={styles.inviteCardLabel}>요가원 초대</Text>
               </View>
@@ -508,7 +508,7 @@ export default function TeacherMemberDetailScreen() {
                 <Ionicons
                   name="share-outline"
                   size={16}
-                  color={COLORS.primary}
+                  color={COLORS.accent}
                 />
                 <Text style={styles.inviteShareFullText}>초대 링크 공유</Text>
               </TouchableOpacity>
@@ -738,11 +738,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.4)",
-    backgroundColor: "rgba(230, 50, 50, 0.1)",
+    borderColor: "rgba(255, 255, 255, 0.24)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
   },
   inviteShareFullText: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 14,
     fontFamily: FONT.sansBold,
   },
@@ -860,7 +860,7 @@ const styles = StyleSheet.create({
     borderTopColor: COLORS.border,
   },
   mAttendanceLinkText: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 12,
     fontFamily: FONT.sansBold,
     flex: 1,
@@ -877,10 +877,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: "rgba(230, 50, 50, 0.16)",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
   },
   mTypePillText: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 11,
     fontFamily: FONT.sansBold,
   },
@@ -917,7 +917,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: "rgba(230, 50, 50, 0.14)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -969,7 +969,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   deductedMiniText: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 11,
     fontFamily: FONT.sansBold,
   },

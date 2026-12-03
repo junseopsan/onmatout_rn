@@ -290,7 +290,7 @@ export default function ChatRoomScreen() {
         {loading ? (
           // 로딩 중에도 flex:1 영역을 차지해 입력창이 항상 하단에 고정되게 한다.
           <View style={styles.loadingArea}>
-            <ActivityIndicator color={COLORS.primary} />
+            <ActivityIndicator color={COLORS.accent} />
             <Text style={styles.loadingText}>대화를 불러오는 중…</Text>
           </View>
         ) : messages.length === 0 ? (
@@ -360,12 +360,12 @@ export default function ChatRoomScreen() {
                   <Ionicons
                     name="thumbs-up"
                     size={11}
-                    color={h.mine ? COLORS.primary : COLORS.textMuted}
+                    color={h.mine ? COLORS.accent : COLORS.textMuted}
                   />
                   <Text
                     style={[
                       styles.helpfulText,
-                      h.mine && { color: COLORS.primary },
+                      h.mine && { color: COLORS.accent },
                     ]}
                   >
                     도움됐어요{h.count > 0 ? ` ${h.count}` : ""}
@@ -489,14 +489,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 999,
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.4)",
+    borderColor: "rgba(255, 255, 255, 0.24)",
   },
   roleChipText: {
     fontSize: 9,
     fontFamily: FONT.sansBold,
-    color: COLORS.primary,
+    color: COLORS.accent,
     letterSpacing: 0.2,
   },
   bubbleRow: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  bubbleTeacher: { borderColor: "rgba(230, 50, 50, 0.4)" },
+  bubbleTeacher: { borderColor: "rgba(255, 255, 255, 0.24)" },
   bubbleMe: { backgroundColor: COLORS.primary, borderTopRightRadius: 4 },
   bubbleText: { ...TEXT.body, lineHeight: 21 },
   bubbleTextOther: { color: COLORS.text },
@@ -533,8 +533,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   helpfulChipOn: {
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
-    borderColor: COLORS.primary,
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
+    borderColor: COLORS.accent,
   },
   helpfulText: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansBold },
   inputBar: {

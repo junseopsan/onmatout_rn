@@ -53,7 +53,7 @@ export const Input: React.FC<InputProps> = ({
     borderColor: error
       ? COLORS.error
       : isFocused
-      ? COLORS.primary
+      ? COLORS.accent
       : COLORS.border,
     borderRadius: 8,
     backgroundColor: disabled ? COLORS.surface : COLORS.background,

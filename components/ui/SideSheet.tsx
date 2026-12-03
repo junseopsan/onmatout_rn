@@ -48,7 +48,7 @@ export function SideSheet({
                   style={styles.actionBtn}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <Ionicons name="add" size={14} color={COLORS.primary} />
+                  <Ionicons name="add" size={14} color={COLORS.accent} />
                   <Text style={styles.actionText}>{actionLabel}</Text>
                 </TouchableOpacity>
               ) : null}
@@ -103,10 +103,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: "rgba(230, 50, 50, 0.16)",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
   },
   actionText: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 12,
     fontFamily: FONT.sansBold,
   },

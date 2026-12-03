@@ -171,7 +171,7 @@ export default function ChatRoomEditScreen() {
                   <Ionicons
                     name="chatbubbles"
                     size={32}
-                    color={COLORS.primary}
+                    color={COLORS.accent}
                   />
                 )}
                 <View style={styles.photoBadge}>
@@ -199,7 +199,7 @@ export default function ChatRoomEditScreen() {
                 onPress={() => setInviteOpen(true)}
                 activeOpacity={0.8}
               >
-                <Ionicons name="person-add" size={14} color={COLORS.primary} />
+                <Ionicons name="person-add" size={14} color={COLORS.accent} />
                 <Text style={styles.inviteBtnText}>멤버 초대</Text>
               </TouchableOpacity>
             </View>
@@ -283,7 +283,7 @@ export default function ChatRoomEditScreen() {
                 <Ionicons
                   name="add-circle"
                   size={22}
-                  color={COLORS.primary}
+                  color={COLORS.accent}
                 />
               </TouchableOpacity>
             ))}
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: "rgba(230, 50, 50, 0.14)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -338,9 +338,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: COLORS.primary,
+    borderColor: COLORS.accent,
   },
-  inviteBtnText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
+  inviteBtnText: { color: COLORS.accent, fontSize: 13, fontFamily: FONT.sansBold },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   },
   name: { flex: 1, color: COLORS.text, fontSize: 15, fontFamily: FONT.sansSemiBold },
   ownerBadge: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 12,
     fontFamily: FONT.sansBold,
   },

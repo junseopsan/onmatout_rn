@@ -122,7 +122,7 @@ export default function AuthMatchScreen() {
 
           {submitting ? (
             <View style={styles.connecting}>
-              <ActivityIndicator color={COLORS.primary} size="small" />
+              <ActivityIndicator color={COLORS.accent} size="small" />
               <Text style={styles.connectingText}>연결 중…</Text>
             </View>
           ) : null}

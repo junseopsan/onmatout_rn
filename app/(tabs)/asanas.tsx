@@ -339,7 +339,7 @@ export default function AsanasScreen() {
     if (isFetchingNextPage) {
       return (
         <View style={styles.loadingMoreContainer}>
-          <ActivityIndicator size="small" color={COLORS.primary} />
+          <ActivityIndicator size="small" color={COLORS.accent} />
         </View>
       );
     }
@@ -642,7 +642,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 14,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 10,
     borderWidth: 1,
   },
   categoryText: {

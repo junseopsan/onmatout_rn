@@ -633,7 +633,7 @@ export default function TeacherStudioFormScreen() {
                 <Text
                   style={[
                     styles.timeCellText,
-                    selected && { color: COLORS.primary, fontFamily: FONT.sansBold },
+                    selected && { color: COLORS.accent, fontFamily: FONT.sansBold },
                   ]}
                 >
                   {t}
@@ -657,7 +657,7 @@ function TimeChip({ value, onPress }: { value?: string; onPress: () => void }) {
       <Ionicons
         name="time-outline"
         size={14}
-        color={value ? COLORS.primary : COLORS.textMuted}
+        color={value ? COLORS.accent : COLORS.textMuted}
       />
       <Text
         style={[styles.timeChipText, !value && { color: COLORS.textMuted }]}
@@ -836,15 +836,15 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   dayToggleOn: {
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
-    borderColor: COLORS.primary,
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
+    borderColor: COLORS.accent,
   },
   dayToggleText: {
     color: COLORS.textSecondary,
     fontSize: 13,
     fontFamily: FONT.sansBold,
   },
-  dayToggleTextOn: { color: COLORS.primary },
+  dayToggleTextOn: { color: COLORS.accent },
   timeGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -861,8 +861,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   timeCellOn: {
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
-    borderColor: COLORS.primary,
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
+    borderColor: COLORS.accent,
   },
   timeCellText: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansBold },
   qnaRow: {

@@ -217,7 +217,7 @@ export default function ChatGroupCreateScreen() {
                   <Ionicons
                     name="chatbubbles"
                     size={32}
-                    color={COLORS.primary}
+                    color={COLORS.accent}
                   />
                 )}
                 <View style={styles.photoBadge}>
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: "rgba(230, 50, 50, 0.14)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginBottom: SPACING.sm,
   },
-  rowOn: { borderColor: COLORS.primary },
+  rowOn: { borderColor: COLORS.accent },
   name: { flex: 1, color: COLORS.text, fontSize: 15, fontFamily: FONT.sansSemiBold },
   check: {
     width: 24,

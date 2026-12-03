@@ -161,7 +161,7 @@ export function PasteSequenceSheet({
                 <Ionicons
                   name={matched ? "checkmark-circle" : "alert-circle-outline"}
                   size={16}
-                  color={matched ? COLORS.primary : COLORS.warning}
+                  color={matched ? COLORS.accent : COLORS.warning}
                 />
                 {exact ? (
                   <>
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   rawText: { ...TEXT.captionMed, color: COLORS.textSecondary, flexShrink: 1 },
   matchedText: {
     ...TEXT.captionMed,
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontFamily: FONT.sansBold,
     flex: 1,
   },
@@ -295,8 +295,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   chipOn: {
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
-    borderColor: COLORS.primary,
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
+    borderColor: COLORS.accent,
   },
   chipThumb: {
     width: 40,
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
   },
   chipThumbImg: { width: "100%", height: "100%" },
   chipText: { ...TEXT.captionMed, color: COLORS.text, maxWidth: 120 },
-  chipTextOn: { color: COLORS.primary },
+  chipTextOn: { color: COLORS.accent },
   footerRow: {
     flexDirection: "row",
     alignItems: "center",

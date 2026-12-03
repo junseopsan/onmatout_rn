@@ -36,8 +36,8 @@ const TYPE_META: Record<
   AppNotification["type"],
   { icon: IoniconName; color: string }
 > = {
-  yoga_talk: { icon: "chatbubble-ellipses-outline", color: COLORS.primary },
-  student_invite: { icon: "person-add-outline", color: COLORS.primary },
+  yoga_talk: { icon: "chatbubble-ellipses-outline", color: COLORS.accent },
+  student_invite: { icon: "person-add-outline", color: COLORS.accent },
   general: { icon: "notifications-outline", color: COLORS.textSecondary },
 };
 
@@ -142,7 +142,7 @@ export default function NotificationsScreen() {
       />
 
       {loading ? (
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: 60 }} />
+        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 60 }} />
       ) : items.length === 0 ? (
         <EmptyState
           icon="🔔"
@@ -160,7 +160,7 @@ export default function NotificationsScreen() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor={COLORS.primary}
+              tintColor={COLORS.accent}
             />
           }
           renderItem={({ item: n }) => {

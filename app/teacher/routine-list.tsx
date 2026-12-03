@@ -188,7 +188,7 @@ export default function TeacherRoutineListScreen() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor={COLORS.primary}
+              tintColor={COLORS.accent}
             />
           }
         >
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   },
   segmentTabActive: {
     backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+    borderColor: COLORS.accent,
   },
   segmentText: {
     ...TEXT.captionMed,
@@ -337,12 +337,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: RADIUS.pill,
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.35)",
+    borderColor: "rgba(255, 255, 255, 0.21)",
   },
   publicChipText: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 10,
     fontFamily: FONT.sansBold,
     letterSpacing: 0.3,

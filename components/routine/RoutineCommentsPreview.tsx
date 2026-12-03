@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   wrap: { marginTop: SPACING.lg, paddingHorizontal: 4, gap: 8 },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   header: { fontSize: 14, fontFamily: FONT.sansSemiBold, color: COLORS.textSecondary },
-  viewAll: { fontSize: 12, fontFamily: FONT.sansBold, color: COLORS.primary },
+  viewAll: { fontSize: 12, fontFamily: FONT.sansBold, color: COLORS.accent },
   empty: { fontSize: 12, fontFamily: FONT.sansRegular, color: COLORS.textMuted, lineHeight: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   rowText: { flex: 1, fontSize: 13, fontFamily: FONT.sansRegular, color: COLORS.text, lineHeight: 18 },

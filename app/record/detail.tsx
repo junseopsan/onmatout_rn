@@ -169,7 +169,7 @@ export default function RecordDetailScreen() {
               <Ionicons
                 name="calendar-outline"
                 size={16}
-                color={COLORS.primary}
+                color={COLORS.accent}
               />
               <Text style={styles.dateText}>
                 {formatDate(

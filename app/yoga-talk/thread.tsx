@@ -424,7 +424,7 @@ export default function YogaTalkThreadScreen() {
           serif={false}
           title={headerName ?? "대화"}
         />
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: 80 }} />
+        <ActivityIndicator color={COLORS.accent} style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
   }
@@ -526,12 +526,12 @@ export default function YogaTalkThreadScreen() {
                     <Ionicons
                       name="thumbs-up"
                       size={11}
-                      color={h.mine ? COLORS.primary : COLORS.textMuted}
+                      color={h.mine ? COLORS.accent : COLORS.textMuted}
                     />
                     <Text
                       style={[
                         styles.helpfulText,
-                        h.mine && { color: COLORS.primary },
+                        h.mine && { color: COLORS.accent },
                       ]}
                     >
                       도움됐어요{h.count > 0 ? ` ${h.count}` : ""}
@@ -586,7 +586,7 @@ export default function YogaTalkThreadScreen() {
         }}
       >
         {topicsLoading && topicThreads.length === 0 ? (
-          <ActivityIndicator color={COLORS.primary} style={{ marginTop: 24 }} />
+          <ActivityIndicator color={COLORS.accent} style={{ marginTop: 24 }} />
         ) : topicThreads.length === 0 ? (
           <Text style={styles.sheetEmpty}>아직 대화가 없어요.</Text>
         ) : (
@@ -675,8 +675,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   helpfulChipOn: {
-    backgroundColor: "rgba(230, 50, 50, 0.12)",
-    borderColor: COLORS.primary,
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
+    borderColor: COLORS.accent,
   },
   helpfulText: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansBold },
   bubbleRow: {

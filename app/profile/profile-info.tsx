@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   bioSaveText: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 13,
     fontFamily: FONT.sansBold,
   },

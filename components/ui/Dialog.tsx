@@ -56,7 +56,7 @@ export default function Dialog({
       default:
         return {
           icon: "information-circle" as const,
-          iconColor: COLORS.primary,
+          iconColor: COLORS.accent,
         };
     }
   };

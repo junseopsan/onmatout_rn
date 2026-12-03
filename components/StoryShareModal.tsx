@@ -159,7 +159,7 @@ export default function StoryShareModal(props: StoryShareModalProps) {
                 <Ionicons
                   name={copied ? "checkmark" : "copy-outline"}
                   size={15}
-                  color={copied ? COLORS.success : COLORS.primary}
+                  color={copied ? COLORS.success : COLORS.accent}
                 />
                 <Text style={[styles.copyBtnText, copied && styles.copyBtnTextOn]}>
                   {copied ? "복사됨" : "링크 복사"}
@@ -244,9 +244,9 @@ const styles = StyleSheet.create({
     gap: 8,
     width: "100%",
     maxWidth: 340,
-    backgroundColor: "rgba(230, 50, 50, 0.10)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
     borderWidth: 1,
-    borderColor: "rgba(230, 50, 50, 0.28)",
+    borderColor: "rgba(255, 255, 255, 0.17)",
     borderRadius: 12,
     paddingLeft: 14,
     paddingRight: 6,
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   copyBtnText: {
     fontSize: 12,
     fontFamily: FONT.sansBold,
-    color: COLORS.primary,
+    color: COLORS.accent,
   },
   copyBtnTextOn: {
     color: COLORS.success,

@@ -681,7 +681,7 @@ export default function SettingsScreen() {
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.tInfoIcon}>
-              <Ionicons name="school" size={26} color={COLORS.primary} />
+              <Ionicons name="school" size={26} color={COLORS.accent} />
             </View>
             <Text style={styles.tInfoTitle}>선생님이 되면</Text>
             <Text style={styles.tInfoSub}>
@@ -704,7 +704,7 @@ export default function SettingsScreen() {
                   <Ionicons
                     name={it.icon as any}
                     size={17}
-                    color={COLORS.primary}
+                    color={COLORS.accent}
                   />
                   <Text style={styles.tInfoRowText}>{it.text}</Text>
                 </View>
@@ -834,7 +834,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "rgba(230, 50, 50, 0.16)",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,

@@ -36,7 +36,7 @@ export default function ForceUpdateScreen({
           <Ionicons
             name="cloud-download-outline"
             size={80}
-            color={COLORS.primary}
+            color={COLORS.accent}
           />
         </View>
 
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   versionNumber: {
     fontSize: 18,
     fontFamily: FONT.sansBold,
-    color: COLORS.primary,
+    color: COLORS.accent,
     textAlign: "center",
   },
   updateButton: {

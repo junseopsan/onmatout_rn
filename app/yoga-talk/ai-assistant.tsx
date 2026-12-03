@@ -450,7 +450,7 @@ export default function YogaTalkAiAssistantScreen() {
                     <IconBadge
                       name="bulb-outline"
                       size={28}
-                      color={COLORS.primary}
+                      color={COLORS.accent}
                     />
                     <Text style={styles.suggestionText}>{q}</Text>
                     <Ionicons
@@ -588,7 +588,7 @@ export default function YogaTalkAiAssistantScreen() {
                     <OmIcon size={22} color={COLORS.white} />
                   </View>
                   <View style={styles.aLoading}>
-                    <ActivityIndicator color={COLORS.primary} size="small" />
+                    <ActivityIndicator color={COLORS.accent} size="small" />
                     <Text style={styles.aLoadingText}>답변 작성 중…</Text>
                   </View>
                 </View>
@@ -754,7 +754,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "rgba(230, 50, 50, 0.16)",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
     alignItems: "center",
     justifyContent: "center",
     marginTop: 2,

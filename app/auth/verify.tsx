@@ -271,7 +271,7 @@ export default function VerifyScreen() {
             <Text
               style={{
                 fontSize: 16,
-                color: COLORS.primary,
+                color: COLORS.accent,
                 fontFamily: FONT.sansSemiBold,
                 marginTop: 8,
               }}

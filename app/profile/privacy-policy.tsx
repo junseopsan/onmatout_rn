@@ -33,7 +33,7 @@ export default function PrivacyPolicyScreen() {
     <View style={styles.container}>
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {loading ? (
-          <ActivityIndicator color={COLORS.primary} style={styles.loading} />
+          <ActivityIndicator color={COLORS.accent} style={styles.loading} />
         ) : body ? (
           <LegalMarkdown body={body} />
         ) : (
