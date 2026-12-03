@@ -395,7 +395,8 @@ export default function AsanaDetailScreen() {
             }}
           >
             <Ionicons
-              name={lightFigure ? "moon-outline" : "sunny-outline"}
+              // 지금 상태를 보여 준다: 밝은 배경이면 해, 어두운 배경이면 달
+              name={lightFigure ? "sunny-outline" : "moon-outline"}
               size={18}
               color={lightFigure ? "#111111" : COLORS.text}
             />
