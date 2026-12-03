@@ -265,7 +265,7 @@ export default function AsanaDetailScreen() {
         contentContainerStyle={{ paddingTop: 0 }}
       >
         {/* 이미지 슬라이드 영역: 로컬 상세 이미지 여러 장 또는 스켈레톤 */}
-        <YStack height={imageHeight} backgroundColor="white" marginTop={0}>
+        <YStack height={imageHeight} backgroundColor={COLORS.background} marginTop={0}>
           {hasImages ? (
             <YStack flex={1} position="relative">
               <RNScrollView
@@ -286,7 +286,7 @@ export default function AsanaDetailScreen() {
                     height={imageHeight}
                     justifyContent="center"
                     alignItems="center"
-                    backgroundColor="white"
+                    backgroundColor={COLORS.background}
                   >
                     <Image
                       source={source}
@@ -297,6 +297,8 @@ export default function AsanaDetailScreen() {
                         maxHeight: 220,
                       }}
                       contentFit="contain"
+                      // 그림은 투명 배경에 선만 있는 이미지라, 선 색만 밝게 칠해 어두운 화면에 맞춘다
+                      tintColor={COLORS.text}
                       cachePolicy="memory-disk"
                       transition={0}
                     />
@@ -329,7 +331,7 @@ export default function AsanaDetailScreen() {
                           backgroundColor={
                             currentImageIndex === index
                               ? COLORS.primary
-                              : "rgba(0,0,0,0.3)"
+                              : "rgba(255,255,255,0.3)"
                           }
                         />
                       </TouchableOpacity>
@@ -343,7 +345,7 @@ export default function AsanaDetailScreen() {
               flex={1}
               justifyContent="center"
               alignItems="center"
-              backgroundColor="white"
+              backgroundColor={COLORS.background}
             >
               <ShimmerSkeleton
                 style={{
