@@ -22,6 +22,7 @@ import { AsanaCardSkeleton } from "../../components/ui/SkeletonLoader";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
 import { CATEGORIES, CATEGORY_ORDER } from "../../constants/categories";
+import { sortAsanasByCardOrder, sortAsanasByName } from "../../lib/asanaOrder";
 import {
   useAllAsanasForFeed,
   useAsanas,
@@ -79,23 +80,12 @@ export default function AsanasScreen() {
     useFavoriteAsanasDetail();
   const { data: favoriteAsanaIds = [] } = useFavoriteAsanas();
 
-  const sortAsanasByName = useCallback((list: any[]) => {
-    return [...(list || [])].sort((a, b) => {
-      const aName = (a?.sanskrit_name_kr || "").trim();
-      const bName = (b?.sanskrit_name_kr || "").trim();
-      const primary = aName.localeCompare(bName, "ko", { sensitivity: "base" });
-      if (primary !== 0) return primary;
-      const aEn = (a?.sanskrit_name_en || "").trim();
-      const bEn = (b?.sanskrit_name_en || "").trim();
-      return aEn.localeCompare(bEn, "en", { sensitivity: "base" });
-    });
-  }, []);
 
   const { data: searchResults = [], isLoading: isSearching } =
     useAsanaSearch(searchQuery);
   const sortedSearchResults = useMemo(
     () => sortAsanasByName(searchResults),
-    [searchResults, sortAsanasByName]
+    [searchResults]
   );
 
   // 카테고리 필터가 선택되었을 때는 전체 데이터를 가져오기 위해 useAllAsanasForFeed 사용
@@ -109,12 +99,12 @@ export default function AsanasScreen() {
 
     // 카테고리 필터가 선택되었을 때는 전체 데이터 사용
     if (selectedCategories.length > 0) {
-      result = sortAsanasByName(allAsanasForCategory);
+      result = sortAsanasByCardOrder(allAsanasForCategory);
     } else {
       // 카테고리 필터가 없을 때는 페이지네이션 데이터 사용
       if (!asanasData?.pages) return [];
       const flat = asanasData.pages.flatMap((page: any) => page.data);
-      result = sortAsanasByName(flat);
+      result = sortAsanasByCardOrder(flat);
     }
 
     return result;
@@ -122,7 +112,6 @@ export default function AsanasScreen() {
     asanasData,
     allAsanasForCategory,
     selectedCategories.length,
-    sortAsanasByName,
   ]);
 
   // 카테고리별 및 즐겨찾기 필터링된 아사나

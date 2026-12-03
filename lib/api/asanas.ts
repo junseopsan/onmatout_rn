@@ -10,6 +10,8 @@ export interface Asana {
   created_at: string;
   updated_at: string;
   category_key: string;
+  /** 카드 번호 순서 (1 부터). 목록의 기본 순서 */
+  card_order?: number | null;
   image_number: string;
   asana_meaning: string;
   image_count?: number | null;
@@ -209,6 +211,7 @@ export const asanasAPI = {
         const { data, error } = await supabase
           .from("asanas")
           .select("*")
+          .order("card_order", { ascending: true, nullsFirst: false })
           .order("sanskrit_name_kr", { ascending: true })
           .range(page * pageSize, (page + 1) * pageSize - 1);
 

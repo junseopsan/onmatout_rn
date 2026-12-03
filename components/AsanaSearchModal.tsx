@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { COLORS } from "../constants/Colors";
 import { CATEGORIES, CATEGORY_ORDER } from "../constants/categories";
+import { sortAsanasByCardOrder, sortAsanasByName } from "../lib/asanaOrder";
 import { filterAsanasByQuery } from "../hooks/useAsanas";
 import { Asana, asanasAPI } from "../lib/api/asanas";
 import { AsanaCategory } from "../types/asana";
@@ -63,7 +64,7 @@ export default function AsanaSearchModal({
           (asana) =>
             !selectedAsanas.find((selected) => selected.id === asana.id)
         );
-        setSearchResults(sortAsanasByName(initial));
+        setSearchResults(sortAsanasByCardOrder(initial));
         setHasMore(false);
       } else {
         setSearchResults([]);
@@ -97,7 +98,9 @@ export default function AsanaSearchModal({
         (asana) => !selectedAsanas.find((s) => s.id === asana.id)
       );
 
-      setSearchResults(sortAsanasByName(removeDuplicates(withoutSelected)));
+      // 이름으로 찾을 때는 가나다순, 아니면 카드 번호 순서
+      const unique = removeDuplicates(withoutSelected);
+      setSearchResults(query.trim() ? sortAsanasByName(unique) : sortAsanasByCardOrder(unique));
       setHasMore(false);
     },
     [allAsanas, selectedAsanas]
@@ -169,19 +172,6 @@ export default function AsanaSearchModal({
       const duplicate = seen.has(asana.id);
       seen.add(asana.id);
       return !duplicate;
-    });
-  };
-
-  // 가나다(한글 우선) 정렬
-  const sortAsanasByName = (asanas: Asana[]) => {
-    return [...asanas].sort((a, b) => {
-      const aKr = (a?.sanskrit_name_kr || "").trim();
-      const bKr = (b?.sanskrit_name_kr || "").trim();
-      const primary = aKr.localeCompare(bKr, "ko", { sensitivity: "base" });
-      if (primary !== 0) return primary;
-      const aEn = (a?.sanskrit_name_en || "").trim();
-      const bEn = (b?.sanskrit_name_en || "").trim();
-      return aEn.localeCompare(bEn, "en", { sensitivity: "base" });
     });
   };
 
