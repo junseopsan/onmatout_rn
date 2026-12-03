@@ -155,7 +155,7 @@ export default function ProfileScreen() {
           canWriteCard={canWriteCard}
           onPick={(mode) => navigation.navigate("NewRecord", { mode })}
         />
-        <MyStudioCard />
+        <View style={{ flex: 1 }} />
         <View style={styles.headerButtons}>
           <NotificationBell />
           <TouchableOpacity
@@ -215,9 +215,13 @@ export default function ProfileScreen() {
 
         {/* 소개 */}
         <View style={styles.igBioSection}>
-          <Text style={styles.igDisplayName}>
-            {userProfile?.name || "사용자"}
-          </Text>
+          {/* 닉네임과, 그 옆에 연결된 요가원 (누르면 전환, ⓘ 는 요가원 소개) */}
+          <View style={styles.nameRow}>
+            <Text style={styles.igDisplayName} numberOfLines={1}>
+              {userProfile?.name || "사용자"}
+            </Text>
+            <MyStudioCard />
+          </View>
           {userProfile?.bio ? (
             <Text style={styles.igBio}>{userProfile.bio}</Text>
           ) : (
@@ -369,6 +373,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   wallTabs: {
     flexDirection: "row",
     alignItems: "flex-end",

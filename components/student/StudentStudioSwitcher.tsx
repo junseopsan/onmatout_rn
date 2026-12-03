@@ -13,7 +13,8 @@ import { Sheet } from "../ui/Sheet";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-export function StudentStudioSwitcher() {
+// plain: 테두리와 배경 없이 글자만 (닉네임 옆에 놓을 때)
+export function StudentStudioSwitcher({ plain = false }: { plain?: boolean } = {}) {
   const navigation = useNavigation<Nav>();
   const {
     memberships,
@@ -34,10 +35,15 @@ export function StudentStudioSwitcher() {
       <TouchableOpacity
         onPress={() => setOpen(true)}
         activeOpacity={0.85}
-        style={styles.pill}
+        style={plain ? styles.plain : styles.pill}
+        hitSlop={plain ? { top: 8, bottom: 8, left: 4, right: 4 } : undefined}
       >
-        <Ionicons name="storefront-outline" size={14} color={COLORS.text} />
-        <Text style={styles.pillLabel} numberOfLines={1}>
+        <Ionicons
+          name="storefront-outline"
+          size={plain ? 13 : 14}
+          color={plain ? COLORS.textSecondary : COLORS.text}
+        />
+        <Text style={[styles.pillLabel, plain && styles.plainLabel]} numberOfLines={1}>
           {label}
         </Text>
         {memberships.length > 1 ? (
@@ -133,6 +139,8 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     maxWidth: "100%",
   },
+  plain: { flexDirection: "row", alignItems: "center", gap: 4 },
+  plainLabel: { color: COLORS.textSecondary, fontFamily: FONT.sans, fontSize: 13, maxWidth: 170 },
   pillLabel: {
     ...TEXT.captionMed,
     color: COLORS.text,
