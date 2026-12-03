@@ -33,6 +33,9 @@ export type RoomDigest = {
   unread: boolean;
 };
 
+/** 대화방 화면이 한 번에 불러오는 메시지 수 */
+export const CHAT_MESSAGE_PAGE = 200;
+
 export const chatApi = {
   // 내가 속한 방 목록 (RLS가 멤버 방만 반환). studio 방 + 내 그룹방.
   // 사용자별 설정(muted/favorite/pinned)을 합치고, 고정, 즐겨찾기, 최근활동 순 정렬.
@@ -160,14 +163,18 @@ export const chatApi = {
     return (data as ChatRoom) ?? null;
   },
 
-  async listMessages(roomId: string): Promise<ChatMessage[]> {
-    const { data, error } = await supabase
-      .from("chat_messages")
-      .select("*")
-      .eq("room_id", roomId)
-      .order("created_at", { ascending: true });
+  // 최근 메시지부터 limit 개를 가져와 오래된 순서로 돌려준다 (최신 메시지가 잘리지 않게).
+  async listMessages(
+    roomId: string,
+    opts: { limit?: number; before?: string } = {},
+  ): Promise<ChatMessage[]> {
+    let q = supabase.from("chat_messages").select("*").eq("room_id", roomId);
+    if (opts.before) q = q.lt("created_at", opts.before);
+    const { data, error } = await q
+      .order("created_at", { ascending: false })
+      .limit(opts.limit ?? CHAT_MESSAGE_PAGE);
     if (error) throw error;
-    return (data ?? []) as ChatMessage[];
+    return ((data ?? []) as ChatMessage[]).reverse();
   },
 
   async sendMessage(input: {

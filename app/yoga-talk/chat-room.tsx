@@ -9,6 +9,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import {
+  AppState,
   ActivityIndicator,
   Alert,
   FlatList,
@@ -50,7 +51,21 @@ export default function ChatRoomScreen() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<R>();
   const { user } = useAuth();
-  const { roomId, title, asTeacher } = route.params;
+  const { roomId, title } = route.params;
+  // 이 방에서 내가 선생님 자격인지는 서버 규칙(is_room_teacher)이 정한다.
+  // 목록이 넘겨준 값은 응답이 오기 전까지만 쓴다. (알림을 눌러 들어오면 넘겨받은 값이 없다)
+  const [asTeacher, setAsTeacher] = useState<boolean>(route.params.asTeacher ?? false);
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .rpc("is_room_teacher", { p_room_id: roomId })
+      .then(({ data, error }) => {
+        if (alive && !error && typeof data === "boolean") setAsTeacher(data);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [roomId]);
 
   const [room, setRoom] = useState<ChatRoom | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -136,6 +151,20 @@ export default function ChatRoomScreen() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId, user?.id]);
+
+  // 앱을 내렸다 올리면 그 사이 온 메시지는 실시간으로 다시 오지 않는다. 돌아올 때 다시 읽는다.
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      load();
+      chatApi
+        .markRoomRead(roomId)
+        .then(() => notifyYogaTalkRead())
+        .catch(() => undefined);
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomId]);
 
   // 방 정보(이름/사진) — 편집 후 돌아오면 갱신되도록 포커스마다 로드
   useFocusEffect(

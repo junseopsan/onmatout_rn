@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  AppState,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -60,7 +61,15 @@ export default function YogaTalkThreadScreen() {
   );
   const threadId = currentThreadId;
 
+  // 대화를 연 채로 다른 대화의 알림을 눌렀을 때: 화면이 그대로이고 파라미터만 바뀌므로 따라간다
+  useEffect(() => {
+    setCurrentThreadId(route.params.threadId);
+  }, [route.params.threadId]);
+
   const [thread, setThread] = useState<YogaTalkThread | null>(null);
+  // 선생님이 보는 대화에서, 상대 수련생이 앱에 연결돼 있지 않으면 true
+  const [peerUnlinked, setPeerUnlinked] = useState(false);
+  const sendingRef = useRef(false);
   // 모드 전환이 없으므로 "이 스레드에서 내가 선생님 쪽인가"로 판단한다.
   // (선생님 계정도 다른 요가원에서는 수련생일 수 있음)
   const isTeacher = !!thread && !!user?.id && thread.teacher_id === user.id;
@@ -91,13 +100,14 @@ export default function YogaTalkThreadScreen() {
   const [creatingNew, setCreatingNew] = useState(false);
   const [newTitleDraft, setNewTitleDraft] = useState("");
 
+  const loadRef = useRef<() => Promise<void>>(async () => undefined);
   const load = async () => {
     try {
       const [threadRes, msgs] = await Promise.all([
         supabase
           .from("yoga_talk_threads")
           .select(
-            "*, classes:class_id(title), student:student_profiles!yoga_talk_threads_student_id_fkey(name)",
+            "*, classes:class_id(title), student:student_profiles!yoga_talk_threads_student_id_fkey(name, user_id)",
           )
           .eq("id", threadId)
           .maybeSingle(),
@@ -110,11 +120,11 @@ export default function YogaTalkThreadScreen() {
         // 아니면 상대는 선생님(선생님 칩).
         const viewerIsTeacher = th.teacher_id === user?.id;
         if (viewerIsTeacher) {
-          const sName = Array.isArray(th.student)
-            ? th.student[0]?.name
-            : th.student?.name;
-          setHeaderName(sName ?? "수련생");
+          const st = Array.isArray(th.student) ? th.student[0] : th.student;
+          setHeaderName(st?.name ?? "수련생");
           setHeaderRole(null);
+          // 앱에 연결되지 않은 수련생(미가입, 내보냄)에게는 메시지가 전달되지 않는다
+          setPeerUnlinked(!st?.user_id);
         } else {
           const { data: tu } = await supabase
             .from("public_profiles")
@@ -133,6 +143,8 @@ export default function YogaTalkThreadScreen() {
       setLoading(false);
     }
   };
+
+  loadRef.current = load;
 
   const loadHelpful = async (msgs: YogaTalkMessage[]) => {
     const teacherIds = msgs
@@ -205,7 +217,7 @@ export default function YogaTalkThreadScreen() {
             prev.some((x) => x.id === m.id) ? prev : [...prev, m],
           );
           // 상대가 보낸 메시지면 즉시 읽음 처리 (대화를 보고 있으므로)
-          if (m.sender_id !== user?.id) {
+          if (m.sender_id !== user?.id && AppState.currentState === "active") {
             yogaTalkApi
               .markThreadRead(threadId)
               .then(() => notifyYogaTalkRead())
@@ -218,6 +230,19 @@ export default function YogaTalkThreadScreen() {
       supabase.removeChannel(channel);
     };
   }, [threadId, user?.id]);
+
+  // 앱을 내렸다 올리면 그 사이 온 메시지는 실시간으로 다시 오지 않는다. 돌아올 때 다시 읽는다.
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      loadRef.current();
+      yogaTalkApi
+        .markThreadRead(threadId)
+        .then(() => notifyYogaTalkRead())
+        .catch(() => undefined);
+    });
+    return () => sub.remove();
+  }, [threadId]);
 
   const refreshTopics = async () => {
     if (!thread) return;
@@ -385,21 +410,23 @@ export default function YogaTalkThreadScreen() {
       return;
     }
 
-    if (!thread) return;
+    if (!thread || sendingRef.current) return;
+    sendingRef.current = true;
     setSending(true);
     try {
-      await yogaTalkApi.sendMessage({
+      const sent = await yogaTalkApi.sendMessage({
         threadId,
         senderUserId: user.id,
         senderType: isTeacher ? "teacher" : "student",
         body,
       });
+      // 보낸 메시지를 바로 붙인다. (보낸 뒤 목록을 다시 읽다가 실패하면, 보내졌는데도 "전송 실패"가 떴었다)
       setInput("");
-      const msgs = await yogaTalkApi.listMessages(threadId);
-      setMessages(msgs);
+      setMessages((prev) => (prev.some((x) => x.id === sent.id) ? prev : [...prev, sent]));
     } catch (e: any) {
       Alert.alert("전송 실패", e?.message ?? "잠시 후 다시 시도해 주세요.");
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   };
@@ -547,29 +574,37 @@ export default function YogaTalkThreadScreen() {
           <EditingBanner body={editingMsg.body} onCancel={cancelEdit} />
         ) : null}
 
-        <View style={styles.inputBar}>
-          <TextInput
-            value={input}
-            onChangeText={setInput}
-            placeholder={editingMsg ? "메시지 수정" : "메시지 입력"}
-            placeholderTextColor={COLORS.textMuted}
-            style={styles.input}
-            multiline
-            maxLength={2000}
-          />
-          <TouchableOpacity
-            style={[styles.sendBtn, !input.trim() && { opacity: 0.4 }]}
-            onPress={handleSend}
-            disabled={!input.trim() || sending}
-            activeOpacity={0.8}
-          >
-            <Ionicons
-              name={editingMsg ? "checkmark" : "send"}
-              size={16}
-              color={COLORS.white}
+        {peerUnlinked && isTeacher ? (
+          <View style={styles.unlinkedBar}>
+            <Text style={styles.unlinkedText}>
+              앱에 연결되지 않은 수련생이에요. 초대를 받아 연결하면 다시 대화할 수 있어요.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.inputBar}>
+            <TextInput
+              value={input}
+              onChangeText={setInput}
+              placeholder={editingMsg ? "메시지 수정" : "메시지 입력"}
+              placeholderTextColor={COLORS.textMuted}
+              style={styles.input}
+              multiline
+              maxLength={2000}
             />
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              style={[styles.sendBtn, !input.trim() && { opacity: 0.4 }]}
+              onPress={handleSend}
+              disabled={!input.trim() || sending}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name={editingMsg ? "checkmark" : "send"}
+                size={16}
+                color={COLORS.white}
+              />
+            </TouchableOpacity>
+          </View>
+        )}
       </KeyboardAvoidingView>
 
       <SideSheet
@@ -710,6 +745,19 @@ const styles = StyleSheet.create({
   bubbleTextOther: { color: COLORS.text },
   bubbleTextMe: { color: COLORS.white },
   bubbleTime: { ...TEXT.micro, color: COLORS.textMuted, fontSize: 10 },
+  unlinkedBar: {
+    paddingHorizontal: SPACING.gutter,
+    paddingVertical: SPACING.lg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: COLORS.border,
+  },
+  unlinkedText: {
+    color: COLORS.textSecondary,
+    fontSize: 13,
+    fontFamily: FONT.sansRegular,
+    lineHeight: 19,
+    textAlign: "center",
+  },
   inputBar: {
     flexDirection: "row",
     alignItems: "flex-end",

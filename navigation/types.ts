@@ -26,7 +26,8 @@ export type RootStackParamList = {
   TeacherStudioForm: { studioId?: string } | undefined;
   YogaTalkThreadList: undefined;
   YogaTalkThread: { threadId: string; peerName?: string; peerRole?: string };
-  ChatRoom: { roomId: string; title?: string; asTeacher: boolean };
+  // asTeacher 는 화면이 뜰 때 잠깐 쓰는 값이다. 실제 자격은 대화방 화면이 서버에 물어 정한다.
+  ChatRoom: { roomId: string; title?: string; asTeacher?: boolean };
   ChatRoomEdit: { roomId: string };
   ChatGroupCreate: { studioId: string };
   KbReview: undefined;

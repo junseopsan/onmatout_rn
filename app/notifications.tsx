@@ -96,6 +96,9 @@ export default function NotificationsScreen() {
     // 딥링크 / 액션
     if (n.type === "yoga_talk" && n.data?.thread_id) {
       navigation.navigate("YogaTalkThread", { threadId: n.data.thread_id });
+    } else if (n.data?.room_id) {
+      // 요가원 전체방, 그룹방의 새 메시지
+      navigation.navigate("ChatRoom", { roomId: n.data.room_id });
     } else if (n.type === "student_invite" && n.data?.invite_id) {
       Alert.alert(
         "요가원 초대",

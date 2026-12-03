@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState, useRef } from "react";
 import {
   Alert,
   RefreshControl,
@@ -77,12 +77,7 @@ export function MembersBody() {
       const threads = await yogaTalkApi.listAsTeacher(user.id);
       const ids = new Set<string>();
       for (const t of threads) {
-        const lm = t.last_message;
-        if (!lm || lm.sender_type === "teacher") continue;
-        const lastTs = lm.created_at ?? null;
-        if (!(t.my_read_at && lastTs && t.my_read_at >= lastTs)) {
-          ids.add(t.student_id);
-        }
+        if (t.unread) ids.add(t.student_id);
       }
       setUnreadIds(ids);
     } catch {
@@ -129,8 +124,19 @@ export function MembersBody() {
     return filtered;
   }, [filtered, roleFilter, isTeacher]);
 
+  const openingTalk = useRef(false);
   const openYogaTalk = async (s: StudentProfile) => {
     if (!user?.id) return;
+    if (!s.user_id) {
+      Alert.alert(
+        "아직 대화할 수 없어요",
+        "앱에 연결되지 않은 수련생이에요. 초대를 받아 요가원에 연결하면 요가톡을 시작할 수 있어요.",
+      );
+      return;
+    }
+    // 연달아 눌러 같은 대화가 두 번 만들어지지 않게
+    if (openingTalk.current) return;
+    openingTalk.current = true;
     try {
       const thread = await yogaTalkApi.getOrCreateThread({
         teacherUserId: user.id,
@@ -145,6 +151,8 @@ export function MembersBody() {
       });
     } catch (e: any) {
       Alert.alert("실패", e?.message ?? "잠시 후 다시 시도해 주세요.");
+    } finally {
+      openingTalk.current = false;
     }
   };
 

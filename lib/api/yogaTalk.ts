@@ -45,6 +45,9 @@ export type ThreadSummary = YogaTalkThread & {
   unread: boolean;
 };
 
+/** 대화 화면이 한 번에 불러오는 메시지 수 */
+export const MESSAGE_PAGE = 200;
+
 export const yogaTalkApi = {
   // 선생님 측: 페어당 1행(기본 스레드). 안읽음/미리보기는 토픽 스레드까지 롤업.
   async listAsTeacher(teacherUserId: string): Promise<ThreadSummary[]> {
@@ -131,7 +134,22 @@ export const yogaTalkApi = {
       })
       .select()
       .single();
-    if (error) throw error;
+    if (error) {
+      // 같은 두 사람의 기본 대화는 하나만 만들 수 있다 (DB 유니크 인덱스).
+      // 버튼을 연달아 눌렀거나 상대가 동시에 시작했으면 이미 만들어진 대화를 돌려준다.
+      if (error.code === "23505") {
+        const { data: again } = await supabase
+          .from("yoga_talk_threads")
+          .select("*")
+          .eq("teacher_id", input.teacherUserId)
+          .eq("student_id", input.studentProfileId)
+          .eq("is_default", true)
+          .limit(1)
+          .maybeSingle();
+        if (again) return again as YogaTalkThread;
+      }
+      throw error;
+    }
     return created as YogaTalkThread;
   },
 
@@ -223,14 +241,23 @@ export const yogaTalkApi = {
     if (error) throw error;
   },
 
-  async listMessages(threadId: string): Promise<YogaTalkMessage[]> {
-    const { data, error } = await supabase
+  // 최근 메시지부터 limit 개를 가져와 오래된 순서로 돌려준다.
+  // (전부 오름차순으로 읽으면 서버의 최대 행 수에 걸렸을 때 최신 메시지가 잘린다)
+  // before 를 주면 그보다 오래된 메시지를 가져온다 (이전 메시지 더 보기).
+  async listMessages(
+    threadId: string,
+    opts: { limit?: number; before?: string } = {},
+  ): Promise<YogaTalkMessage[]> {
+    let q = supabase
       .from("yoga_talk_messages")
       .select("*")
-      .eq("thread_id", threadId)
-      .order("created_at", { ascending: true });
+      .eq("thread_id", threadId);
+    if (opts.before) q = q.lt("created_at", opts.before);
+    const { data, error } = await q
+      .order("created_at", { ascending: false })
+      .limit(opts.limit ?? MESSAGE_PAGE);
     if (error) throw error;
-    return (data ?? []) as YogaTalkMessage[];
+    return ((data ?? []) as YogaTalkMessage[]).reverse();
   },
 
   // 메시지별 도움됐어요(👍) 반응 조회 — 카운트와 내가 눌렀는지

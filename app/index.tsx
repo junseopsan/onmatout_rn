@@ -143,6 +143,9 @@ function SessionEffects() {
     try {
       if (data.thread_id) {
         navigationRef.navigate("YogaTalkThread", { threadId: data.thread_id });
+      } else if (data.room_id) {
+        // 요가원 전체방, 그룹방의 새 메시지 알림
+        navigationRef.navigate("ChatRoom", { roomId: data.room_id });
       } else {
         navigationRef.navigate("Notifications");
       }
