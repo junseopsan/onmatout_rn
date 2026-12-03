@@ -5,7 +5,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import React, { Fragment, useCallback, useMemo, useState } from "react";
 import {
   Image,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -31,7 +30,6 @@ import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { CardProgress } from "../../components/record/CardProgress";
 import { CardWall } from "../../components/record/CardWall";
-import { Chip } from "../../components/ui/Chip";
 import { collectCards, openCardDates } from "../../lib/cards";
 import { LoadingDots } from "../../components/ui/LoadingDots";
 
@@ -248,37 +246,51 @@ export default function ProfileScreen() {
 
         {/* 수련 기록 리스트 섹션 */}
         <View style={styles.recordsSection}>
-          <View style={styles.sectionHeader}>
-            <TouchableOpacity
-              onPress={handleDateTextPress}
-              style={styles.dateTitleContainer}
-            >
-              <Text style={styles.sectionTitle}>
-                {viewMode === "all"
-                  ? "전체 수련 기록"
-                  : `${selectedYear}년 ${selectedMonth}월 수련 기록`}
-              </Text>
-              <Ionicons
-                name="chevron-down"
-                size={16}
-                color={COLORS.textSecondary}
-              />
-            </TouchableOpacity>
-            <View style={styles.viewToggle}>
-              <Chip label="카드" size="sm" active={wallMode === "cards"} onPress={() => setWallMode("cards")} />
-              <Chip label="목록" size="sm" active={wallMode === "list"} onPress={() => setWallMode("list")} />
-            </View>
+          {/* 탭: 모은 카드 / 기록 목록. 오른쪽에 (목록일 때) 기간 고르기와 공유 */}
+          <View style={styles.wallTabs}>
+            {(
+              [
+                { key: "cards", label: "카드", count: cards.length },
+                { key: "list", label: "기록", count: allRecords?.length || 0 },
+              ] as const
+            ).map((t) => (
+              <TouchableOpacity
+                key={t.key}
+                onPress={() => setWallMode(t.key)}
+                activeOpacity={0.7}
+                style={styles.wallTab}
+              >
+                <View style={styles.wallTabLabelRow}>
+                  <Text style={[styles.wallTabText, wallMode === t.key && styles.wallTabTextActive]}>
+                    {t.label}
+                  </Text>
+                  {t.count > 0 ? <Text style={styles.wallTabCount}>{t.count}</Text> : null}
+                </View>
+                <View style={[styles.wallTabUnderline, wallMode === t.key && styles.wallTabUnderlineActive]} />
+              </TouchableOpacity>
+            ))}
+            <View style={{ flex: 1 }} />
+            {wallMode === "list" ? (
+              <TouchableOpacity
+                onPress={handleDateTextPress}
+                style={styles.periodBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.periodText}>
+                  {viewMode === "all" ? "전체 기간" : `${selectedYear}년 ${selectedMonth}월`}
+                </Text>
+                <Ionicons name="chevron-down" size={13} color={COLORS.textSecondary} />
+              </TouchableOpacity>
+            ) : null}
             <TouchableOpacity
               onPress={() => setStoryShareVisible(true)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              style={styles.shareIconBtn}
+              style={styles.wallShare}
               activeOpacity={0.7}
+              accessibilityLabel="공유"
             >
-              <Ionicons
-                name="share-social-outline"
-                size={16}
-                color={COLORS.textSecondary}
-              />
+              <Ionicons name="share-social-outline" size={16} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -359,7 +371,24 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  viewToggle: { flexDirection: "row", gap: 6, marginRight: 10 },
+  wallTabs: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: SPACING.xl,
+    marginBottom: SPACING.lg,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: COLORS.border,
+  },
+  wallTab: { alignItems: "center" },
+  wallTabLabelRow: { flexDirection: "row", alignItems: "baseline", gap: 5, paddingBottom: 10 },
+  wallTabText: { color: COLORS.textMuted, fontSize: 17, fontFamily: FONT.sans },
+  wallTabTextActive: { color: COLORS.text, fontFamily: FONT.sansBold },
+  wallTabCount: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sans },
+  wallTabUnderline: { height: 2, alignSelf: "stretch", borderRadius: 1, backgroundColor: "transparent" },
+  wallTabUnderlineActive: { backgroundColor: COLORS.text },
+  periodBtn: { flexDirection: "row", alignItems: "center", gap: 3, paddingBottom: 12 },
+  periodText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
+  wallShare: { paddingBottom: 12, marginLeft: -8 },
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
