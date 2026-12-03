@@ -20,7 +20,7 @@ export interface Record {
   card_asana?: {
     id: string;
     image_number?: string;
-    category_name_en?: string;
+    category_key?: string;
     sanskrit_name_kr?: string;
     sanskrit_name_en?: string;
   } | null;

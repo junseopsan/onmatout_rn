@@ -64,10 +64,10 @@ export const AsanaCard = React.memo(
     );
 
     const categoryInfo = useMemo(() => {
-      const c = CATEGORIES[asana.category_name_en as AsanaCategory];
+      const c = CATEGORIES[asana.category_key as AsanaCategory];
       if (c) return { label: c.label, color: c.color };
       return { label: "기타", color: COLORS.textSecondary };
-    }, [asana.category_name_en]);
+    }, [asana.category_key]);
 
     return (
       <Pressable
@@ -144,7 +144,7 @@ export const AsanaCard = React.memo(
     prev.isFavorite === next.isFavorite &&
     prev.collected === next.collected &&
     prev.asana.image_number === next.asana.image_number &&
-    prev.asana.category_name_en === next.asana.category_name_en &&
+    prev.asana.category_key === next.asana.category_key &&
     prev.asana.sanskrit_name_kr === next.asana.sanskrit_name_kr &&
     prev.asana.sanskrit_name_en === next.asana.sanskrit_name_en,
 );

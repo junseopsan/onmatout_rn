@@ -26,7 +26,7 @@ export type StorySequenceData = {
   asanas: {
     image_number: string | null;
     name: string;
-    category_name_en?: string | null;
+    category_key?: string | null;
   }[];
 };
 

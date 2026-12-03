@@ -216,7 +216,7 @@ export default function RecordDetailScreen() {
                 {record.asanas.map((asana: any, index: number) => {
                   const imageSource = getAsanaImageSource(asana.image_number);
                   const categoryInfo = getCategoryInfo(
-                    asana.category_name_en || "",
+                    asana.category_key || "",
                   );
                   return (
                     <Card

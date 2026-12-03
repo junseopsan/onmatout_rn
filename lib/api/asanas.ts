@@ -9,7 +9,7 @@ export interface Asana {
   effect: string;
   created_at: string;
   updated_at: string;
-  category_name_en: string;
+  category_key: string;
   image_number: string;
   asana_meaning: string;
   image_count?: number | null;

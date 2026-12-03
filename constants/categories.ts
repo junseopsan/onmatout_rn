@@ -1,72 +1,31 @@
 import { AsanaCategory } from "../types/asana";
 
+// 아사나 분류 9가지. 아사나 카드에서 정리한 분류와 같다 (DB asanas.category_key).
 export const CATEGORIES: Record<
   AsanaCategory,
   { label: string; emoji: string; color: string }
 > = {
-  Rest: {
-    label: "휴식",
-    emoji: "😌",
-    color: "#8A8F98",
-  },
-  ForwardBend: {
-    label: "전굴",
-    emoji: "🙇",
-    color: "#7E9A5B",
-  },
-  BackBend: {
-    label: "후굴",
-    emoji: "🏹",
-    color: "#BF6B5F",
-  },
-  Twist: {
-    label: "비틀기",
-    emoji: "🔄",
-    color: "#B88A3E",
-  },
-  Standing: {
-    label: "스탠딩",
-    emoji: "🧍",
-    color: "#5F7FA8",
-  },
-  Inversion: {
-    label: "도립",
-    emoji: "🤸",
-    color: "#B0708F",
-  },
-  Core: {
-    label: "코어",
-    emoji: "💪",
-    color: "#5B9A86",
-  },
-  SideBend: {
-    label: "측굴",
-    emoji: "↔️",
-    color: "#8576B0",
-  },
-  Basic: {
-    label: "기본",
-    emoji: "⭐",
-    color: "#5E97A3",
-  },
-  Armbalance: {
-    label: "암밸런스",
-    emoji: "🤸‍♂️",
-    color: "#C28457",
-  },
+  Seated: { label: "좌법", emoji: "🧘", color: "#5E97A3" },
+  Standing: { label: "스탠딩", emoji: "🧍", color: "#5F7FA8" },
+  ForwardBend: { label: "전굴", emoji: "🙇", color: "#7E9A5B" },
+  BackBend: { label: "후굴", emoji: "🏹", color: "#BF6B5F" },
+  Twist: { label: "비틀기", emoji: "🔄", color: "#B88A3E" },
+  Balance: { label: "밸런스", emoji: "⚖️", color: "#5B9A86" },
+  Armbalance: { label: "암밸런스", emoji: "🤸‍♂️", color: "#C28457" },
+  Inversion: { label: "역자세", emoji: "🤸", color: "#B0708F" },
+  Rest: { label: "휴식", emoji: "😌", color: "#8A8F98" },
 };
 
-// 카테고리 표시 순서 (아사나 탭, 검색 모달 등에서 공통 사용)
+// 분류 표시 순서 (아사나 탭, 검색 모달 등에서 공통 사용). 카드 번호 순서와 같다.
 export const CATEGORY_ORDER: AsanaCategory[] = [
-  "Basic",
-  "BackBend",
-  "ForwardBend",
-  "Twist",
-  "Inversion",
-  "SideBend",
+  "Seated",
   "Standing",
+  "ForwardBend",
+  "BackBend",
+  "Twist",
+  "Balance",
   "Armbalance",
-  "Core",
+  "Inversion",
   "Rest",
 ];
 

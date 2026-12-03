@@ -38,7 +38,7 @@ type ItemWithAsana = RoutineItem & {
     sanskrit_name_kr: string;
     sanskrit_name_en: string;
     image_number: string | null;
-    category_name_en: string | null;
+    category_key: string | null;
   };
 };
 

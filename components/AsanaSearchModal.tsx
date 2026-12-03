@@ -85,7 +85,7 @@ export default function AsanaSearchModal({
       const base =
         categories.length > 0
           ? allAsanas.filter((asana) =>
-              categories.includes(asana.category_name_en as AsanaCategory)
+              categories.includes(asana.category_key as AsanaCategory)
             )
           : allAsanas;
 

@@ -49,7 +49,7 @@ type ItemWithAsana = RoutineItem & {
     sanskrit_name_kr: string;
     sanskrit_name_en: string;
     image_number: string | null;
-    category_name_en: string | null;
+    category_key: string | null;
   };
 };
 
@@ -354,7 +354,7 @@ export default function TeacherRoutineDetailScreen() {
           asanas: items.map((it) => ({
             image_number: it.asanas.image_number,
             name: it.asanas.sanskrit_name_kr,
-            category_name_en: it.asanas.category_name_en,
+            category_key: it.asanas.category_key,
           })),
         }}
       />

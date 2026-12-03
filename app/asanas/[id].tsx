@@ -502,11 +502,11 @@ export default function AsanaDetailScreen() {
                   카테고리
                 </Text>
                 <Text fontSize={16} color={pal.text} fontWeight="500">
-                  {asana?.category_name_en &&
-                  asana.category_name_en !== "nan" &&
-                  asana.category_name_en !== "" &&
-                  asana.category_name_en !== null
-                    ? getCategoryLabel(asana.category_name_en)
+                  {asana?.category_key &&
+                  asana.category_key !== "nan" &&
+                  asana.category_key !== "" &&
+                  asana.category_key !== null
+                    ? getCategoryLabel(asana.category_key)
                     : "정보 없음"}
                 </Text>
               </YStack>

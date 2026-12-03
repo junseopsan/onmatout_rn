@@ -118,7 +118,7 @@ export default function TeacherRoutineCreateScreen() {
     const q = searchQuery.trim().toLowerCase();
     let pool = shuffledAsanas;
     if (activeCategory !== "ALL") {
-      pool = pool.filter((a) => a.category_name_en === activeCategory);
+      pool = pool.filter((a) => a.category_key === activeCategory);
     }
     if (q.length === 0) return pool;
     return pool.filter((a) => {
@@ -408,8 +408,8 @@ export default function TeacherRoutineCreateScreen() {
             }
             renderItem={({ item, drag, isActive, getIndex }: RenderItemParams<Asana>) => {
               const idx = getIndex() ?? 0;
-              const cat = item.category_name_en
-                ? CATEGORIES[item.category_name_en as AsanaCategory]
+              const cat = item.category_key
+                ? CATEGORIES[item.category_key as AsanaCategory]
                 : null;
               return (
                 <ScaleDecorator>
@@ -599,8 +599,8 @@ function AsanaCarouselCard({
   onPress: () => void;
 }) {
   const src = getAsanaThumbnailSource(asana.image_number);
-  const cat = asana.category_name_en
-    ? CATEGORIES[asana.category_name_en as AsanaCategory]
+  const cat = asana.category_key
+    ? CATEGORIES[asana.category_key as AsanaCategory]
     : null;
 
   return (

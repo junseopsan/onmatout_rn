@@ -345,7 +345,7 @@ export const recordsAPI = {
         {
           id: string;
           image_number?: string;
-          category_name_en?: string;
+          category_key?: string;
           sanskrit_name_kr?: string;
           sanskrit_name_en?: string;
           [key: string]: unknown;
@@ -393,7 +393,7 @@ export const recordsAPI = {
             .filter(Boolean) as {
             id: string;
             image_number?: string;
-            category_name_en?: string;
+            category_key?: string;
             sanskrit_name_kr?: string;
             sanskrit_name_en?: string;
             [key: string]: unknown;

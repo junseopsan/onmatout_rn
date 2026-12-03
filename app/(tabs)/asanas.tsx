@@ -140,7 +140,7 @@ export default function AsanasScreen() {
     if (selectedCategories.length > 0) {
       const catSet = new Set(selectedCategories);
       filtered = filtered.filter((asana) => {
-        const cat = asana.category_name_en?.trim();
+        const cat = asana.category_key?.trim();
         return !!cat && catSet.has(cat as AsanaCategory);
       });
     }
