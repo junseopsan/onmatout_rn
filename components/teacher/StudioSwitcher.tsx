@@ -96,7 +96,7 @@ export function StudioSwitcher() {
                 <Ionicons
                   name={isActive ? "radio-button-on" : "radio-button-off"}
                   size={18}
-                  color={isActive ? COLORS.accent : COLORS.textMuted}
+                  color={isActive ? COLORS.primary : COLORS.textMuted}
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowName}>{s.name}</Text>
@@ -136,9 +136,9 @@ export function StudioSwitcher() {
           }}
           activeOpacity={0.85}
         >
-          <Ionicons name="settings-outline" size={16} color={COLORS.accent} />
+          <Ionicons name="settings-outline" size={16} color={COLORS.white} />
           <Text style={styles.manageBtnText}>요가원 관리, 추가</Text>
-          <Ionicons name="arrow-forward" size={14} color={COLORS.accent} />
+          <Ionicons name="arrow-forward" size={14} color={COLORS.white} />
         </TouchableOpacity>
       </Sheet>
     </>
@@ -207,11 +207,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    paddingVertical: SPACING.md,
-    backgroundColor: "rgba(255, 255, 255, 0.06)",
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.21)",
+    paddingVertical: 14,
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.md,
   },
-  manageBtnText: { color: COLORS.accent, fontSize: 13, fontFamily: FONT.sansBold },
+  manageBtnText: { color: COLORS.white, fontSize: 13, fontFamily: FONT.sansBold },
 });

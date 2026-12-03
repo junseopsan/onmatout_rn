@@ -67,7 +67,7 @@ export function StudentStudioSwitcher() {
                 <Ionicons
                   name={isActive ? "radio-button-on" : "radio-button-off"}
                   size={20}
-                  color={isActive ? COLORS.accent : COLORS.textMuted}
+                  color={isActive ? COLORS.primary : COLORS.textMuted}
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowName} numberOfLines={1}>
@@ -111,7 +111,7 @@ export function StudentStudioSwitcher() {
           }}
           activeOpacity={0.85}
         >
-          <Ionicons name="add" size={16} color={COLORS.accent} />
+          <Ionicons name="add" size={16} color={COLORS.white} />
           <Text style={styles.addBtnText}>다른 요가원</Text>
         </TouchableOpacity>
       </Sheet>
@@ -170,11 +170,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    paddingVertical: SPACING.md,
-    backgroundColor: "rgba(255, 255, 255, 0.06)",
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.21)",
+    paddingVertical: 14,
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.md,
   },
-  addBtnText: { color: COLORS.accent, fontSize: 13, fontFamily: FONT.sansBold },
+  addBtnText: { color: COLORS.white, fontSize: 13, fontFamily: FONT.sansBold },
 });

@@ -73,7 +73,7 @@ function getContainerStyle(
         ...base,
         backgroundColor: "transparent",
         borderWidth: 1,
-        borderColor: disabled ? COLORS.border : COLORS.accent,
+        borderColor: disabled ? COLORS.border : COLORS.primary,
       };
     case "destructive":
       return {
@@ -92,7 +92,7 @@ function getTextColor(variant: Variant, disabled: boolean): string {
     case "secondary":
       return COLORS.text;
     case "outline":
-      return COLORS.accent;
+      return COLORS.primary;
   }
 }
 
