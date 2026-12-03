@@ -17,7 +17,7 @@ interface FabButtonProps {
   style?: ViewStyle;
 }
 
-// 우측 하단 floating action — 작은 사각형. 가운데 + 와 라벨 두 줄.
+// 오른쪽 아래에 떠 있는 버튼: 가운데 + 와 그 아래 글자. 글자 길이에 맞춰 너비가 늘어난다.
 export function FabButton({
   label,
   onPress,
@@ -48,9 +48,11 @@ export function FabButton({
 
 const styles = StyleSheet.create({
   btn: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
+    // 글자가 길면 옆으로 늘어난다 (양옆 여백 12)
+    minWidth: 56,
+    height: 56,
+    paddingHorizontal: 12,
+    borderRadius: 16,
     backgroundColor: "rgba(230, 50, 50, 0.78)", // primary + 살짝 투명
     alignItems: "center",
     justifyContent: "center",
@@ -72,9 +74,9 @@ const styles = StyleSheet.create({
   },
   label: {
     color: COLORS.white,
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: FONT.sansBold,
-    marginTop: 0,
+    marginTop: 1,
     letterSpacing: 0.3,
   },
 });

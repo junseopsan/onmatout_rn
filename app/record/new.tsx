@@ -24,7 +24,6 @@ import { Button } from "../../components/ui/Button";
 import { DetailHeader } from "../../components/ui/DetailHeader";
 import { SectionLabel } from "../../components/ui/SectionLabel";
 import { COLORS } from "../../constants/Colors";
-import { useNotification } from "../../contexts/NotificationContext";
 import { useAuth } from "../../hooks/useAuth";
 import { Asana } from "../../lib/api/asanas";
 import { recordsAPI } from "../../lib/api/records";
@@ -33,6 +32,7 @@ import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { RecordFormData } from "../../types/record";
 import { kstToday } from "../../lib/utils/date";
+import { CardCollectOverlay, type CollectedInfo } from "../../components/record/CardCollectOverlay";
 import { Chip } from "../../components/ui/Chip";
 import { useAllRecords } from "../../hooks/useDashboard";
 import { getAsanaThumbnailSource } from "../../lib/asanaImages";
@@ -60,6 +60,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
     (route.params?.cardAsana as Asana | undefined) ?? null,
   );
   const [cardPickerVisible, setCardPickerVisible] = useState(false);
+  const [collected, setCollected] = useState<CollectedInfo | null>(null);
   // 카드를 쓸 수 있는 날은 오늘과 어제 중 아직 비어 있는 날
   const { data: myRecords } = useAllRecords(user?.id);
   const openDates = useMemo(() => openCardDates(myRecords ?? []), [myRecords]);
@@ -80,7 +81,6 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   const [photos, setPhotos] = useState<string[]>([]);
   const [bodyCheck, setBodyCheck] = useState<BodyCheck>({});
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const { showSnackbar } = useNotification();
 
   const MAX_PHOTOS = 6;
   const handleAddPhotos = async () => {
@@ -181,12 +181,6 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
 
       if (result.success) {
         // 성공 시 스낵바 표시
-        showSnackbar(
-          isNewCard
-            ? `${collectedIds.size + 1}번째 카드를 모았어요.`
-            : "이미 모은 카드에 글이 한 편 더 쌓였어요.",
-          "success",
-        );
 
         // React Query 캐시 무효화: 홈 탭/프로필/기록 관련 데이터 새로고침
         queryClient.invalidateQueries({ queryKey: ["feedRecords"] });
@@ -205,12 +199,14 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
             .catch(() => undefined);
         }
 
-        // 저장 후 원래 화면으로 복귀 (수련 탭에서 왔으면 수련 탭으로)
-        if (onClose) {
-          onClose();
-        } else {
-          navigation.goBack();
-        }
+        // 카드를 모으는 장면을 보여 주고, 장면이 끝나면 화면을 닫는다
+        setCollected({
+          nameKr: cardAsana.sanskrit_name_kr,
+          nameEn: cardAsana.sanskrit_name_en,
+          imageNumber: cardAsana.image_number,
+          count: collectedIds.size + (isNewCard ? 1 : 0),
+          isNew: isNewCard,
+        });
       } else {
         Alert.alert("오류", result.message || "기록 저장에 실패했습니다.");
       }
@@ -407,6 +403,13 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         }}
         selectedAsanas={[]}
         single
+      />
+      <CardCollectOverlay
+        info={collected}
+        onDone={() => {
+          setCollected(null);
+          handleClose();
+        }}
       />
     </SafeAreaView>
   );
