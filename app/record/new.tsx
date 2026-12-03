@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQueryClient } from "@tanstack/react-query";
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -19,7 +19,6 @@ import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsanaSearchModal from "../../components/AsanaSearchModal";
 import { SelectedAsanaList } from "../../components/record/SelectedAsanaList";
-import SimpleDatePicker from "../../components/SimpleDatePicker";
 import { AlertDialog } from "../../components/ui/AlertDialog";
 import { Button } from "../../components/ui/Button";
 import { DetailHeader } from "../../components/ui/DetailHeader";
@@ -33,7 +32,11 @@ import { storageAPI } from "../../lib/api/storage";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { RecordFormData } from "../../types/record";
-import { pickedDateString } from "../../lib/utils/date";
+import { kstToday } from "../../lib/utils/date";
+import { Chip } from "../../components/ui/Chip";
+import { useAllRecords } from "../../hooks/useDashboard";
+import { getAsanaThumbnailSource } from "../../lib/asanaImages";
+import { CARD_MEMO_MIN, collectCards, openCardDates } from "../../lib/cards";
 import { FONT } from "../../constants/Typography";
 import { BodyCheckInput } from "../../components/record/BodyCheckInput";
 import type { BodyCheck } from "../../constants/bodyCheck";
@@ -51,7 +54,26 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   const { user } = useAuthStore();
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  const route = useRoute<RouteProp<RootStackParamList, "NewRecord">>();
+  // 오늘의 카드: 하루에 한 장. 이 아사나에 대한 글을 쓰면 카드가 모인다.
+  const [cardAsana, setCardAsana] = useState<Asana | null>(
+    (route.params?.cardAsana as Asana | undefined) ?? null,
+  );
+  const [cardPickerVisible, setCardPickerVisible] = useState(false);
+  // 카드를 쓸 수 있는 날은 오늘과 어제 중 아직 비어 있는 날
+  const { data: myRecords } = useAllRecords(user?.id);
+  const openDates = useMemo(() => openCardDates(myRecords ?? []), [myRecords]);
+  const collectedIds = useMemo(
+    () => new Set(collectCards(myRecords ?? []).map((c) => c.asanaId)),
+    [myRecords],
+  );
+  const [dateChoice, setDateChoice] = useState<string | null>(null);
+  useEffect(() => {
+    // 고른 날짜가 없거나 더는 쓸 수 없는 날이면 쓸 수 있는 첫 날로
+    if (!dateChoice || !openDates.includes(dateChoice)) setDateChoice(openDates[0] ?? null);
+  }, [openDates, dateChoice]);
+  const today = kstToday();
+  // 함께 수련한 다른 아사나 (선택)
   const [selectedAsanas, setSelectedAsanas] = useState<Asana[]>([]);
   const [memo, setMemo] = useState("");
   const [searchModalVisible, setSearchModalVisible] = useState(false);
@@ -124,35 +146,47 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
       return;
     }
 
-    // 아사나만 필수 (메모/컨디션/사진은 선택)
-    if (selectedAsanas.length === 0) {
-      Alert.alert("알림", "수련한 아사나를 1개 이상 선택해주세요.");
+    if (!dateChoice) {
+      Alert.alert("알림", "오늘과 어제의 카드를 이미 모았어요. 내일 다시 써 주세요.");
+      return;
+    }
+    if (!cardAsana) {
+      Alert.alert("알림", "오늘의 카드를 한 장 골라 주세요.");
+      return;
+    }
+    if (memo.trim().length < CARD_MEMO_MIN) {
+      Alert.alert("알림", `이 아사나에 대한 생각을 ${CARD_MEMO_MIN}자 이상 써 주세요.`);
       return;
     }
 
     try {
       setLoading(true);
 
-      // 메모가 없으면 아사나로 제목 자동 생성
-      const fallbackTitle =
-        selectedAsanas.length === 1
-          ? selectedAsanas[0].sanskrit_name_kr
-          : `${selectedAsanas[0].sanskrit_name_kr} 외 ${selectedAsanas.length - 1}개`;
+      // 카드가 맨 앞, 함께 수련한 아사나가 그 뒤 (카드와 겹치는 것은 뺀다)
+      const others = selectedAsanas.filter((a) => a.id !== cardAsana.id);
+      const fallbackTitle = cardAsana.sanskrit_name_kr;
+      const isNewCard = !collectedIds.has(cardAsana.id);
 
       const recordData: RecordFormData = {
         title: memo.trim() || fallbackTitle,
-        asanas: selectedAsanas.map((asana) => asana.id),
+        asanas: [cardAsana.id, ...others.map((asana) => asana.id)],
+        card_asana_id: cardAsana.id,
         memo: memo.trim(),
         photos,
         body_check: bodyCheck,
-        date: pickedDateString(selectedDate), // 선택한 날짜
+        date: dateChoice,
       };
 
       const result = await recordsAPI.createRecord(recordData, user?.id);
 
       if (result.success) {
         // 성공 시 스낵바 표시
-        showSnackbar("수련 기록이 저장되었습니다.", "success");
+        showSnackbar(
+          isNewCard
+            ? `${collectedIds.size + 1}번째 카드를 모았어요.`
+            : "이미 모은 카드에 글이 한 편 더 쌓였어요.",
+          "success",
+        );
 
         // React Query 캐시 무효화: 홈 탭/프로필/기록 관련 데이터 새로고침
         queryClient.invalidateQueries({ queryKey: ["feedRecords"] });
@@ -189,48 +223,100 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <DetailHeader title="수련 기록" serif={false} onBack={handleClose} />
+      <DetailHeader title="오늘의 수련" serif={false} onBack={handleClose} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
       >
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-          {/* 수련 날짜 선택 */}
+          {/* 오늘의 카드 (필수): 하루에 한 장 */}
         <View style={styles.section}>
-          <SectionLabel>수련 날짜</SectionLabel>
-          <SimpleDatePicker
-            selectedDate={selectedDate}
-            onDateChange={setSelectedDate}
-          />
-        </View>
+          <SectionLabel>오늘의 카드</SectionLabel>
+          {openDates.length === 0 ? (
+            <Text style={styles.asanaCountText}>
+              오늘과 어제의 카드를 이미 모았어요. 내일 새 카드를 모을 수 있어요.
+            </Text>
+          ) : (
+            <>
+              {openDates.length > 1 ? (
+                <View style={styles.dateChips}>
+                  {openDates.map((d) => (
+                    <Chip
+                      key={d}
+                      label={d === today ? "오늘" : "어제"}
+                      size="sm"
+                      active={dateChoice === d}
+                      onPress={() => setDateChoice(d)}
+                    />
+                  ))}
+                </View>
+              ) : dateChoice && dateChoice !== today ? (
+                <Text style={styles.asanaCountText}>
+                  오늘 카드는 이미 모았어요. 어제 날짜로 한 장 더 쓸 수 있어요.
+                </Text>
+              ) : null}
 
-        {/* 아사나 선택 (필수) */}
-        <View style={styles.section}>
-          <SectionLabel>아사나 (필수)</SectionLabel>
-          <Button
-            title="+ 아사나"
-            size="medium"
-            onPress={() => setSearchModalVisible(true)}
-            style={{ alignSelf: "flex-start" }}
-          />
-
-          <Text style={styles.asanaCountText}>
-            오늘 수련한 자세를 추가하세요 ({selectedAsanas.length}/20)
-          </Text>
-
-          {/* 선택된 아사나 */}
-          {selectedAsanas.length > 0 && (
-            <View style={styles.selectedAsanas}>
-              <Text style={styles.selectedAsanasTitle}>수련한 아사나</Text>
-              <SelectedAsanaList
-                asanas={selectedAsanas}
-                onRemove={handleAsanaRemove}
-              />
-            </View>
+              {cardAsana ? (
+                <TouchableOpacity
+                  style={styles.cardPick}
+                  onPress={() => setCardPickerVisible(true)}
+                  activeOpacity={0.8}
+                >
+                  <View style={styles.cardThumb}>
+                    {getAsanaThumbnailSource(cardAsana.image_number) ? (
+                      <Image
+                        source={getAsanaThumbnailSource(cardAsana.image_number)}
+                        style={styles.cardThumbImg}
+                        contentFit="contain"
+                      />
+                    ) : null}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.cardName}>{cardAsana.sanskrit_name_kr}</Text>
+                    <Text style={styles.cardSub}>
+                      {collectedIds.has(cardAsana.id)
+                        ? "이미 모은 카드예요. 글만 한 편 더 쌓여요."
+                        : "새 카드예요."}
+                    </Text>
+                  </View>
+                  <Text style={styles.cardChange}>바꾸기</Text>
+                </TouchableOpacity>
+              ) : (
+                <Button
+                  title="카드 고르기"
+                  size="medium"
+                  onPress={() => setCardPickerVisible(true)}
+                  style={{ alignSelf: "flex-start" }}
+                />
+              )}
+            </>
           )}
         </View>
 
+        {/* 이 아사나에 대한 생각 (필수) */}
+        <View style={styles.section}>
+          <SectionLabel>이 아사나에 대한 생각</SectionLabel>
+          <TextInput
+            style={styles.memoInput}
+            placeholder={
+              cardAsana
+                ? `${cardAsana.sanskrit_name_kr}를 하며 알게 된 것, 느낀 것을 적어 보세요.`
+                : "카드를 고르고, 그 아사나를 하며 알게 된 것을 적어 보세요."
+            }
+            placeholderTextColor={COLORS.textMuted}
+            value={memo}
+            onChangeText={setMemo}
+            multiline
+            maxLength={500}
+            textAlignVertical="top"
+          />
+          <Text style={styles.characterCount}>
+            {memo.trim().length < CARD_MEMO_MIN
+              ? `${CARD_MEMO_MIN}자 이상 (${memo.trim().length}/${CARD_MEMO_MIN})`
+              : `${memo.length}/500`}
+          </Text>
+        </View>
 
         {/* 몸 상태 (선택) */}
         <View style={styles.section}>
@@ -238,19 +324,21 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
           <BodyCheckInput value={bodyCheck} onChange={setBodyCheck} />
         </View>
 
-        {/* 메모 작성 (선택) */}
+        {/* 함께 수련한 아사나 (선택) */}
         <View style={styles.section}>
-          <SectionLabel>메모 (선택)</SectionLabel>
-          <TextInput
-            style={styles.memoInput}
-            placeholder="오늘 수련에서 느낀 점을 자유롭게 기록해보세요..."
-            value={memo}
-            onChangeText={setMemo}
-            multiline
-            maxLength={500}
-            textAlignVertical="top"
+          <SectionLabel>함께 수련한 아사나 (선택)</SectionLabel>
+          <Button
+            title="+ 아사나"
+            size="small"
+            variant="secondary"
+            onPress={() => setSearchModalVisible(true)}
+            style={{ alignSelf: "flex-start" }}
           />
-          <Text style={styles.characterCount}>{memo.length}/500</Text>
+          {selectedAsanas.length > 0 && (
+            <View style={styles.selectedAsanas}>
+              <SelectedAsanaList asanas={selectedAsanas} onRemove={handleAsanaRemove} />
+            </View>
+          )}
         </View>
 
         {/* 사진 첨부 (선택) */}
@@ -295,7 +383,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         {/* 저장 버튼 */}
         <View style={styles.bottomActions}>
           <Button
-            title="저장"
+            title="카드 모으기"
             size="large"
             loading={loading}
             disabled={selectedAsanas.length === 0}
@@ -311,11 +399,39 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         onSelect={handleAsanaSelect}
         selectedAsanas={selectedAsanas}
       />
+      <AsanaSearchModal
+        visible={cardPickerVisible}
+        onClose={() => setCardPickerVisible(false)}
+        onSelect={(picked) => {
+          if (picked[0]) setCardAsana(picked[0]);
+        }}
+        selectedAsanas={[]}
+        single
+      />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  dateChips: { flexDirection: "row", gap: 8, marginBottom: 12 },
+  cardPick: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  cardThumb: {
+    width: 64,
+    height: 80,
+    borderRadius: 10,
+    backgroundColor: "#F5F0E8",
+    padding: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardThumbImg: { width: "100%", height: "100%" },
+  cardName: { color: COLORS.text, fontSize: 17, fontFamily: FONT.sansBold },
+  cardSub: { color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sansRegular, marginTop: 4 },
+  cardChange: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
   container: {
     flex: 1,
     backgroundColor: COLORS.background,

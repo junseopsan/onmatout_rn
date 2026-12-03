@@ -24,6 +24,8 @@ interface AsanaSearchModalProps {
   onClose: () => void;
   onSelect: (asanas: Asana[]) => void;
   selectedAsanas: Asana[];
+  /** true 면 한 장만 고른다. 누르는 즉시 선택되고 닫힌다 (오늘의 카드 고르기) */
+  single?: boolean;
 }
 
 const { width: screenWidth } = Dimensions.get("window");
@@ -35,6 +37,7 @@ export default function AsanaSearchModal({
   onClose,
   onSelect,
   selectedAsanas,
+  single = false,
 }: AsanaSearchModalProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [allAsanas, setAllAsanas] = useState<Asana[]>([]);
@@ -133,6 +136,14 @@ export default function AsanaSearchModal({
 
   // 아사나 선택/해제
   const toggleAsanaSelection = (asana: Asana) => {
+    if (single) {
+      onSelect([asana]);
+      setTempSelectedAsanas([]);
+      setSearchQuery("");
+      setSelectedCategories([]);
+      onClose();
+      return;
+    }
     setTempSelectedAsanas((prev) => {
       const isSelected = prev.find((item) => item.id === asana.id);
       if (isSelected) {
@@ -253,26 +264,28 @@ export default function AsanaSearchModal({
           <TouchableOpacity style={styles.closeButton} onPress={onClose}>
             <Text style={styles.closeButtonText}>취소</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.completeButton,
-              {
-                opacity:
-                  selectedAsanas.length + tempSelectedAsanas.length > 0
-                    ? 1
-                    : 0.5,
-              },
-            ]}
-            onPress={handleComplete}
-            disabled={
-              selectedAsanas.length + tempSelectedAsanas.length === 0
-            }
-          >
-            <Text style={styles.completeButtonText}>
-              선택 완료 (
-              {selectedAsanas.length + tempSelectedAsanas.length})
-            </Text>
-          </TouchableOpacity>
+          {single ? null : (
+            <TouchableOpacity
+              style={[
+                styles.completeButton,
+                {
+                  opacity:
+                    selectedAsanas.length + tempSelectedAsanas.length > 0
+                      ? 1
+                      : 0.5,
+                },
+              ]}
+              onPress={handleComplete}
+              disabled={
+                selectedAsanas.length + tempSelectedAsanas.length === 0
+              }
+            >
+              <Text style={styles.completeButtonText}>
+                선택 완료 (
+                {selectedAsanas.length + tempSelectedAsanas.length})
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* 검색창 */}

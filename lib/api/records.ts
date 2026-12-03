@@ -2,6 +2,7 @@ import { normalizeBodyCheck, parseBodyCheck } from "../../constants/bodyCheck";
 import { Record, RecordFormData } from "../../types/record";
 import { ensureAuthenticated, supabase } from "../supabase";
 import { logger } from "../utils/logger";
+import { cardErrorMessage } from "../cards";
 import { kstToday } from "../utils/date";
 
 export const recordsAPI = {
@@ -44,6 +45,7 @@ export const recordsAPI = {
         states: recordData.states,
         photos: recordData.photos || [],
         body_check: normalizeBodyCheck(recordData.body_check),
+        card_asana_id: recordData.card_asana_id ?? null,
         updated_at: new Date().toISOString(),
       };
 
@@ -70,7 +72,7 @@ export const recordsAPI = {
         }
         return {
           success: false,
-          message: error.message || "기록을 저장하는데 실패했습니다.",
+          message: cardErrorMessage(error.message) ?? (error.message || "기록을 저장하는데 실패했습니다."),
         };
       }
 
@@ -117,6 +119,7 @@ export const recordsAPI = {
           photos: photos,
           body_check: parseBodyCheck(data.body_check),
           ai_comment: data.ai_comment ?? null,
+          card_asana_id: data.card_asana_id ?? null,
           created_at: data.created_at,
           updated_at: data.updated_at,
         };
@@ -202,6 +205,7 @@ export const recordsAPI = {
           memo: formData.memo,
           photos: formData.photos || [],
           body_check: normalizeBodyCheck(formData.body_check),
+          ...(formData.card_asana_id !== undefined ? { card_asana_id: formData.card_asana_id } : {}),
           practice_date: formData.date, // 수련 날짜 업데이트
           updated_at: new Date().toISOString(),
         })
@@ -213,7 +217,7 @@ export const recordsAPI = {
       if (error) {
         return {
           success: false,
-          message: "기록 수정에 실패했습니다.",
+          message: cardErrorMessage(error.message) ?? "기록 수정에 실패했습니다.",
         };
       }
 
@@ -267,6 +271,7 @@ export const recordsAPI = {
         photos: photos,
         body_check: parseBodyCheck(data.body_check),
           ai_comment: data.ai_comment ?? null,
+          card_asana_id: data.card_asana_id ?? null,
         created_at: data.created_at,
         updated_at: data.updated_at,
       };
@@ -385,6 +390,8 @@ export const recordsAPI = {
             photos: photos,
             body_check: parseBodyCheck(item.body_check),
             ai_comment: item.ai_comment ?? null,
+            card_asana_id: item.card_asana_id ?? null,
+            card_asana: item.card_asana_id ? (asanasMap.get(item.card_asana_id) ?? null) : null,
             created_at: item.created_at,
             updated_at: item.updated_at,
             attendance_id: item.attendance_id ?? null,

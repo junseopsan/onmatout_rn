@@ -29,6 +29,10 @@ import { useProfileStats } from "../../hooks/useDashboard";
 import { addDays, kstDateString, kstToday } from "../../lib/utils/date";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
+import { CardProgress } from "../../components/record/CardProgress";
+import { CardWall } from "../../components/record/CardWall";
+import { Chip } from "../../components/ui/Chip";
+import { collectCards, openCardDates } from "../../lib/cards";
 
 export default function ProfileScreen() {
   const collapsing = useCollapsingTop(true);
@@ -42,6 +46,8 @@ export default function ProfileScreen() {
 
   // 보기 모드: 'all' = 전체 수련 기록(기본), 'month' = 해당 연월만
   const [viewMode, setViewMode] = useState<"all" | "month">("all");
+  // 모은 카드 벽으로 볼지, 날짜순 글 목록으로 볼지
+  const [wallMode, setWallMode] = useState<"cards" | "list">("cards");
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
@@ -64,6 +70,10 @@ export default function ProfileScreen() {
   });
 
   const monthKey = `${selectedYear}-${String(selectedMonth).padStart(2, "0")}`;
+  // 모은 카드 (서로 다른 아사나, 최근 순)와 오늘이나 어제 카드를 더 쓸 수 있는지
+  const cards = useMemo(() => collectCards((allRecords as any) || []), [allRecords]);
+  const canWriteCard = useMemo(() => openCardDates((allRecords as any) || []).length > 0, [allRecords]);
+
   const recordsToList =
     viewMode === "all"
       ? sortedAllRecords
@@ -185,8 +195,8 @@ export default function ProfileScreen() {
           </TouchableOpacity>
           <View style={styles.igStats}>
             <View style={styles.igStatItem}>
-              <Text style={styles.igStatNumber}>{allRecords?.length || 0}</Text>
-              <Text style={styles.igStatLabel}>총 수련</Text>
+              <Text style={styles.igStatNumber}>{cards.length}</Text>
+              <Text style={styles.igStatLabel}>모은 카드</Text>
             </View>
             <View style={styles.igStatItem}>
               <Text style={styles.igStatNumber}>{getThisWeekCount()}</Text>
@@ -232,6 +242,9 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* 카드 모으기 진행 */}
+        <CardProgress count={cards.length} />
+
         {/* 수련 기록 리스트 섹션 */}
         <View style={styles.recordsSection}>
           <View style={styles.sectionHeader}>
@@ -250,6 +263,10 @@ export default function ProfileScreen() {
                 color={COLORS.textSecondary}
               />
             </TouchableOpacity>
+            <View style={styles.viewToggle}>
+              <Chip label="카드" size="sm" active={wallMode === "cards"} onPress={() => setWallMode("cards")} />
+              <Chip label="목록" size="sm" active={wallMode === "list"} onPress={() => setWallMode("list")} />
+            </View>
             <TouchableOpacity
               onPress={() => setStoryShareVisible(true)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -278,6 +295,19 @@ export default function ProfileScreen() {
                   : `${selectedYear}년 ${selectedMonth}월에는 수련 기록이 없습니다.`}
               </Text>
             </View>
+          ) : wallMode === "cards" ? (
+            cards.length === 0 ? (
+              <View style={styles.emptyRecordsContainer}>
+                <Text style={styles.emptyRecordsText}>
+                  아직 모은 카드가 없어요.{"\n"}오늘의 카드를 한 장 골라 글을 써 보세요.
+                </Text>
+              </View>
+            ) : (
+              <CardWall
+                cards={cards}
+                onPress={(c) => handleRecordPress(c.records[0])}
+              />
+            )
           ) : (
             <View style={styles.recordsList}>
               {recordsToList.map((record) => (
@@ -318,16 +348,19 @@ export default function ProfileScreen() {
         }}
       />
 
-      <FabButton
-        label="기록"
-        onPress={() => navigation.navigate("NewRecord")}
-        style={styles.fab}
-      />
+      {canWriteCard ? (
+        <FabButton
+          label="오늘의 카드"
+          onPress={() => navigation.navigate("NewRecord")}
+          style={styles.fab}
+        />
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  viewToggle: { flexDirection: "row", gap: 6, marginRight: 10 },
   container: {
     flex: 1,
     backgroundColor: COLORS.background,

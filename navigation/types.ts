@@ -35,7 +35,8 @@ export type RootStackParamList = {
   StudentRoutineList: undefined;
   StudentRoutineDetail: { routineId: string };
   Asanas: undefined;
-  NewRecord: undefined;
+  // cardAsana: 아사나 상세의 "오늘의 카드로 쓰기"에서 넘어올 때 미리 골라 둔 카드
+  NewRecord: { cardAsana?: { id: string; sanskrit_name_kr: string; sanskrit_name_en?: string; image_number?: string | null; category_name_en?: string | null } } | undefined;
   RecordDetail: { record: any };
   EditRecord: { record: any };
   Settings: undefined;

@@ -14,7 +14,16 @@ export interface Record {
   created_at: string;
   updated_at: string;
   body_check?: BodyCheck | null; // 몸 상태 체크 (선택)
-  ai_comment?: string | null; // 코치 한마디
+  ai_comment?: string | null; // AI 한마디
+  card_asana_id?: string | null; // 이 기록의 카드 (하루 한 장 모으는 아사나)
+  // 목록 조회 때 채워지는 카드 아사나 정보
+  card_asana?: {
+    id: string;
+    image_number?: string;
+    category_name_en?: string;
+    sanskrit_name_kr?: string;
+    sanskrit_name_en?: string;
+  } | null;
   attendance_id?: string | null; // 요가원 출석으로 자동 생긴 기록이면 출석 id
 }
 
@@ -25,6 +34,8 @@ export interface RecordFormData {
   states?: string[];
   photos: string[];
   body_check?: BodyCheck | null;
+  /** 이 기록의 카드. undefined 면 건드리지 않는다 */
+  card_asana_id?: string | null;
   date?: string; // 선택적 날짜 필드 (기본값: 오늘)
 }
 
