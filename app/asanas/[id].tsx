@@ -21,6 +21,8 @@ import {
 import * as Clipboard from "expo-clipboard";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, ScrollView, Text, XStack, YStack } from "tamagui";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AsanaCards } from "../../components/asana/AsanaCards";
 import { AsanaCoachSheet } from "../../components/asana/AsanaCoachSheet";
 import { AlertDialog } from "../../components/ui/AlertDialog";
 import { useAuth } from "../../hooks/useAuth";
@@ -99,6 +101,21 @@ export default function AsanaDetailScreen() {
   const { id } = route.params;
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const { isAuthenticated } = useAuth();
+  // 그림 보기 방식 (어두운 배경 / 밝은 배경). 고른 값은 기기에 기억한다.
+  const [lightFigure, setLightFigure] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem("asana.detail.lightFigure")
+      .then((v) => setLightFigure(v === "1"))
+      .catch(() => undefined);
+  }, []);
+  const toggleFigure = () => {
+    haptics.select();
+    setLightFigure((prev) => {
+      AsyncStorage.setItem("asana.detail.lightFigure", prev ? "0" : "1").catch(() => undefined);
+      return !prev;
+    });
+  };
+  const figureBg = lightFigure ? "#FFFFFF" : COLORS.background;
   const [coachOpen, setCoachOpen] = useState(false);
   const openCoach = () => {
     if (!isAuthenticated) {
@@ -265,7 +282,7 @@ export default function AsanaDetailScreen() {
         contentContainerStyle={{ paddingTop: 0 }}
       >
         {/* 이미지 슬라이드 영역: 로컬 상세 이미지 여러 장 또는 스켈레톤 */}
-        <YStack height={imageHeight} backgroundColor={COLORS.background} marginTop={0}>
+        <YStack height={imageHeight} backgroundColor={figureBg} marginTop={0}>
           {hasImages ? (
             <YStack flex={1} position="relative">
               <RNScrollView
@@ -286,7 +303,7 @@ export default function AsanaDetailScreen() {
                     height={imageHeight}
                     justifyContent="center"
                     alignItems="center"
-                    backgroundColor={COLORS.background}
+                    backgroundColor={figureBg}
                   >
                     <Image
                       source={source}
@@ -298,7 +315,7 @@ export default function AsanaDetailScreen() {
                       }}
                       contentFit="contain"
                       // 그림은 투명 배경에 선만 있는 이미지라, 선 색만 밝게 칠해 어두운 화면에 맞춘다
-                      tintColor={COLORS.text}
+                      tintColor={lightFigure ? undefined : COLORS.text}
                       cachePolicy="memory-disk"
                       transition={0}
                     />
@@ -330,8 +347,12 @@ export default function AsanaDetailScreen() {
                           borderRadius="$10"
                           backgroundColor={
                             currentImageIndex === index
-                              ? COLORS.text
-                              : "rgba(255,255,255,0.3)"
+                              ? lightFigure
+                                ? "#111111"
+                                : COLORS.text
+                              : lightFigure
+                                ? "rgba(0,0,0,0.25)"
+                                : "rgba(255,255,255,0.3)"
                           }
                         />
                       </TouchableOpacity>
@@ -345,7 +366,7 @@ export default function AsanaDetailScreen() {
               flex={1}
               justifyContent="center"
               alignItems="center"
-              backgroundColor={COLORS.background}
+              backgroundColor={figureBg}
             >
               <ShimmerSkeleton
                 style={{
@@ -355,6 +376,26 @@ export default function AsanaDetailScreen() {
               />
             </YStack>
           )}
+          {/* 그림 보기 전환: 어두운 배경에 밝은 선, 또는 밝은 배경에 검은 선 */}
+          <TouchableOpacity
+            onPress={toggleFigure}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            activeOpacity={0.7}
+            accessibilityLabel={lightFigure ? "어두운 배경으로 보기" : "밝은 배경으로 보기"}
+            style={{
+              position: "absolute",
+              top: 12,
+              right: 16,
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: lightFigure ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.10)",
+            }}
+          >
+            <Ionicons name="contrast-outline" size={18} color={lightFigure ? "#111111" : COLORS.text} />
+          </TouchableOpacity>
         </YStack>
 
         {/* 내용 영역 */}
@@ -500,6 +541,9 @@ export default function AsanaDetailScreen() {
               )}
             </YStack>
           </YStack>
+
+          {/* 아사나 카드 (인스타그램에 게시된 카드가 있는 아사나만) */}
+          {asana?.id ? <AsanaCards asanaId={asana.id} /> : null}
 
           {/* 효과 */}
           {asana?.effect && (
