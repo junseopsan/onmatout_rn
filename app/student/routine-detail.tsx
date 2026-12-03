@@ -237,9 +237,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
+    backgroundColor: "rgba(230, 50, 50, 0.12)",
     borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.35)",
+    borderColor: "rgba(230, 50, 50, 0.35)",
   },
   importBtnText: {
     color: COLORS.primary,

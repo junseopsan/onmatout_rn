@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: "rgba(139, 92, 246, 0.16)",
+    backgroundColor: "rgba(230, 50, 50, 0.16)",
   },
   actionText: {
     color: COLORS.primary,

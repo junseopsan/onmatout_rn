@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   rowActive: {
-    backgroundColor: "rgba(139, 92, 246, 0.10)",
+    backgroundColor: "rgba(230, 50, 50, 0.10)",
   },
   main: {
     flex: 1,

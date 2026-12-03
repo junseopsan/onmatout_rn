@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   },
   rowActive: {
     borderColor: COLORS.primary,
-    backgroundColor: "rgba(139, 92, 246, 0.08)",
+    backgroundColor: "rgba(230, 50, 50, 0.08)",
   },
   rowName: { ...TEXT.bodyMed, color: COLORS.text },
   rowSubLine: {
@@ -171,10 +171,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: SPACING.md,
-    backgroundColor: "rgba(139, 92, 246, 0.10)",
+    backgroundColor: "rgba(230, 50, 50, 0.10)",
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.35)",
+    borderColor: "rgba(230, 50, 50, 0.35)",
   },
   addBtnText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
 });

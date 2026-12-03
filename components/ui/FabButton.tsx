@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 14,
-    backgroundColor: "rgba(139, 92, 246, 0.78)", // primary + 살짝 투명
+    backgroundColor: "rgba(230, 50, 50, 0.78)", // primary + 살짝 투명
     alignItems: "center",
     justifyContent: "center",
     shadowColor: COLORS.primary,

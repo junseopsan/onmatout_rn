@@ -160,9 +160,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: RADIUS.pill,
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
+    backgroundColor: "rgba(230, 50, 50, 0.12)",
     borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.4)",
+    borderColor: "rgba(230, 50, 50, 0.4)",
   },
   activeBadgeText: { color: COLORS.primary, fontSize: 11, fontFamily: FONT.sansBold, marginTop: 1 },
   metaRow: { gap: 4 },
@@ -183,9 +183,9 @@ const styles = StyleSheet.create({
   switchBtn: { marginTop: SPACING.sm },
   actionGhost: {
     flex: 1,
-    backgroundColor: "rgba(139, 92, 246, 0.10)",
+    backgroundColor: "rgba(230, 50, 50, 0.10)",
     borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.35)",
+    borderColor: "rgba(230, 50, 50, 0.35)",
   },
   actionGhostText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
 });

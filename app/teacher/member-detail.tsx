@@ -738,8 +738,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.4)",
-    backgroundColor: "rgba(139, 92, 246, 0.1)",
+    borderColor: "rgba(230, 50, 50, 0.4)",
+    backgroundColor: "rgba(230, 50, 50, 0.1)",
   },
   inviteShareFullText: {
     color: COLORS.primary,
@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 999,
-    backgroundColor: "rgba(139, 92, 246, 0.85)",
+    backgroundColor: "rgba(230, 50, 50, 0.85)",
   },
   talkBtnLabel: {
     color: COLORS.white,
@@ -877,7 +877,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: "rgba(139, 92, 246, 0.16)",
+    backgroundColor: "rgba(230, 50, 50, 0.16)",
   },
   mTypePillText: {
     color: COLORS.primary,
@@ -917,7 +917,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: "rgba(139, 92, 246, 0.14)",
+    backgroundColor: "rgba(230, 50, 50, 0.14)",
     alignItems: "center",
     justifyContent: "center",
   },

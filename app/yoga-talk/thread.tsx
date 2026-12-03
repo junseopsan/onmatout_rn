@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   helpfulChipOn: {
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
+    backgroundColor: "rgba(230, 50, 50, 0.12)",
     borderColor: COLORS.primary,
   },
   helpfulText: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sansBold },

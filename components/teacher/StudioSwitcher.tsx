@@ -173,8 +173,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   roleBadgeDirector: {
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
-    borderColor: "rgba(139, 92, 246, 0.4)",
+    backgroundColor: "rgba(230, 50, 50, 0.12)",
+    borderColor: "rgba(230, 50, 50, 0.4)",
   },
   roleBadgeTeacher: {
     backgroundColor: COLORS.surfaceDark,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   },
   rowActive: {
     borderColor: COLORS.primary,
-    backgroundColor: "rgba(139, 92, 246, 0.08)",
+    backgroundColor: "rgba(230, 50, 50, 0.08)",
   },
   rowName: { ...TEXT.bodyMed, color: COLORS.text },
   rowSub: { ...TEXT.caption, color: COLORS.textSecondary, marginTop: 2 },
@@ -208,10 +208,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     paddingVertical: SPACING.md,
-    backgroundColor: "rgba(139, 92, 246, 0.10)",
+    backgroundColor: "rgba(230, 50, 50, 0.10)",
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.35)",
+    borderColor: "rgba(230, 50, 50, 0.35)",
   },
   manageBtnText: { color: COLORS.primary, fontSize: 13, fontFamily: FONT.sansBold },
 });

@@ -836,7 +836,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   dayToggleOn: {
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
+    backgroundColor: "rgba(230, 50, 50, 0.12)",
     borderColor: COLORS.primary,
   },
   dayToggleText: {
@@ -861,7 +861,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   timeCellOn: {
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
+    backgroundColor: "rgba(230, 50, 50, 0.12)",
     borderColor: COLORS.primary,
   },
   timeCellText: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansBold },

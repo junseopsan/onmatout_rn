@@ -337,9 +337,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: RADIUS.pill,
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
+    backgroundColor: "rgba(230, 50, 50, 0.12)",
     borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.35)",
+    borderColor: "rgba(230, 50, 50, 0.35)",
   },
   publicChipText: {
     color: COLORS.primary,

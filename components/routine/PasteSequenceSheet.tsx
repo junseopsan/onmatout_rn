@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   chipOn: {
-    backgroundColor: "rgba(139, 92, 246, 0.12)",
+    backgroundColor: "rgba(230, 50, 50, 0.12)",
     borderColor: COLORS.primary,
   },
   chipThumb: {

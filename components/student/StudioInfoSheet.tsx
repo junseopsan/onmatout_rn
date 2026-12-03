@@ -359,10 +359,10 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: SPACING.md,
     paddingVertical: 6,
-    backgroundColor: "rgba(139, 92, 246, 0.10)",
+    backgroundColor: "rgba(230, 50, 50, 0.10)",
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.4)",
+    borderColor: "rgba(230, 50, 50, 0.4)",
   },
   infoBtnText: {
     color: COLORS.primary,
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
   },
   tabItemOn: {
-    backgroundColor: "rgba(139, 92, 246, 0.18)",
+    backgroundColor: "rgba(230, 50, 50, 0.18)",
   },
   tabText: {
     color: COLORS.textSecondary,
@@ -410,10 +410,10 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   accountBox: {
-    backgroundColor: "rgba(139, 92, 246, 0.10)",
+    backgroundColor: "rgba(230, 50, 50, 0.10)",
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.4)",
+    borderColor: "rgba(230, 50, 50, 0.4)",
     padding: 14,
     gap: 6,
     marginBottom: 10,

@@ -144,7 +144,7 @@ function StorySequenceCard({ sequence }: { sequence: StorySequenceData }) {
                           <Ionicons
                             name={reverse ? "chevron-back" : "chevron-forward"}
                             size={14}
-                            color="rgba(139, 92, 246, 0.9)"
+                            color="rgba(230, 50, 50, 0.9)"
                           />
                         </View>
                       ) : null}
@@ -159,7 +159,7 @@ function StorySequenceCard({ sequence }: { sequence: StorySequenceData }) {
                       <Ionicons
                         name="chevron-down"
                         size={14}
-                        color="rgba(139, 92, 246, 0.9)"
+                        color="rgba(230, 50, 50, 0.9)"
                       />
                     ) : null}
                   </View>
@@ -171,7 +171,7 @@ function StorySequenceCard({ sequence }: { sequence: StorySequenceData }) {
                       <Ionicons
                         name="chevron-down"
                         size={14}
-                        color="rgba(139, 92, 246, 0.9)"
+                        color="rgba(230, 50, 50, 0.9)"
                       />
                     ) : null}
                   </View>
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     width: 240,
     height: 240,
     borderRadius: 120,
-    backgroundColor: "rgba(139, 92, 246, 0.22)",
+    backgroundColor: "rgba(230, 50, 50, 0.22)",
   },
   seqBlobB: {
     position: "absolute",

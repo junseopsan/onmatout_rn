@@ -157,6 +157,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     borderRadius: RADIUS.md,
   },
-  optRowOn: { backgroundColor: "rgba(139, 92, 246, 0.08)" },
+  optRowOn: { backgroundColor: "rgba(230, 50, 50, 0.08)" },
   optText: { color: COLORS.text, fontSize: 16, fontFamily: FONT.sansSemiBold },
 });
