@@ -70,9 +70,12 @@ export default function YogaTalkThreadListScreen() {
   const collapsing = useCollapsingTop(true);
   const navigation = useNavigation<Nav>();
   const { user } = useAuth();
-  const { isTeacher } = useRoles();
-  const { activeStudio, studios: myStudios } = usePivotStudios();
+  const { isTeacher, loaded: rolesLoaded } = useRoles();
+  const { activeStudio, studios: myStudios, loaded: pivotLoaded } = usePivotStudios();
   const { memberships, loaded: studiosLoaded } = useStudentStudios();
+  // 역할과 요가원 정보가 다 정해진 뒤에만 목록을 읽는다.
+  // 그 전에 읽으면 "수련생 기준 목록 → 선생님 기준 목록"으로 한 번 바뀌면서 화면이 깜빡인다.
+  const contextReady = rolesLoaded && studiosLoaded && (!isTeacher || pivotLoaded);
 
   const headerActions = (
     <View style={styles.headerActions}>
@@ -155,7 +158,7 @@ export default function YogaTalkThreadListScreen() {
     if (!user?.id) return;
     try {
       // 모드 전환 없음 — 선생님 계정은 "내가 선생님인 대화"와 "내가 수련생인 대화"를 함께 본다.
-      if (!studiosLoaded) return;
+      if (!contextReady) return;
       const profileIds = memberships.map((m) => m.studentProfileId);
       const [asTeacher, asStudent] = await Promise.all([
         isTeacher ? yogaTalkApi.listAsTeacher(user.id) : Promise.resolve([]),
@@ -175,14 +178,14 @@ export default function YogaTalkThreadListScreen() {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, isTeacher, memberships, studiosLoaded]);
+  }, [user?.id, isTeacher, memberships, contextReady]);
 
   const activeStudioId = activeStudio?.id ?? null;
   const activeStudioName = activeStudio?.name ?? null;
   const activeStudioQna = activeStudio?.qna_enabled ?? false;
 
   const loadRooms = useCallback(async () => {
-    if (!user?.id) return;
+    if (!user?.id || !contextReady) return;
     // 선생님 계정: 활성 요가원 + 가입한 요가원들, 수련생: 가입한 요가원들
     const studioList: { id: string; name: string }[] = [
       ...(isTeacher && activeStudioId
@@ -217,34 +220,34 @@ export default function YogaTalkThreadListScreen() {
           a.last_activity_at ?? "",
         );
       });
+      // 미리보기와 안읽음도 함께 받은 뒤 한 번에 반영한다.
+      // 방의 정렬 시각이 미리보기(마지막 메시지 시각)에서 나오므로, 따로 늦게 반영하면 줄 순서가 한 번 바뀐다.
+      let counts: Map<string, number> | null = null;
+      let digest: Awaited<ReturnType<typeof chatApi.roomDigest>> | null = null;
+      try {
+        [counts, digest] = await Promise.all([
+          chatApi.memberCounts(all.filter((r) => r.scope === "group").map((r) => r.id)),
+          chatApi.roomDigest(
+            all.map((r) => r.id),
+            user.id,
+          ),
+        ]);
+      } catch {
+        // 부가 정보: 실패해도 목록은 보여 준다
+      }
       setRooms(all);
       setStudioNames(new Map(uniq.map((s) => [s.id, s.name])));
-
-      // 미리보기/안읽음/멤버수는 목록 표시를 막지 않도록 백그라운드로 채운다.
-      void (async () => {
-        try {
-          const [counts, digest] = await Promise.all([
-            chatApi.memberCounts(
-              all.filter((r) => r.scope === "group").map((r) => r.id),
-            ),
-            chatApi.roomDigest(
-              all.map((r) => r.id),
-              user.id,
-            ),
-          ]);
-          setRoomCounts(counts);
-          setRoomDigest(digest);
-          setRoomUnread(
-            new Set(
-              Array.from(digest.entries())
-                .filter(([, v]) => v.unread)
-                .map(([k]) => k),
-            ),
-          );
-        } catch {
-          // 부가 정보 — 실패해도 목록은 유지
-        }
-      })();
+      if (counts) setRoomCounts(counts);
+      if (digest) {
+        setRoomDigest(digest);
+        setRoomUnread(
+          new Set(
+            Array.from(digest.entries())
+              .filter(([, v]) => v.unread)
+              .map(([k]) => k),
+          ),
+        );
+      }
     } catch (e) {
       console.warn("[YogaTalkList] rooms failed", e);
     }
@@ -255,13 +258,18 @@ export default function YogaTalkThreadListScreen() {
     activeStudioName,
     activeStudioQna,
     memberships,
+    contextReady,
   ]);
 
   // 활성 요가원이 바뀌면 이전 요가원의 방 목록(studio 스코프)을 즉시 비운다.
   // 요가톡 재진입 시 이전 요가원 목록이 잠깐 보이는 깜빡임 방지.
   // (요가원이 그대로면 실행 안 됨 → 정상 재포커스는 캐시 유지)
+  const prevStudioId = useRef<string | null>(null);
   useEffect(() => {
-    if (!isTeacher) return;
+    const prev = prevStudioId.current;
+    prevStudioId.current = activeStudioId;
+    // 다른 요가원으로 실제로 바꿨을 때만 비운다
+    if (!isTeacher || !prev || !activeStudioId || prev === activeStudioId) return;
     setRooms([]);
     setRoomCounts(new Map());
     setRoomUnread(new Set());
@@ -271,7 +279,7 @@ export default function YogaTalkThreadListScreen() {
 
   // ---- 목록 캐시: 콜드 진입 시 마지막 목록을 즉시 보여주고 백그라운드로 갱신 ----
   const cacheKey =
-    user?.id != null
+    user?.id != null && contextReady
       ? `@onmatout/ytlist/${user.id}/${isTeacher ? "t" : "s"}/${
           activeStudioId ?? "none"
         }`
@@ -290,6 +298,11 @@ export default function YogaTalkThreadListScreen() {
           if (Array.isArray(c.rooms)) setRooms(c.rooms);
           if (Array.isArray(c.studioNames)) {
             setStudioNames(new Map(c.studioNames));
+          }
+          if (Array.isArray(c.roomDigest)) {
+            const d = new Map(c.roomDigest as [string, { body: string; created_at: string; sender_id: string; unread: boolean }][]);
+            setRoomDigest(d);
+            setRoomUnread(new Set(Array.from(d.entries()).filter(([, v]) => v.unread).map(([k]) => k)));
           }
           setInitialLoaded(true);
         } catch {
@@ -312,11 +325,12 @@ export default function YogaTalkThreadListScreen() {
           threads,
           rooms,
           studioNames: Array.from(studioNames.entries()),
+          roomDigest: Array.from(roomDigest.entries()),
         }),
       ).catch(() => undefined);
     }, 600);
     return () => clearTimeout(t);
-  }, [cacheKey, initialLoaded, threads, rooms, studioNames]);
+  }, [cacheKey, initialLoaded, threads, rooms, studioNames, roomDigest]);
 
   useFocusEffect(
     useCallback(() => {
@@ -324,13 +338,14 @@ export default function YogaTalkThreadListScreen() {
       // 첫 로드는 목록(대화+방)이 그려지는 즉시 노출 — 미리보기/안읽음/폴더는 백그라운드.
       let cancelled = false;
       Promise.all([load(), loadRooms()]).finally(() => {
-        if (!cancelled) setInitialLoaded(true);
+        // 준비 전의 호출은 아무것도 읽지 않으므로 "다 읽음"으로 치지 않는다
+        if (!cancelled && contextReady) setInitialLoaded(true);
       });
       loadFolders();
       return () => {
         cancelled = true;
       };
-    }, [load, loadRooms, loadFolders]),
+    }, [load, loadRooms, loadFolders, contextReady]),
   );
 
   // 실시간: 목록 화면에 있는 동안 새 메시지가 오면 즉시 목록 갱신
@@ -797,6 +812,7 @@ export default function YogaTalkThreadListScreen() {
       <View style={styles.safe}>
         <CollapsingTop collapsing={collapsing}>
           <PageHeader eyebrowSlot={isTeacher ? <StudioSwitcher /> : undefined} trailingSlot={headerActions} />
+          {filterBar}
         </CollapsingTop>
         <ActivityIndicator color={COLORS.accent} style={{ marginTop: collapsing.topH + 80 }} />
       </View>
