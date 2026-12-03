@@ -25,7 +25,6 @@ import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { AsanaCategory } from "../../types/asana";
 import { FONT } from "../../constants/Typography";
-import { bodyCheckLines, parseBodyCheck } from "../../constants/bodyCheck";
 import { Button } from "../../components/ui/Button";
 import { yogaAIApi } from "../../lib/api/yogaAI";
 import { useQueryClient } from "@tanstack/react-query";
@@ -67,7 +66,6 @@ export default function RecordDetailScreen() {
       },
     ]);
   };
-  const bodyLines = bodyCheckLines(parseBodyCheck(record.body_check));
   const queryClient = useQueryClient();
   const cardQueryClient = queryClient;
   const [coachComment, setCoachComment] = useState<string | null>(record.ai_comment ?? null);
@@ -404,20 +402,6 @@ export default function RecordDetailScreen() {
               </Text>
             ) : null}
           </View>
-
-          {/* 몸 상태 */}
-          {bodyLines.length > 0 ? (
-            <View style={styles.memoCard}>
-              <View style={styles.memoHeader}>
-                <Text style={styles.memoTitle}>몸 상태</Text>
-              </View>
-              {bodyLines.map((line) => (
-                <Text key={line} style={styles.memoContent}>
-                  {line}
-                </Text>
-              ))}
-            </View>
-          ) : null}
 
           {/* 메모 섹션 */}
           {record.memo && (

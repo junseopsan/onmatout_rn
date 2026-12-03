@@ -7,7 +7,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useAllRecords } from "../../hooks/useDashboard";
 import { useStudentStudios } from "../../hooks/useStudentStudios";
 import { yogaTalkApi } from "../../lib/api/yogaTalk";
-import { buildBodySummary } from "../../lib/bodySummary";
+import { buildPracticeSummary } from "../../lib/practiceSummary";
 import { haptics } from "../../lib/haptics";
 import { Button } from "../ui/Button";
 import { PillInput } from "../ui/PillInput";
@@ -21,16 +21,16 @@ interface Props {
   onSent: (threadId: string, studioName: string) => void;
 }
 
-// 최근 2주 몸 상태 요약을 연결된 요가원 선생님에게 요가톡으로 보낸다.
+// 최근 2주 수련 요약(횟수, 수련한 아사나, 쓴 글)을 연결된 요가원 선생님에게 요가톡으로 보낸다.
 // 보내기 전에 내용을 그대로 보여 주고, 한마디를 덧붙일 수 있다.
-export function SendBodySummarySheet({ visible, onClose, onSent }: Props) {
+export function SendPracticeSummarySheet({ visible, onClose, onSent }: Props) {
   const { user } = useAuth();
   const { activeMembership } = useStudentStudios();
   const { data: records, isLoading } = useAllRecords(user?.id);
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
 
-  const summary = useMemo(() => buildBodySummary(records ?? []), [records]);
+  const summary = useMemo(() => buildPracticeSummary(records ?? []), [records]);
   const empty = summary.recordCount === 0;
 
   const send = async () => {
@@ -66,7 +66,7 @@ export function SendBodySummarySheet({ visible, onClose, onSent }: Props) {
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="선생님께 몸 상태 보내기"
+      title="선생님께 수련 요약 보내기"
       description={
         activeMembership
           ? `${activeMembership.studio.name} 선생님과의 요가톡으로 보내요.`
@@ -86,23 +86,18 @@ export function SendBodySummarySheet({ visible, onClose, onSent }: Props) {
         <LoadingDots style={{ marginVertical: 24 }} />
       ) : empty ? (
         <Text style={styles.muted}>
-          최근 2주 동안 남긴 수련 기록이 없어요. 수련을 기록하고 몸 상태를 체크하면 여기에서 정리해 보낼 수 있어요.
+          최근 2주 동안 남긴 수련 기록이 없어요. 오늘의 카드를 쓰면 여기에서 정리해 보낼 수 있어요.
         </Text>
       ) : (
         <>
           <View style={styles.preview}>
             <Text style={styles.previewText}>{summary.text}</Text>
           </View>
-          {summary.checkedCount === 0 ? (
-            <Text style={styles.muted}>
-              이 기간에 몸 상태를 체크한 기록이 없어서 수련 횟수와 메모만 들어가요.
-            </Text>
-          ) : null}
           <PillInput
             label="덧붙일 말 (선택)"
             value={note}
             onChangeText={setNote}
-            placeholder="예) 후굴할 때 허리가 특히 불편해요"
+            placeholder="예) 후굴이 요즘 잘 안 돼요"
             multiline
             maxLength={300}
             containerStyle={{ marginTop: SPACING.md }}

@@ -13,7 +13,7 @@ export interface Record {
   photos: string[]; // 사진 URL 배열 (최대 3장)
   created_at: string;
   updated_at: string;
-  body_check?: BodyCheck | null; // 몸 상태 체크 (선택)
+  body_check?: BodyCheck | null; // (예전) 몸 상태 체크. 입력 화면은 없앴고 저장된 값만 남아 있다
   ai_comment?: string | null; // AI 한마디
   card_asana_id?: string | null; // 이 기록의 카드 (하루 한 장 모으는 아사나)
   // 목록 조회 때 채워지는 카드 아사나 정보

@@ -222,7 +222,9 @@ export const recordsAPI = {
           states: formData.states,
           memo: formData.memo,
           photos: formData.photos || [],
-          body_check: normalizeBodyCheck(formData.body_check),
+          ...(formData.body_check !== undefined
+            ? { body_check: normalizeBodyCheck(formData.body_check) }
+            : {}),
           ...(formData.card_asana_id !== undefined ? { card_asana_id: formData.card_asana_id } : {}),
           practice_date: formData.date, // 수련 날짜 업데이트
           updated_at: new Date().toISOString(),

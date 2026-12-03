@@ -29,7 +29,7 @@ import { useRoles } from "../../hooks/useRoles";
 import { yogaAIApi, type YogaAskResponse } from "../../lib/api/yogaAI";
 import { RootStackParamList } from "../../navigation/types";
 import { shortDate } from "../../lib/utils/date";
-import { SendBodySummarySheet } from "../../components/record/SendBodySummarySheet";
+import { SendPracticeSummarySheet } from "../../components/record/SendPracticeSummarySheet";
 import { useStudentStudios } from "../../hooks/useStudentStudios";
 import { Button } from "../../components/ui/Button";
 import { RevealText } from "../../components/ui/RevealText";
@@ -436,8 +436,8 @@ export default function YogaTalkAiAssistantScreen() {
                 <OmIcon size={52} color={COLORS.white} />
               </View>
               <Text style={styles.introText}>
-                내 수련 기록과 몸 상태를 보고 답해 드려요.{"\n"}
-                몸 상태를 꾸준히 기록할수록 더 맞는 이야기를 들을 수 있어요.
+                내가 쓴 수련 기록을 보고 답해 드려요.{"\n"}
+                기록이 쌓일수록 더 맞는 이야기를 들을 수 있어요.
               </Text>
               <View style={styles.suggestionList}>
                 {suggestions.map((q) => (
@@ -463,7 +463,7 @@ export default function YogaTalkAiAssistantScreen() {
               </View>
               {memberships.length > 0 ? (
                 <Button
-                  title="최근 몸 상태를 선생님께 보내기"
+                  title="최근 수련 요약을 선생님께 보내기"
                   variant="secondary"
                   onPress={() => setSummaryOpen(true)}
                   prefix={<Ionicons name="paper-plane-outline" size={16} color={COLORS.text} />}
@@ -601,7 +601,7 @@ export default function YogaTalkAiAssistantScreen() {
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder="내 수련이나 몸 상태에 대해 물어보세요"
+            placeholder="내 수련에 대해 물어보세요"
             placeholderTextColor={COLORS.textMuted}
             style={styles.input}
             multiline
@@ -665,7 +665,7 @@ export default function YogaTalkAiAssistantScreen() {
         onCancel={() => setRenamingSession(null)}
         onSubmit={submitRename}
       />
-      <SendBodySummarySheet
+      <SendPracticeSummarySheet
         visible={summaryOpen}
         onClose={() => setSummaryOpen(false)}
         onSent={(threadId, studioName) =>

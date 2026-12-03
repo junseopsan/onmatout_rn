@@ -38,8 +38,6 @@ import { useAllRecords } from "../../hooks/useDashboard";
 import { getAsanaThumbnailSource } from "../../lib/asanaImages";
 import { CARD_MEMO_MIN, collectCards, openCardDates } from "../../lib/cards";
 import { FONT } from "../../constants/Typography";
-import { BodyCheckInput } from "../../components/record/BodyCheckInput";
-import type { BodyCheck } from "../../constants/bodyCheck";
 import { yogaAIApi } from "../../lib/api/yogaAI";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -79,7 +77,6 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   const [memo, setMemo] = useState("");
   const [searchModalVisible, setSearchModalVisible] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
-  const [bodyCheck, setBodyCheck] = useState<BodyCheck>({});
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const MAX_PHOTOS = 6;
@@ -173,7 +170,6 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         card_asana_id: cardAsana.id,
         memo: memo.trim(),
         photos,
-        body_check: bodyCheck,
         date: dateChoice,
       };
 
@@ -312,12 +308,6 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
               ? `${CARD_MEMO_MIN}자 이상 (${memo.trim().length}/${CARD_MEMO_MIN})`
               : `${memo.length}/500`}
           </Text>
-        </View>
-
-        {/* 몸 상태 (선택) */}
-        <View style={styles.section}>
-          <SectionLabel>몸 상태 (선택)</SectionLabel>
-          <BodyCheckInput value={bodyCheck} onChange={setBodyCheck} />
         </View>
 
         {/* 함께 수련한 아사나 (선택) */}

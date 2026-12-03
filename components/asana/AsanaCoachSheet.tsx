@@ -132,7 +132,7 @@ export function AsanaCoachSheet({ visible, onClose, asanaName }: Props) {
               </TouchableOpacity>
             ))}
             <Text style={styles.note}>
-              내 수련 기록과 몸 상태를 함께 보고 답해요. 의료 상담은 아니에요.
+              내가 쓴 수련 기록을 함께 보고 답해요. 의료 상담은 아니에요.
             </Text>
           </View>
         ) : null}
