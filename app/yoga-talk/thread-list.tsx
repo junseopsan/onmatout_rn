@@ -614,7 +614,7 @@ export default function YogaTalkThreadListScreen() {
         <TouchableOpacity
           style={styles.folderBtn}
           onPress={() => setManageOpen(true)}
-          accessibilityLabel="폴더 관리"
+          accessibilityLabel="대화방 관리"
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <Ionicons
@@ -851,7 +851,7 @@ export default function YogaTalkThreadListScreen() {
             <EmptyState
               icon="📁"
               title="이 폴더에 담긴 대화가 없어요"
-              description={"우측 상단 폴더 아이콘에서\n채팅방을 담아보세요."}
+              description={"위쪽 폴더 아이콘의 대화방 관리에서\n대화방을 담아보세요."}
             />
           ) : (
             <EmptyState
@@ -939,11 +939,11 @@ export default function YogaTalkThreadListScreen() {
         </TouchableOpacity>
       </Sheet>
 
-      {/* 폴더 관리: 목록 ↔ 상세(편집 + 채팅방 추가) */}
+      {/* 대화방 관리: 폴더 목록과 폴더 상세(편집, 대화방 추가) */}
       <Sheet
         visible={manageOpen}
         onClose={closeManage}
-        title={manageFolder ? manageFolder.name : "폴더 관리"}
+        title={manageFolder ? manageFolder.name : "대화방 관리"}
       >
         {manageFolder ? (
           // 상세: 이름변경 / 삭제 + 채팅방 담기
@@ -988,7 +988,7 @@ export default function YogaTalkThreadListScreen() {
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.detailLabel}>채팅방</Text>
+            <Text style={styles.detailLabel}>대화방</Text>
             {allChats.length === 0 ? (
               <Text style={styles.addEmptyText}>
                 담을 수 있는 대화가 없어요.
