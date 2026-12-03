@@ -23,6 +23,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, ScrollView, Text, XStack, YStack } from "tamagui";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AsanaCards } from "../../components/asana/AsanaCards";
+import { FigureThemeSwitch } from "../../components/asana/FigureThemeSwitch";
 import { AsanaCoachSheet } from "../../components/asana/AsanaCoachSheet";
 import { AlertDialog } from "../../components/ui/AlertDialog";
 import { useAuth } from "../../hooks/useAuth";
@@ -377,30 +378,9 @@ export default function AsanaDetailScreen() {
             </YStack>
           )}
           {/* 그림 보기 전환: 어두운 배경에 밝은 선, 또는 밝은 배경에 검은 선 */}
-          <TouchableOpacity
-            onPress={toggleFigure}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            activeOpacity={0.7}
-            accessibilityLabel={lightFigure ? "어두운 배경으로 보기" : "밝은 배경으로 보기"}
-            style={{
-              position: "absolute",
-              top: 12,
-              right: 16,
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: lightFigure ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.10)",
-            }}
-          >
-            <Ionicons
-              // 지금 상태를 보여 준다: 밝은 배경이면 해, 어두운 배경이면 달
-              name={lightFigure ? "sunny-outline" : "moon-outline"}
-              size={18}
-              color={lightFigure ? "#111111" : COLORS.text}
-            />
-          </TouchableOpacity>
+          <View style={{ position: "absolute", top: 12, right: 16 }}>
+            <FigureThemeSwitch light={lightFigure} onToggle={toggleFigure} />
+          </View>
         </YStack>
 
         {/* 내용 영역 */}
@@ -452,18 +432,9 @@ export default function AsanaDetailScreen() {
               >
                 {asana?.sanskrit_name_kr || "아사나"}
               </Text>
-              <XStack
-                backgroundColor="transparent"
-                paddingHorizontal="$4"
-                paddingVertical="$2"
-                borderRadius="$3"
-                borderWidth={1.5}
-                borderColor="$text"
-              >
-                <Text fontSize={14} fontWeight="800" color="$text">
-                  {getLevelText(asana?.level || "1")}
-                </Text>
-              </XStack>
+              <Text fontSize={14} fontWeight="700" color={COLORS.textSecondary}>
+                {getLevelText(asana?.level || "1")}
+              </Text>
             </XStack>
 
             <Text
