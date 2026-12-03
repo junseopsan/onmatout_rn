@@ -255,7 +255,7 @@ export default function AsanaDetailScreen() {
       edges={["top"]}
     >
       <DetailHeader
-        title="아사나 상세"
+        title=""
         serif={false}
         onBack={() => navigation.goBack()}
       />
