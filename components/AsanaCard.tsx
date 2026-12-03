@@ -15,6 +15,8 @@ interface AsanaCardProps {
   isFavorite?: boolean;
   onFavoriteToggle?: (asanaId: string, isFavorite: boolean) => void;
   showFavoriteIndicator?: boolean;
+  /** 내가 모은 카드면 true (카드 아래쪽에 작은 표시) */
+  collected?: boolean;
   compact?: boolean;
   userId?: string;
 }
@@ -25,6 +27,7 @@ export const AsanaCard = React.memo(
     asana,
     onPress,
     isFavorite = false,
+    collected = false,
     onFavoriteToggle,
     showFavoriteIndicator = true,
     userId,
@@ -84,6 +87,13 @@ export const AsanaCard = React.memo(
           </Text>
         </View>
 
+        {/* 모은 카드 표시 */}
+        {collected ? (
+          <View style={styles.collectedMark}>
+            <Text style={styles.collectedText}>모음</Text>
+          </View>
+        ) : null}
+
         {/* 즐겨찾기 하트 */}
         {showFavoriteIndicator && onFavoriteToggle ? (
           <TouchableOpacity
@@ -132,6 +142,7 @@ export const AsanaCard = React.memo(
   (prev, next) =>
     prev.asana.id === next.asana.id &&
     prev.isFavorite === next.isFavorite &&
+    prev.collected === next.collected &&
     prev.asana.image_number === next.asana.image_number &&
     prev.asana.category_name_en === next.asana.category_name_en &&
     prev.asana.sanskrit_name_kr === next.asana.sanskrit_name_kr &&
@@ -156,6 +167,17 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     zIndex: 2,
   },
+  collectedMark: {
+    position: "absolute",
+    left: 12,
+    bottom: 12,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: "#2D2421",
+    zIndex: 2,
+  },
+  collectedText: { color: "#F5F0E8", fontSize: 10, fontFamily: FONT.sansBold },
   catBadgeText: { color: COLORS.white, fontSize: 11, fontFamily: FONT.sansBold },
   favBtn: {
     position: "absolute",

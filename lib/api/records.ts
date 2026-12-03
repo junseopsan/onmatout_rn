@@ -6,6 +6,24 @@ import { cardErrorMessage } from "../cards";
 import { kstToday } from "../utils/date";
 
 export const recordsAPI = {
+  // 예전 기록에 카드를 붙인다 (그 기록에 담긴 아사나 중 하나). 규칙은 서버가 확인한다.
+  setRecordCard: async (
+    recordId: string,
+    asanaId: string,
+  ): Promise<{ success: boolean; message?: string }> => {
+    const { error } = await supabase
+      .from("practice_records")
+      .update({ card_asana_id: asanaId, updated_at: new Date().toISOString() })
+      .eq("id", recordId);
+    if (error) {
+      return {
+        success: false,
+        message: cardErrorMessage(error.message) ?? "카드를 붙이지 못했어요. 잠시 후 다시 시도해 주세요.",
+      };
+    }
+    return { success: true };
+  },
+
 
   // 기록 생성 (하루에 여러 기록 허용)
   createRecord: async (

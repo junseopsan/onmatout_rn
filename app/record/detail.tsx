@@ -29,6 +29,8 @@ import { bodyCheckLines, parseBodyCheck } from "../../constants/bodyCheck";
 import { Button } from "../../components/ui/Button";
 import { yogaAIApi } from "../../lib/api/yogaAI";
 import { useQueryClient } from "@tanstack/react-query";
+import { Chip } from "../../components/ui/Chip";
+import { recordsAPI } from "../../lib/api/records";
 
 type RecordDetailRouteProp = RouteProp<RootStackParamList, "RecordDetail">;
 
@@ -39,8 +41,35 @@ export default function RecordDetailScreen() {
   const { record } = route.params;
 
   const deleteRecordMutation = useDeleteRecord();
+  // 이 기록의 카드. 없으면(예전 기록) 담긴 아사나 중에서 고를 수 있다.
+  const [cardId, setCardId] = useState<string | null>(record.card_asana_id ?? null);
+  const [pickingCard, setPickingCard] = useState(false);
+  const pickable: { id: string; name: string }[] = (Array.isArray(record.asanas) ? record.asanas : [])
+    .map((a: any) => (a && typeof a === "object" ? { id: a.id as string, name: (a.sanskrit_name_kr as string) ?? "" } : null))
+    .filter((a: { id: string; name: string } | null): a is { id: string; name: string } => !!a && !!a.id && !!a.name);
+  const pickCard = (asanaId: string, name: string) => {
+    Alert.alert("카드 고르기", `${name}를 이 날의 카드로 모을까요?`, [
+      { text: "취소", style: "cancel" },
+      {
+        text: "모으기",
+        onPress: async () => {
+          setPickingCard(true);
+          const res = await recordsAPI.setRecordCard(record.id, asanaId);
+          setPickingCard(false);
+          if (res.success) {
+            setCardId(asanaId);
+            cardQueryClient.invalidateQueries({ queryKey: ["allRecords"] });
+            showSnackbar(`${name} 카드를 모았어요.`, "success");
+          } else {
+            Alert.alert("알림", res.message ?? "카드를 붙이지 못했어요.");
+          }
+        },
+      },
+    ]);
+  };
   const bodyLines = bodyCheckLines(parseBodyCheck(record.body_check));
   const queryClient = useQueryClient();
+  const cardQueryClient = queryClient;
   const [coachComment, setCoachComment] = useState<string | null>(record.ai_comment ?? null);
   const [coachLoading, setCoachLoading] = useState(false);
   const [coachFailed, setCoachFailed] = useState(false);
@@ -329,6 +358,28 @@ export default function RecordDetailScreen() {
               </View>
             </View>
           )}
+
+          {/* 카드가 없는 예전 기록: 담긴 아사나 중 하나를 이 날의 카드로 고른다 */}
+          {!cardId && pickable.length > 0 ? (
+            <View style={styles.memoCard}>
+              <View style={styles.memoHeader}>
+                <Text style={styles.memoTitle}>이 기록의 카드 고르기</Text>
+              </View>
+              <Text style={[styles.memoContent, { color: COLORS.textSecondary, fontSize: 13, marginBottom: 10 }]}>
+                이 글이 어떤 아사나에 대한 것인지 골라 주세요. 고른 아사나가 카드로 모여요.
+              </Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                {pickable.map((a) => (
+                  <Chip
+                    key={a.id}
+                    label={a.name}
+                    size="sm"
+                    onPress={pickingCard ? undefined : () => pickCard(a.id, a.name)}
+                  />
+                ))}
+              </View>
+            </View>
+          ) : null}
 
           {/* AI 한마디 */}
           <View style={styles.memoCard}>

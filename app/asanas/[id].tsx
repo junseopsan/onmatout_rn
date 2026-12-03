@@ -23,6 +23,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, ScrollView, Text, XStack, YStack } from "tamagui";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AsanaCards } from "../../components/asana/AsanaCards";
+import { AsanaMyCard } from "../../components/asana/AsanaMyCard";
 import { FigureThemeSwitch } from "../../components/asana/FigureThemeSwitch";
 import { AsanaCoachSheet } from "../../components/asana/AsanaCoachSheet";
 import { AlertDialog } from "../../components/ui/AlertDialog";
@@ -517,6 +518,9 @@ export default function AsanaDetailScreen() {
               )}
             </YStack>
           </YStack>
+
+          {/* 내 카드: 이 아사나로 쓴 글, 오늘의 카드로 쓰기 */}
+          {asana?.id ? <AsanaMyCard asana={asana as any} /> : null}
 
           {/* 아사나 카드 (인스타그램에 게시된 카드가 있는 아사나만) */}
           {asana?.id ? <AsanaCards asanaId={asana.id} /> : null}
