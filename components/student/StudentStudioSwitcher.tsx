@@ -40,7 +40,7 @@ export function StudentStudioSwitcher({ plain = false }: { plain?: boolean } = {
       >
         <Ionicons
           name="storefront-outline"
-          size={plain ? 13 : 14}
+          size={plain ? 12 : 14}
           color={plain ? COLORS.textSecondary : COLORS.text}
         />
         <Text style={[styles.pillLabel, plain && styles.plainLabel]} numberOfLines={1}>
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     maxWidth: "100%",
   },
   plain: { flexDirection: "row", alignItems: "center", gap: 4 },
-  plainLabel: { color: COLORS.textSecondary, fontFamily: FONT.sans, fontSize: 13, maxWidth: 170 },
+  plainLabel: { color: COLORS.textSecondary, fontFamily: FONT.sans, fontSize: 12, maxWidth: 170 },
   pillLabel: {
     ...TEXT.captionMed,
     color: COLORS.text,

@@ -240,7 +240,7 @@ export default function ProfileScreen() {
             onPress={() => navigation.navigate("YogaAiAssistant")}
             activeOpacity={0.85}
           >
-            <Ionicons name="sparkles-outline" size={14} color={COLORS.accent} />
+            <Ionicons name="sparkles-outline" size={13} color={COLORS.accent} />
             <Text style={styles.igActionText}>AI 상담</Text>
           </TouchableOpacity>
         </View>
@@ -555,8 +555,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
-    paddingVertical: 8,
+    gap: 5,
+    paddingVertical: 6,
     borderRadius: 8,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
   },
   igActionText: {
     color: COLORS.text,
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: FONT.sansSemiBold,
   },
   statsSection: {

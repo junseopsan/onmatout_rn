@@ -52,7 +52,7 @@ export function MyStudioCard() {
         hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
         accessibilityLabel="요가원 소개"
       >
-        <Ionicons name="information-circle-outline" size={16} color={COLORS.textMuted} />
+        <Ionicons name="information-circle-outline" size={14} color={COLORS.textMuted} />
       </TouchableOpacity>
       <StudioInfoSheet
         visible={infoOpen}
