@@ -205,15 +205,13 @@ export default function ProfileScreen() {
               </Text>
               <MyStudioCard />
             </View>
+            {/* 수련 기록을 남긴 횟수. 모은 카드 수는 바로 아래 진행 막대에 있다 */}
             <View style={styles.igStats}>
               <Text style={styles.igStatLabel}>
-                <Text style={styles.igStatNumber}>{cards.length}</Text> 모은 카드
+                이번 주 수련 <Text style={styles.igStatNumber}>{getThisWeekCount()}회</Text>
               </Text>
               <Text style={styles.igStatLabel}>
-                <Text style={styles.igStatNumber}>{getThisWeekCount()}</Text> 이번 주
-              </Text>
-              <Text style={styles.igStatLabel}>
-                <Text style={styles.igStatNumber}>{getThisMonthCount()}</Text> 이번 달
+                이번 달 <Text style={styles.igStatNumber}>{getThisMonthCount()}회</Text>
               </Text>
             </View>
           </View>
@@ -502,7 +500,7 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingHorizontal: SPACING.gutter,
     paddingTop: 4,
-    paddingBottom: 12,
+    paddingBottom: 16,
   },
   igHeroBody: { flex: 1, gap: 8 },
   igAvatar: {
@@ -520,10 +518,10 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontFamily: FONT.sansBold,
   },
-  igStats: { flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 2 },
+  igStats: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 2 },
   igStatNumber: {
     color: COLORS.text,
-    fontSize: 15,
+    fontSize: 13,
     fontFamily: FONT.sansBold,
   },
   igStatLabel: {

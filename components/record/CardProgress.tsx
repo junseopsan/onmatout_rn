@@ -60,7 +60,7 @@ export function CardProgress({ count }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: SPACING.gutter, marginBottom: SPACING.lg },
+  wrap: { paddingHorizontal: SPACING.gutter, marginBottom: SPACING.xl },
   head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 },
   count: { color: COLORS.text, fontSize: 20, fontFamily: FONT.sansBold },
   goal: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
