@@ -197,39 +197,34 @@ export default function ProfileScreen() {
               </View>
             )}
           </TouchableOpacity>
-          <View style={styles.igStats}>
-            <View style={styles.igStatItem}>
-              <Text style={styles.igStatNumber}>{cards.length}</Text>
-              <Text style={styles.igStatLabel}>모은 카드</Text>
+          <View style={styles.igHeroBody}>
+            {/* 닉네임과, 그 옆에 연결된 요가원 (누르면 전환, ⓘ 는 요가원 소개) */}
+            <View style={styles.nameRow}>
+              <Text style={styles.igDisplayName} numberOfLines={1}>
+                {userProfile?.name || "사용자"}
+              </Text>
+              <MyStudioCard />
             </View>
-            <View style={styles.igStatItem}>
-              <Text style={styles.igStatNumber}>{getThisWeekCount()}</Text>
-              <Text style={styles.igStatLabel}>이번 주</Text>
-            </View>
-            <View style={styles.igStatItem}>
-              <Text style={styles.igStatNumber}>{getThisMonthCount()}</Text>
-              <Text style={styles.igStatLabel}>이번 달</Text>
+            <View style={styles.igStats}>
+              <Text style={styles.igStatLabel}>
+                <Text style={styles.igStatNumber}>{cards.length}</Text> 모은 카드
+              </Text>
+              <Text style={styles.igStatLabel}>
+                <Text style={styles.igStatNumber}>{getThisWeekCount()}</Text> 이번 주
+              </Text>
+              <Text style={styles.igStatLabel}>
+                <Text style={styles.igStatNumber}>{getThisMonthCount()}</Text> 이번 달
+              </Text>
             </View>
           </View>
         </View>
 
-        {/* 소개 */}
-        <View style={styles.igBioSection}>
-          {/* 닉네임과, 그 옆에 연결된 요가원 (누르면 전환, ⓘ 는 요가원 소개) */}
-          <View style={styles.nameRow}>
-            <Text style={styles.igDisplayName} numberOfLines={1}>
-              {userProfile?.name || "사용자"}
-            </Text>
-            <MyStudioCard />
-          </View>
-          {userProfile?.bio ? (
-            <Text style={styles.igBio}>{userProfile.bio}</Text>
-          ) : (
-            <Text style={styles.igBioPlaceholder}>
-              한 줄 소개를 적어보세요.
-            </Text>
-          )}
-        </View>
+        {/* 소개: 적어 둔 것이 있을 때만 */}
+        {userProfile?.bio ? (
+          <Text style={styles.igBio} numberOfLines={2}>
+            {userProfile.bio}
+          </Text>
+        ) : null}
 
         {/* 액션 행 */}
         <View style={styles.igActionsRow}>
@@ -373,7 +368,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  nameRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  nameRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 10, rowGap: 2 },
   wallTabs: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -417,7 +412,7 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     paddingHorizontal: SPACING.gutter,
     paddingTop: SPACING.sm,
-    paddingBottom: SPACING.lg,
+    paddingBottom: SPACING.xs,
   },
   headerButtons: {
     flexDirection: "row",
@@ -504,15 +499,16 @@ const styles = StyleSheet.create({
   igHero: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 24,
+    gap: 16,
     paddingHorizontal: SPACING.gutter,
-    paddingTop: 8,
-    paddingBottom: 16,
+    paddingTop: 4,
+    paddingBottom: 12,
   },
+  igHeroBody: { flex: 1, gap: 8 },
   igAvatar: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
   },
   igAvatarPlaceholder: {
     backgroundColor: COLORS.primary,
@@ -521,30 +517,19 @@ const styles = StyleSheet.create({
   },
   igAvatarText: {
     color: "#fff",
-    fontSize: 32,
+    fontSize: 26,
     fontFamily: FONT.sansBold,
   },
-  igStats: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "space-around",
-  },
-  igStatItem: { alignItems: "center" },
+  igStats: { flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 2 },
   igStatNumber: {
     color: COLORS.text,
-    fontSize: 18,
+    fontSize: 15,
     fontFamily: FONT.sansBold,
   },
   igStatLabel: {
     color: COLORS.textSecondary,
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: FONT.sansRegular,
-    marginTop: 2,
-  },
-  igBioSection: {
-    paddingHorizontal: SPACING.gutter,
-    paddingBottom: 12,
-    gap: 4,
   },
   igDisplayName: {
     color: COLORS.text,
@@ -556,18 +541,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: FONT.sansRegular,
     lineHeight: 18,
-  },
-  igBioPlaceholder: {
-    color: COLORS.textMuted,
-    fontSize: 13,
-    fontFamily: FONT.sansRegular,
-    fontStyle: "italic",
+    paddingHorizontal: SPACING.gutter,
+    paddingBottom: 12,
   },
   igActionsRow: {
     flexDirection: "row",
     gap: 8,
     paddingHorizontal: SPACING.gutter,
-    paddingBottom: 20,
+    paddingBottom: 16,
   },
   igActionBtn: {
     flex: 1,
@@ -671,7 +652,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   recordsSection: {
-    marginTop: 24,
+    marginTop: 4,
     paddingHorizontal: SPACING.gutter,
   },
   emptyRecordsContainer: {

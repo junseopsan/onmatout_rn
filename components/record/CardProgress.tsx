@@ -60,10 +60,10 @@ export function CardProgress({ count }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: SPACING.gutter, marginBottom: SPACING.xl },
-  head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 },
-  count: { color: COLORS.text, fontSize: 26, fontFamily: FONT.sansBold },
-  goal: { color: COLORS.textSecondary, fontSize: 15, fontFamily: FONT.sans },
+  wrap: { paddingHorizontal: SPACING.gutter, marginBottom: SPACING.lg },
+  head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 },
+  count: { color: COLORS.text, fontSize: 20, fontFamily: FONT.sansBold },
+  goal: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
   hint: { color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sans },
   track: { height: 6, borderRadius: 3, backgroundColor: COLORS.surface, overflow: "visible" },
   fill: { height: 6, borderRadius: 3, backgroundColor: COLORS.primary },
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.borderStrong,
   },
   tickDone: { backgroundColor: COLORS.text },
-  labels: { height: 16, marginTop: 6 },
+  labels: { height: 14, marginTop: 5 },
   label: { position: "absolute", color: COLORS.textMuted, fontSize: 11, fontFamily: FONT.sans },
   labelDone: { color: COLORS.textSecondary },
 });
