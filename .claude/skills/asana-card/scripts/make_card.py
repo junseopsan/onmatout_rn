@@ -40,6 +40,11 @@ def text_layer(s, font, size_pt, color, x_pt, y_pt, anchor, stroke_pt=0):
     ImageDraw.Draw(im).text((px(x_pt), px(y_pt)), s, font=f, fill=color, anchor=anchor, stroke_width=round(stroke_pt * K), stroke_fill=color)
     return im
 
+def fit_pt(s, font, size_pt, max_w_pt):
+    """글자가 max_w_pt 보다 길면(예: 186 바즈라아사나에서 우르드바 하스타아사나) 넘지 않게 글자 크기를 줄인다."""
+    w = ImageFont.truetype(font, px(size_pt)).getlength(s) / K
+    return size_pt if w <= max_w_pt else round(size_pt * max_w_pt / w, 2)
+
 FIG = {}
 MIN_ARROW = 0   # 스케치 길이를 그대로 따른다
 LINE_PT = 1.55
@@ -47,9 +52,17 @@ REF_PT_PER_SRC = None   # 아래에서 채움
 def figure(color, box_w, box_h, cx, cy, scale):
     # 시안처럼 모든 카드에서 사람 크기(축척)를 같게. 상자를 넘을 때만 줄인다.
     p = PSDImage.open(SRC)
-    l = sorted((x for x in p if x.name != "배경"), key=lambda x: x.name)[0]
+    # info.json 의 "layer"(예: "027_003")로 대표 그림 레이어를 고른다. 없으면 이름순 첫 레이어(NNN_001).
+    layers = sorted((x for x in p if x.name != "배경"), key=lambda x: x.name)
+    l = next((x for x in layers if x.name == (info.get("layer") or info.get("figure"))), layers[0])
     im = l.topil().convert("RGBA"); a = np.asarray(im).astype(np.float32)
     lum = a[..., :3].mean(-1); alpha = a[..., 3] * np.clip((255 - lum) / 128, 0, 1)   # 선 농도만 남김 (회색 안티앨리어싱은 진하게)
+    if info.get("despeck"):   # 그림 밖에 떨어진 작은 잡티(원본 PSD의 점 등)를 지운다. 그림 안의 눈, 점은 그대로.
+        from scipy import ndimage
+        lab, k = ndimage.label(alpha > 60); sizes = ndimage.sum(np.ones_like(alpha), lab, range(1, k + 1))
+        big = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 400])
+        ys, xs = np.nonzero(big); keep = np.zeros_like(alpha, bool); keep[max(0, ys.min() - 4):ys.max() + 5, max(0, xs.min() - 4):xs.max() + 5] = True   # 음수면 슬라이스가 비어 그림이 통째로 지워지므로 0 에서 자름
+        alpha = np.where(keep, alpha, 0)
     m = Image.fromarray(alpha.clip(0, 255).astype(np.uint8)); m = m.crop(m.getbbox())
     s = min(scale * K, px(box_w) / m.width, px(box_h) / m.height)
     FIG['pt_per_src'] = s / K
@@ -231,7 +244,7 @@ front = [  # 아래에서 위 순서
     ("영문 이름", text_layer(info["en"], MAPO, 9, INK, F_MARGIN, F_BASE, "ls", 0.125)),
     ("산스크리트어", deva_layer(info["deva"], 7.5, "#70625c", F_MARGIN - 0.8, F_BASE + 3.6)),
     ("번호", pill_layer(info["no"], F_RIGHT, F_PILL_CY, (112, 98, 92), (160, 148, 140))),
-    ("한글 이름", text_layer(info["kr"], MAPO, 9, INK, F_RIGHT, 208.6, "rs", 0.125)),
+    ("한글 이름", text_layer(info["kr"], MAPO, fit_pt(info["kr"], MAPO, 9, F_RIGHT - F_MARGIN), INK, F_RIGHT, 208.6, "rs", 0.125)),
 ]
 back = [
     ("배경", solid(BG)),
@@ -268,7 +281,8 @@ f, b = comp(front), comp(back)
 import os
 if os.environ.get("CARD_BASES"):
     bd = os.environ["CARD_BASES"]; os.makedirs(bd, exist_ok=True)
-    comp([l for l in front if l[0] != "번호"]).save(f"{bd}/{info['no']}_front_base.png", optimize=True)
-    comp([l for l in back if l[0] in ("배경", "그림 (흰색)")]).save(f"{bd}/{info['no']}_back_base.png", optimize=True)
+    key = info.get("figure") or info["no"]   # 그림 레이어 이름(예: 013_003). 같은 아사나 카드가 여러 장이라 레이어로 구분
+    comp([l for l in front if l[0] != "번호"]).save(f"{bd}/{key}_front_base.png", optimize=True)
+    comp([l for l in back if l[0] in ("배경", "그림 (흰색)")]).save(f"{bd}/{key}_back_base.png", optimize=True)
 pv = Image.new("RGB", (W * 2 + px(12), H), (255, 255, 255)); pv.paste(f.convert("RGB"), (0, 0)); pv.paste(b.convert("RGB"), (W + px(12), 0))
 pv.save(OUT[:-4] + "_미리보기.png"); print("OK", OUT, W, H, "line_pt", FIG.get("line_pt"))
