@@ -241,9 +241,6 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* 카드 모으기 진행 */}
-        <CardProgress count={cards.length} />
-
         {/* 수련 기록 리스트 섹션 */}
         <View style={styles.recordsSection}>
           {/* 탭: 모은 카드 / 기록 목록. 오른쪽에 (목록일 때) 기간 고르기와 공유 */}
@@ -293,6 +290,9 @@ export default function ProfileScreen() {
               <Ionicons name="share-social-outline" size={16} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
+
+          {/* 카드 모으기 진행: 카드 탭 안에서만 보인다 */}
+          {wallMode === "cards" && !isLoading ? <CardProgress count={cards.length} /> : null}
 
           {isLoading ? (
             <View style={styles.emptyRecordsContainer}>
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   recordsSection: {
-    marginTop: 4,
+    marginTop: 8,
     paddingHorizontal: SPACING.gutter,
   },
   emptyRecordsContainer: {

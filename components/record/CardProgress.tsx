@@ -17,6 +17,7 @@ export function CardProgress({ count }: Props) {
     <View style={styles.wrap}>
       <View style={styles.head}>
         <Text style={styles.count}>
+          <Text style={styles.goal}>아사나 카드  </Text>
           {count}
           <Text style={styles.goal}> / {CARD_GOAL}장</Text>
         </Text>
@@ -24,7 +25,7 @@ export function CardProgress({ count }: Props) {
           {count >= CARD_GOAL
             ? "100장을 모두 모았어요"
             : next
-              ? `${next}장까지 ${next - count}장`
+              ? `${next}장까지 ${next - count}장 남았어요`
               : ""}
         </Text>
       </View>
@@ -60,9 +61,9 @@ export function CardProgress({ count }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: SPACING.gutter, marginBottom: SPACING.xl },
+  wrap: { marginBottom: SPACING.lg },
   head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 },
-  count: { color: COLORS.text, fontSize: 20, fontFamily: FONT.sansBold },
+  count: { color: COLORS.text, fontSize: 18, fontFamily: FONT.sansBold },
   goal: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
   hint: { color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sans },
   track: { height: 6, borderRadius: 3, backgroundColor: COLORS.surface, overflow: "visible" },
