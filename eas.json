@@ -7,7 +7,7 @@
     "base": {
       "node": "20.19.4",
       "ios": {
-        "image": "latest",
+        "image": "sdk-54",
         "resourceClass": "m-medium",
         "autoIncrement": true,
         "cache": {
