@@ -197,24 +197,19 @@ export default function ProfileScreen() {
               </View>
             )}
           </TouchableOpacity>
+          {/* 사진 옆 세 줄: 닉네임, 연결된 요가원(누르면 전환, ⓘ 는 소개), 수련 기록을 남긴 횟수 */}
           <View style={styles.igHeroBody}>
-            {/* 닉네임과, 그 옆에 연결된 요가원 (누르면 전환, ⓘ 는 요가원 소개) */}
-            <View style={styles.nameRow}>
-              <Text style={styles.igDisplayName} numberOfLines={1}>
-                {userProfile?.name || "사용자"}
-              </Text>
-              <MyStudioCard />
-            </View>
-            {/* 수련 기록을 남긴 횟수. 모은 카드 수는 바로 아래 진행 막대에 있다 */}
+            <Text style={styles.igDisplayName} numberOfLines={1}>
+              {userProfile?.name || "사용자"}
+            </Text>
+            <MyStudioCard />
             <View style={styles.igStats}>
-              <Text style={styles.igStatLabel}>수련</Text>
               <Text style={styles.igStatLabel}>
-                이번 주{"  "}
-                <Text style={styles.igStatNumber}>{getThisWeekCount()}회</Text>
+                이번 주 수련 <Text style={styles.igStatNumber}>{getThisWeekCount()}회</Text>
               </Text>
+              <View style={styles.igStatDivider} />
               <Text style={styles.igStatLabel}>
-                이번 달{"  "}
-                <Text style={styles.igStatNumber}>{getThisMonthCount()}회</Text>
+                이번 달 수련 <Text style={styles.igStatNumber}>{getThisMonthCount()}회</Text>
               </Text>
             </View>
           </View>
@@ -369,7 +364,6 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  nameRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 10, rowGap: 2 },
   wallTabs: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -505,7 +499,7 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 16,
   },
-  igHeroBody: { flex: 1, gap: 8 },
+  igHeroBody: { flex: 1, gap: 5, alignItems: "flex-start" },
   igAvatar: {
     width: 64,
     height: 64,
@@ -521,11 +515,11 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontFamily: FONT.sansBold,
   },
-  igStats: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 2 },
+  igStats: { flexDirection: "row", alignItems: "center", gap: 8 },
+  igStatDivider: { width: 1, height: 10, backgroundColor: COLORS.borderStrong },
   igStatNumber: {
     color: COLORS.text,
-    fontSize: 13,
-    fontFamily: FONT.sansBold,
+    fontFamily: FONT.sansSemiBold,
   },
   igStatLabel: {
     color: COLORS.textSecondary,
@@ -534,7 +528,7 @@ const styles = StyleSheet.create({
   },
   igDisplayName: {
     color: COLORS.text,
-    fontSize: 15,
+    fontSize: 17,
     fontFamily: FONT.sansBold,
   },
   igBio: {
