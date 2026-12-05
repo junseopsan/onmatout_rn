@@ -3,7 +3,7 @@
 사용: build_post.py <work_dir> <image_number>...
   - DB asana_cards 에서 그 아사나의 카드를 sort 순으로 모두 읽는다(사용자가 BO에서 고친 값 그대로).
   - 카드마다 make_card.py 로 그리고 ig_export.py 로 1080x1350 앞, 뒤를 만든다.
-  - asana-cards/{게시순서}_{figure}_{front|back}.jpg 로 올리고 marketing_contents.image_urls 를 카드마다 앞, 뒤 순으로 바꾼다.
+  - asana-cards/{게시순서}_{figure}_{front|back}.jpg 로 올리고 marketing_contents.image_urls 를 앞면 모두, 뒷면 모두 순으로 바꾼다 (앞1, 앞2, 뒤1, 뒤2).
   - 캡션은 사용자가 고친 문장을 살리고, 동작 문구 줄과 색 설명 줄만 지운다(둘 다 캡션에 넣지 않음).
   - 이미 게시된(posted) 게시물은 건드리지 않는다. 확인된(approved) 게시물이 바뀌면 확인을 푼다(BO와 같은 규칙).
 환경: onmatout_rn/.env 의 EXPO_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY. CARD_PY 는 make_card.py 를 돌릴 파이썬.
@@ -100,6 +100,8 @@ def main():
                 api("POST", f"/storage/v1/object/marketing-content/asana-cards/{name}",
                     raw=open(f"{work}/post/{name}", "rb").read(), headers={"Content-Type": "image/jpeg", "x-upsert": "true"})
                 urls.append(f"{PUB}{name}?v={v}")
+        # 순서: 앞면을 카드 순서대로 모두 보여 준 뒤 뒷면을 같은 순서로 (사용자가 정함, 2026-12-05)
+        urls = [u for u in urls if "_front.jpg" in u] + [u for u in urls if "_back.jpg" in u]
         cap =rebuild_caption(post["caption"], cards, [c["cue"] for c in cards])
         patch = {"image_urls": urls, "caption": cap}
         if post["approved_at"]: patch.update(approved_at=None, approved_by=None)
