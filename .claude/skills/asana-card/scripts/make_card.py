@@ -165,18 +165,22 @@ def arrows_layer(arrows):
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         out.alpha_composite(im, (px(cx) - im.width // 2, px(cy) - im.height // 2))
     return out
-def dots_layer(dots, alpha=140):   # 시안 실측: 지름 8.1pt, 약 55% 불투명
+# 지지점: 번지는 구간 없이 단색 원 세 겹 (인쇄에서도 화면과 같게). 각 겹은 (반지름 배수, 배경 위 진하기).
+# 주황은 조금 작고 진하게, 가운데에 밝은 심. BO lib/cardRender.ts 의 DOT_STYLE 과 같은 값이다.
+DOT_STYLE = {
+    "yellow": {"rgb": (255, 222, 83), "rings": ((1.4, 0.22), (1.05, 0.5), (0.7, 0.88)), "core": None},
+    "orange": {"rgb": (240, 120, 60), "rings": ((1.26, 0.34), (0.945, 0.62), (0.63, 1.0)), "core": (0.3, (255, 205, 170))},
+}
+def dots_layer(dots):   # 그림(흰 선) 레이어 아래에 놓는다: 흰 선이 점 위에 그대로 보인다
     SS = 2; im = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    k = 1   # 점은 시안 크기 그대로 (선 굵기를 맞췄으므로)
-    COLORS = {"yellow": (255, 222, 83), "orange": (240, 120, 60)}; ALPHA = {"yellow": 128, "orange": 235}   # 주황 점: 진하게 + 얇은 고리 (색약도 구분되게)   # 4번째 값으로 색 지정 (기본 노랑)
+    mix = lambda c, a: tuple(round(BG[i] + (c[i] - BG[i]) * a) for i in range(3)) + (255,)
     for dot in dots:
-        x, y, r = dot[:3]; col = COLORS[dot[3]] if len(dot) > 3 else COLORS["yellow"]
-        r = r * k
-        X, Y, R = x * K * SS, y * K * SS, r * K * SS
-        d.ellipse((X - R, Y - R, X + R, Y + R), fill=col + (ALPHA.get(dot[3] if len(dot) > 3 else "yellow", alpha),))
-        if len(dot) > 3 and dot[3] == "orange":   # 바깥 고리: 점에서 0.9pt 띄우고 굵기 0.5pt
-            g, w = 0.9 * K * SS, 0.5 * K * SS
-            d.ellipse((X - R - g - w, Y - R - g - w, X + R + g + w, Y + R + g + w), outline=col + (255,), width=round(w))
+        x, y, r = dot[:3]; st = DOT_STYLE.get(dot[3] if len(dot) > 3 else "yellow", DOT_STYLE["yellow"])
+        X, Y = x * K * SS, y * K * SS
+        def disc(k, fill):
+            R = r * k * K * SS; d.ellipse((X - R, Y - R, X + R, Y + R), fill=fill)
+        for k, a in st["rings"]: disc(k, mix(st["rgb"], a))
+        if st["core"]: disc(st["core"][0], st["core"][1] + (255,))
     return im.resize((W, H), Image.LANCZOS)
 
 def pill_layer(num, right_pt, cy_pt, text_color, line_color):
@@ -248,8 +252,9 @@ front = [  # 아래에서 위 순서
 ]
 back = [
     ("배경", solid(BG)),
+    ("지지점", dots_layer(info.get("dots", []))),
     ("그림 (흰색)", figure((255, 255, 255, 255), *FIG_BOX, MID_X, FIG_CY, FIG_SCALE)),
-    ("지지점", dots_layer(info.get("dots", []))), ("화살표", arrows_layer(info.get("arrows", []))),
+    ("화살표", arrows_layer(info.get("arrows", []))),
     ("번호", pill_layer(info["no"], F_RIGHT, F_PILL_CY, (170, 162, 150), (110, 104, 96))),
 ] + ([("분류", text_layer(info["cat"], MAPO, 8.5, (170, 162, 150), F_MARGIN - 0.5, F_BASE, "ls"))] if info.get("cat") else []) + [
     ("동작 문구", cue_layer(info.get("cue", ""), MID_X, 194, (236, 226, 205))),
