@@ -55,7 +55,6 @@ export default function SettingsScreen() {
   const [connectOpen, setConnectOpen] = useState(false);
   const [discoverable, setDiscoverable] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   // 탈퇴 안내 문구: legal_documents(account_deletion) 서버 조회, 실패 시 기본값 유지.
   const [deletionMessage, setDeletionMessage] = useState<string>(
     "탈퇴하면 프로필, 역할, 수련 기록, 시퀀스, 수련생 연결, 채팅 등 회원님의 모든 데이터와 계정이 영구 삭제되며 복구할 수 없습니다. 계속하시겠어요?",
@@ -76,10 +75,6 @@ export default function SettingsScreen() {
     kbApi
       .isAdmin()
       .then(setIsAdmin)
-      .catch(() => undefined);
-    kbApi
-      .isSuperAdmin()
-      .then(setIsSuperAdmin)
       .catch(() => undefined);
   }, [user?.id]);
 
@@ -550,20 +545,18 @@ export default function SettingsScreen() {
                 <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
               </TouchableOpacity>
 
-              {isSuperAdmin ? (
-                <TouchableOpacity
-                  style={styles.settingItem}
-                  onPress={() => navigation.navigate("Onboarding")}
-                >
-                  <View style={styles.settingContent}>
-                    <Text style={styles.settingText}>온보딩 다시 보기</Text>
-                    <Text style={styles.settingDescription}>
-                      가입 시 보이는 온보딩 화면을 다시 확인합니다.
-                    </Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
-                </TouchableOpacity>
-              ) : null}
+              <TouchableOpacity
+                style={styles.settingItem}
+                onPress={() => navigation.navigate("Onboarding")}
+              >
+                <View style={styles.settingContent}>
+                  <Text style={styles.settingText}>온보딩 다시 보기</Text>
+                  <Text style={styles.settingDescription}>
+                    가입 시 보이는 온보딩 화면을 다시 확인합니다.
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
+              </TouchableOpacity>
             </>
           ) : null}
 
