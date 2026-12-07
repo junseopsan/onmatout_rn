@@ -251,7 +251,7 @@ export default function AuthScreen() {
               {/* 하단 입력 섹션 */}
               <View style={styles.bottomSection}>
                 <Text style={styles.menuText}>
-                  매트 위의 하루를 기록해요
+                  아사나 카드 | 수련 기록 | 요가원 출석
                 </Text>
 
                 {isPhoneMode ? (
