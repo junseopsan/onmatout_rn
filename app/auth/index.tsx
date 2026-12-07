@@ -328,7 +328,7 @@ export default function AuthScreen() {
                       ? "..."
                       : rateLimitSeconds !== null
                       ? `${rateLimitSeconds}초 후 재시도`
-                      : "인증번호 받기"}
+                      : "시작하기"}
                   </Text>
                 </TouchableOpacity>
 
