@@ -344,22 +344,22 @@ export default function AuthScreen() {
 
                 {/* 약관 동의 텍스트 */}
                 <View style={styles.termsContainer}>
-                  <Text style={styles.termsText}>
-                    시작하기를 누르면{" "}
+                  <Text style={styles.termsText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                    시작하면{" "}
                     <Text
                       style={styles.termsLink}
                       onPress={() => navigation.navigate("TermsOfService")}
                     >
                       이용약관
-                    </Text>{" "}
-                    및{" "}
+                    </Text>
+                    ,{" "}
                     <Text
                       style={styles.termsLink}
                       onPress={() => navigation.navigate("PrivacyPolicy")}
                     >
-                      개인정보처리방침에
+                      개인정보처리방침
                     </Text>
-                    {"\n"}동의하게 됩니다.
+                    에 동의해요
                   </Text>
                 </View>
               </View>
