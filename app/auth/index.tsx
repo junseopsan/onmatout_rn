@@ -345,7 +345,7 @@ export default function AuthScreen() {
                 {/* 약관 동의 텍스트 */}
                 <View style={styles.termsContainer}>
                   <Text style={styles.termsText}>
-                    로그인 / 회원가입을 진행하면{" "}
+                    시작하기를 누르면{" "}
                     <Text
                       style={styles.termsLink}
                       onPress={() => navigation.navigate("TermsOfService")}
