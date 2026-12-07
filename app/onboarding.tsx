@@ -3,6 +3,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useRef, useState } from "react";
 import {
   Dimensions,
+  Image,
+  ImageSourcePropType,
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
@@ -15,17 +17,25 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../components/ui/Button";
 import { COLORS } from "../constants/Colors";
 import { SPACING } from "../constants/Design";
-import { RootStackParamList } from "../navigation/types";
 import { FONT } from "../constants/Typography";
+import { RootStackParamList } from "../navigation/types";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 const { width } = Dimensions.get("window");
 
+// 그림은 모두 아사나 카드 뒷면의 흰 선 그림에서 가져왔다 (로그인 화면과 같은 느낌)
+const IMG = {
+  figures: require("../images/onboarding/figures.jpg"),
+  card: require("../images/onboarding/card_back.jpg"),
+  fig031: require("../images/onboarding/fig_031.png"),
+  fig006: require("../images/onboarding/fig_006.png"),
+  fig001: require("../images/onboarding/fig_001.png"),
+};
+
 type Slide = {
-  key: string;
+  key: "welcome" | "card" | "record" | "talk";
   kicker: string;
-  roles?: boolean;
   title: string;
   desc: string;
 };
@@ -34,39 +44,26 @@ const SLIDES: Slide[] = [
   {
     key: "welcome",
     kicker: "ONMATOUT",
-    title: "요가를 일상으로,\n온매트아웃",
-    desc: "수련 기록부터 선생님과의 연결까지\n요가 생활을 한 곳에서 이어가세요.",
+    title: "매트 위의 하루를\n기록해요",
+    desc: "아사나를 익히고, 수련을 남기고,\n다니는 요가원과 이어지는 곳이에요.",
   },
   {
-    key: "roles",
-    kicker: "역할",
-    roles: true,
-    title: "수련생,\n그리고 선생님",
-    desc: "누구나 수련생으로 시작해요.\n요가원을 운영한다면 언제든 선생님 역할을 더할 수 있어요.",
+    key: "card",
+    kicker: "아사나 카드",
+    title: "그림으로 익히는\n아사나",
+    desc: "180여 개 아사나를 카드로 보고,\n어디에 힘을 주는지 점과 화살표로 익혀요.",
   },
   {
-    key: "care",
-    kicker: "케어",
-    title: "선생님과 함께",
-    desc: "요가톡 상담과 복습 시퀀스까지\n수업 밖에서도 이어지는 케어.",
+    key: "record",
+    kicker: "수련 기록",
+    title: "오늘의 수련을\n남겨요",
+    desc: "한 아사나와 느낌을 적어 두면\n쌓인 기록으로 나의 흐름을 돌아볼 수 있어요.",
   },
   {
-    key: "om",
-    kicker: "요가톡",
-    title: "요가톡,\n그리고 AI 상담",
-    desc: "선생님께 바로 질문하고\n내 기록을 아는 AI에게 수련을 상의하세요.",
-  },
-];
-
-// 역할 슬라이드에 노출되는 두 역할 설명
-const ROLE_CARDS: { label: string; desc: string }[] = [
-  {
-    label: "수련생",
-    desc: "수련 기록, 선생님과 요가톡",
-  },
-  {
-    label: "선생님",
-    desc: "요가원과 수련생 관리, 요가톡",
+    key: "talk",
+    kicker: "요가원과 요가톡",
+    title: "선생님께 묻고,\nAI와 상의해요",
+    desc: "다니는 요가원을 연결해 선생님과 이야기하고,\n내 기록을 아는 AI에게도 물어보세요.",
   },
 ];
 
@@ -118,20 +115,14 @@ export default function OnboardingScreen() {
       >
         {SLIDES.map((s) => (
           <View key={s.key} style={[styles.slide, { width }]}>
-            <View style={styles.accentBar} />
-            <Text style={styles.kicker}>{s.kicker}</Text>
-            <Text style={styles.title}>{s.title}</Text>
-            <Text style={styles.desc}>{s.desc}</Text>
-            {s.roles ? (
-              <View style={styles.roleCards}>
-                {ROLE_CARDS.map((r) => (
-                  <View key={r.label} style={styles.roleCard}>
-                    <Text style={styles.roleCardLabel}>{r.label}</Text>
-                    <Text style={styles.roleCardDesc}>{r.desc}</Text>
-                  </View>
-                ))}
-              </View>
-            ) : null}
+            <View style={styles.visual}>
+              <Visual kind={s.key} />
+            </View>
+            <View style={styles.textBlock}>
+              <Text style={styles.kicker}>{s.kicker}</Text>
+              <Text style={styles.title}>{s.title}</Text>
+              <Text style={styles.desc}>{s.desc}</Text>
+            </View>
           </View>
         ))}
       </ScrollView>
@@ -156,6 +147,111 @@ export default function OnboardingScreen() {
   );
 }
 
+function Visual({ kind }: { kind: Slide["key"] }) {
+  switch (kind) {
+    case "welcome":
+      return (
+        <Image
+          source={IMG.figures}
+          style={{ width, height: (width * 840) / 860 }}
+          resizeMode="cover"
+        />
+      );
+    case "card":
+      return <CardVisual />;
+    case "record":
+      return <RecordVisual />;
+    case "talk":
+      return <TalkVisual />;
+  }
+}
+
+// 카드 뒷면 한 장과 색 설명
+function CardVisual() {
+  return (
+    <View style={{ alignItems: "center" }}>
+      <Image source={IMG.card} style={styles.card} resizeMode="cover" />
+      <View style={styles.legend}>
+        <LegendDot color="rgb(255,222,83)" label="가볍게" />
+        <LegendDot color="rgb(240,120,60)" label="강하게" />
+        <LegendArrow color="rgb(64,100,161)" label="뻗는 방향" />
+      </View>
+    </View>
+  );
+}
+
+function LegendDot({ color, label }: { color: string; label: string }) {
+  return (
+    <View style={styles.legendItem}>
+      <View style={[styles.legendDot, { backgroundColor: color }]} />
+      <Text style={styles.legendText}>{label}</Text>
+    </View>
+  );
+}
+
+function LegendArrow({ color, label }: { color: string; label: string }) {
+  return (
+    <View style={styles.legendItem}>
+      <View style={[styles.legendLine, { backgroundColor: color }]} />
+      <Text style={styles.legendText}>{label}</Text>
+    </View>
+  );
+}
+
+// 수련 기록 목록처럼 보이는 예시 세 줄
+const SAMPLE_RECORDS: {
+  img: ImageSourcePropType;
+  date: string;
+  title: string;
+  sub: string;
+}[] = [
+  { img: IMG.fig031, date: "12월 7일 (월)", title: "아침 수련", sub: "바즈라아사나 외 5개, 호흡이 길어졌어요" },
+  { img: IMG.fig006, date: "12월 5일 (토)", title: "요가원 수업", sub: "아도무카스바나아사나 외 8개" },
+  { img: IMG.fig001, date: "12월 3일 (목)", title: "짧은 스트레칭", sub: "타다아사나 외 3개" },
+];
+
+function RecordVisual() {
+  return (
+    <View style={styles.mockList}>
+      {SAMPLE_RECORDS.map((r, i) => (
+        <View key={r.title} style={[styles.recordRow, { opacity: 1 - i * 0.22 }]}>
+          <View style={styles.recordThumb}>
+            <Image source={r.img} style={styles.recordFig} resizeMode="contain" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.recordDate}>{r.date}</Text>
+            <Text style={styles.recordTitle}>{r.title}</Text>
+            <Text style={styles.recordSub} numberOfLines={1}>
+              {r.sub}
+            </Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// 요가톡 대화 예시: 나, 선생님, AI
+function TalkVisual() {
+  return (
+    <View style={styles.mockList}>
+      <View style={[styles.bubble, styles.bubbleMe]}>
+        <Text style={styles.bubbleMeText}>어제 수련하고 허리가 조금 뻐근해요</Text>
+      </View>
+      <Text style={styles.bubbleWho}>선생님</Text>
+      <View style={[styles.bubble, styles.bubbleOther]}>
+        <Text style={styles.bubbleText}>전굴할 때 무릎을 살짝 굽혀 보세요</Text>
+      </View>
+      <Text style={styles.bubbleWho}>AI</Text>
+      <View style={[styles.bubble, styles.bubbleOther, styles.bubbleAi]}>
+        <Text style={styles.bubbleText}>
+          이번 주 기록에 후굴이 많았어요. 오늘은 휴식 자세를 섞어 볼까요?
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
   skipRow: {
@@ -165,18 +261,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
   },
   skipText: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansSemiBold },
-  slide: {
+  slide: { flex: 1 },
+  visual: {
     flex: 1,
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 28,
+    overflow: "hidden",
   },
-  accentBar: {
-    width: 40,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: COLORS.primary,
-    marginBottom: SPACING.lg,
+  textBlock: {
+    paddingHorizontal: 28,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.xl,
   },
   kicker: {
     color: COLORS.accent,
@@ -187,9 +282,9 @@ const styles = StyleSheet.create({
   },
   title: {
     color: COLORS.text,
-    fontSize: 34,
+    fontSize: 30,
     fontFamily: FONT.sansBold,
-    lineHeight: 44,
+    lineHeight: 40,
     letterSpacing: -0.5,
     marginBottom: SPACING.md,
   },
@@ -199,25 +294,74 @@ const styles = StyleSheet.create({
     fontFamily: FONT.sansRegular,
     lineHeight: 26,
   },
-  roleCards: {
-    width: "100%",
-    gap: SPACING.sm,
-    marginTop: SPACING.xl,
+  card: {
+    width: 216,
+    height: 288,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
-  roleCard: {
+  legend: {
+    flexDirection: "row",
+    gap: SPACING.lg,
+    marginTop: SPACING.lg,
+  },
+  legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  legendDot: { width: 10, height: 10, borderRadius: 5 },
+  legendLine: { width: 16, height: 3, borderRadius: 2 },
+  legendText: { color: COLORS.textSecondary, fontSize: 12, fontFamily: FONT.sansRegular },
+  mockList: { width: "100%", paddingHorizontal: 28, gap: SPACING.sm },
+  recordRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.md,
     backgroundColor: COLORS.surface,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     padding: SPACING.md,
-    borderLeftWidth: 3,
-    borderLeftColor: COLORS.accent,
   },
-  roleCardLabel: {
-    color: COLORS.text,
-    fontSize: 15,
-    fontFamily: FONT.sansBold,
-    marginBottom: 4,
+  recordThumb: {
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    backgroundColor: COLORS.surfaceDark,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  roleCardDesc: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular, lineHeight: 18 },
+  recordFig: { width: 44, height: 44 },
+  recordDate: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sansRegular },
+  recordTitle: { color: COLORS.text, fontSize: 15, fontFamily: FONT.sansBold, marginTop: 2 },
+  recordSub: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansRegular, marginTop: 2 },
+  bubble: {
+    maxWidth: "82%",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 18,
+  },
+  bubbleMe: {
+    alignSelf: "flex-end",
+    backgroundColor: COLORS.primary,
+    borderBottomRightRadius: 6,
+    marginBottom: SPACING.sm,
+  },
+  bubbleOther: {
+    alignSelf: "flex-start",
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderBottomLeftRadius: 6,
+  },
+  bubbleAi: { borderColor: COLORS.accent },
+  bubbleWho: {
+    color: COLORS.textMuted,
+    fontSize: 12,
+    fontFamily: FONT.sansSemiBold,
+    marginLeft: 4,
+    marginTop: 4,
+  },
+  bubbleMeText: { color: COLORS.white, fontSize: 14, fontFamily: FONT.sansRegular, lineHeight: 20 },
+  bubbleText: { color: COLORS.text, fontSize: 14, fontFamily: FONT.sansRegular, lineHeight: 20 },
   dots: {
     flexDirection: "row",
     justifyContent: "center",
