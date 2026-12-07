@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Dimensions,
   Image,
@@ -18,7 +18,9 @@ import { Button } from "../components/ui/Button";
 import { COLORS } from "../constants/Colors";
 import { SPACING } from "../constants/Design";
 import { FONT } from "../constants/Typography";
+import { markOnboardingSeen } from "../lib/onboarding";
 import { RootStackParamList } from "../navigation/types";
+import { useAuthStore } from "../stores/authStore";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -73,6 +75,12 @@ export default function OnboardingScreen() {
   const [index, setIndex] = useState(0);
 
   const isLast = index === SLIDES.length - 1;
+  const userId = useAuthStore((st) => st.user?.id);
+
+  // 화면을 연 것만으로 본 것으로 남긴다 (건너뛰기를 눌러도 다시 뜨지 않게)
+  useEffect(() => {
+    if (userId) markOnboardingSeen(userId);
+  }, [userId]);
 
   const finish = () => {
     // 설정에서 미리보기로 진입(스택에 이전 화면 있음) → 뒤로가기.

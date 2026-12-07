@@ -12,6 +12,7 @@ import { useRoles } from "../hooks/useRoles";
 import { invitesApi } from "../lib/api/invites";
 import { extractInviteCode } from "../lib/invite";
 import { getGrantedCoords } from "../lib/location";
+import { hasSeenOnboarding } from "../lib/onboarding";
 import { parseRoutineIdFromUrl } from "../lib/links";
 import { registerPushTokenForUser } from "../lib/pushTokens";
 import { queryClient } from "../lib/queryClient";
@@ -64,6 +65,18 @@ function SessionEffects() {
   useEffect(() => {
     useAuthStore.getState().initialize();
   }, []);
+
+  // 온보딩: 이번 온보딩을 아직 안 본 로그인 사용자에게 한 번 보여 준다 (이미 가입한 사람 포함).
+  // 새로 가입한 사람은 인증 직후 온보딩으로 가고, 그때 본 것으로 남는다.
+  const onboardingCheckedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id || !stable) return;
+    if (onboardingCheckedFor.current === user.id) return;
+    onboardingCheckedFor.current = user.id;
+    hasSeenOnboarding(user.id).then((seen) => {
+      if (!seen && navigationRef.isReady()) navigationRef.navigate("Onboarding");
+    });
+  }, [isAuthenticated, user?.id, stable]);
 
   // 푸시 토큰: 로그인한 사용자가 바뀔 때마다 한 번. 설정에서 푸시를 끈 사람은 등록하지 않는다.
   const pushRegisteredFor = useRef<string | null>(null);
