@@ -230,7 +230,7 @@ export default function AuthScreen() {
           {/* 배경 레이어 - 요가 이미지 전체화면 */}
           <View style={styles.backgroundLayer}>
             <Image
-              source={require("../../images/asanas/asana_bg.png")}
+              source={require("../../images/asanas/login_bg_dark.png")}
               style={styles.backgroundImage}
               resizeMode="cover"
             />
@@ -261,7 +261,7 @@ export default function AuthScreen() {
                       value={phone}
                       onChangeText={handlePhoneChange}
                       placeholder="010 0000 0000"
-                      placeholderTextColor="#999999"
+                      placeholderTextColor={COLORS.textMuted}
                       keyboardType="phone-pad"
                       maxLength={13}
                     />
@@ -276,7 +276,7 @@ export default function AuthScreen() {
                       value={email}
                       onChangeText={handleEmailChange}
                       placeholder="example@yoga.com"
-                      placeholderTextColor="#999999"
+                      placeholderTextColor={COLORS.textMuted}
                       keyboardType="email-address"
                       autoCapitalize="none"
                       autoCorrect={false}
@@ -374,7 +374,7 @@ export default function AuthScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F5F5F5", // 밝은 회색 배경
+    backgroundColor: COLORS.background, // 로그인 뒤 화면과 같은 어두운 배경
     zIndex: 1,
   },
   backgroundLayer: {
@@ -389,8 +389,8 @@ const styles = StyleSheet.create({
     flex: 1,
     zIndex: 1,
   },
+  // 카드 뒷면의 흰 선 그림을 모은 배경 (선의 밝기는 이미지에 이미 맞춰 둠)
   backgroundImage: {
-    opacity: 0.4,
     position: "absolute",
     width: "100%", // 전체 화면 너비
     height: "100%", // 전체 화면 높이
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   },
   menuText: {
     fontSize: 18,
-    color: "#666666",
+    color: COLORS.textSecondary,
     textAlign: "center",
     marginBottom: 18,
     fontWeight: "bold",
@@ -436,21 +436,21 @@ const styles = StyleSheet.create({
     marginTop: 8,
     width: "80%",
     alignSelf: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#E0E0E0",
+    borderColor: COLORS.border,
     overflow: "hidden",
   },
   suggestionItem: {
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F2F2F2",
+    borderBottomColor: COLORS.border,
   },
   suggestionText: {
     fontSize: 14,
-    color: "#333333",
+    color: COLORS.text,
   },
   label: {
     fontSize: 16,
@@ -459,12 +459,12 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: "#CCCCCC", // 밝은 회색 테두리
+    borderColor: COLORS.borderStrong,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
-    color: "#333333", // 어두운 텍스트
-    backgroundColor: "#FFFFFF", // 흰색 배경
+    color: COLORS.text,
+    backgroundColor: COLORS.surface,
     width: "80%", // 너비를 80%로 제한
     alignSelf: "center", // 중앙 정렬
   },
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
   },
   termsText: {
     fontSize: 12,
-    color: "#666666",
+    color: COLORS.textSecondary,
     textAlign: "center",
     lineHeight: 18,
   },
