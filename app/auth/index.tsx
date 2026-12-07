@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: COLORS.chakraRoot, // 나마스떼 — 빨강 계열
-    height: 52, // 고정 높이 — 텍스트(로딩/나마스떼)에 따라 높이가 안 바뀌게
+    height: 46, // 입력창과 같은 높이로 고정 (로딩 중에도 높이가 안 바뀌게)
     paddingHorizontal: 16,
     borderRadius: 8,
     alignItems: "center",
