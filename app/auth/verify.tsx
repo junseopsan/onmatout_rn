@@ -8,8 +8,11 @@ import {
   Platform,
   ScrollView,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { COLORS } from "../../constants/Colors";
@@ -19,6 +22,13 @@ import { useAuthStore } from "../../stores/authStore";
 import { useRoleStore } from "../../stores/roleStore";
 import { generateNickname } from "../../lib/utils/nicknameGenerator";
 import { FONT } from "../../constants/Typography";
+
+// +821012345678 -> 010 1234 5678 (보이는 용도만)
+function displayPhone(p: string) {
+  const local = p.startsWith("+82") ? `0${p.slice(3)}` : p;
+  const d = local.replace(/[^0-9]/g, "");
+  return d.length === 11 ? `${d.slice(0, 3)} ${d.slice(3, 7)} ${d.slice(7)}` : local;
+}
 
 export default function VerifyScreen() {
   const [code, setCode] = useState("");
@@ -30,6 +40,7 @@ export default function VerifyScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { showSnackbar } = useNotification();
+  const insets = useSafeAreaInsets();
 
   const {
     verifyOTP,
@@ -226,6 +237,7 @@ export default function VerifyScreen() {
   };
 
   return (
+    <View style={{ flex: 1, backgroundColor: COLORS.background }}>
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -262,10 +274,26 @@ export default function VerifyScreen() {
               {email
                 ? `${email} 로 전송된`
                 : phone
-                ? `${phone} 로 전송된`
+                ? `${displayPhone(phone)} 로 전송된`
                 : "전송된"}{" "}
               {"\n"}6자리 인증 코드를 입력해주세요
             </Text>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              style={{ marginBottom: 16 }}
+            >
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontFamily: FONT.sansSemiBold,
+                  color: COLORS.textSecondary,
+                  textDecorationLine: "underline",
+                }}
+              >
+                {phone ? "번호 다시 입력" : "다시 입력"}
+              </Text>
+            </TouchableOpacity>
 
             {/* 타이머 */}
             <Text
@@ -333,5 +361,15 @@ export default function VerifyScreen() {
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+      {/* 번호를 잘못 넣었을 때 로그인 화면으로 돌아가 다시 적는다 (입력한 번호는 남아 있음) */}
+      <TouchableOpacity
+        onPress={() => navigation.goBack()}
+        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        style={{ position: "absolute", top: insets.top + 8, left: 16, padding: 4 }}
+        accessibilityLabel="뒤로"
+      >
+        <Ionicons name="chevron-back" size={26} color={COLORS.text} />
+      </TouchableOpacity>
+    </View>
   );
 }
