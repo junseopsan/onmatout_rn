@@ -4,7 +4,6 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
   Image,
   RefreshControl,
   StyleSheet,
@@ -12,21 +11,31 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Reanimated from "react-native-reanimated";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { FONT, TEXT } from "../../constants/Typography";
 import { worryApi, type WorryPost } from "../../lib/api/worry";
 import { timeAgo } from "../../lib/utils/date";
 import { RootStackParamList } from "../../navigation/types";
-import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
-import { SegmentedControl } from "../ui/SegmentedControl";
+import { FabButton } from "../ui/FabButton";
+import { FilterChip } from "../ui/FilterChip";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 // 함께 나누기: 익명 고민 목록. 모두의 고민 / 내 고민.
-// topInset, bottomInset: 고민 상담소 탭의 머리줄과 탭 바에 가리지 않게 띄우는 값
-export function WorryBoard({ topInset = 0, bottomInset = 0 }: { topInset?: number; bottomInset?: number } = {}) {
+// topInset, bottomInset: 요가톡 탭의 윗부분과 탭 바에 가리지 않게 띄우는 값
+// onScroll: 탭의 윗부분과 탭 바를 스크롤에 맞춰 접는 처리기 (useCollapsingTop)
+export function WorryBoard({
+  topInset = 0,
+  bottomInset = 0,
+  onScroll,
+}: {
+  topInset?: number;
+  bottomInset?: number;
+  onScroll?: React.ComponentProps<typeof Reanimated.FlatList>["onScroll"];
+} = {}) {
   const navigation = useNavigation<Nav>();
   const [scope, setScope] = useState<"all" | "mine">("all");
   const [posts, setPosts] = useState<WorryPost[]>([]);
@@ -59,6 +68,13 @@ export function WorryBoard({ topInset = 0, bottomInset = 0 }: { topInset?: numbe
     }, [load]),
   );
 
+  const pick = (v: "all" | "mine") => {
+    if (v === scope) return;
+    setScope(v);
+    setPosts([]);
+    setLoading(true);
+  };
+
   const loadMore = async () => {
     if (!more || loadingMore || posts.length === 0) return;
     setLoadingMore(true);
@@ -78,12 +94,14 @@ export function WorryBoard({ topInset = 0, bottomInset = 0 }: { topInset?: numbe
 
   return (
     <View style={{ flex: 1 }}>
-      <FlatList
+      <Reanimated.FlatList
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         data={posts}
         keyExtractor={(p) => p.id}
         contentContainerStyle={[
           styles.list,
-          { paddingTop: SPACING.lg + topInset, paddingBottom: 120 + bottomInset },
+          { paddingTop: SPACING.sm + topInset, paddingBottom: 96 + bottomInset },
         ]}
         refreshControl={
           <RefreshControl
@@ -96,20 +114,8 @@ export function WorryBoard({ topInset = 0, bottomInset = 0 }: { topInset?: numbe
         onEndReachedThreshold={0.4}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={styles.intro}>
-              이름 없이 고민을 나누고, 다른 수련자의 고민에 마음을 보태 주세요.
-            </Text>
-            <SegmentedControl
-              options={[
-                { value: "all" as const, label: "모두의 고민" },
-                { value: "mine" as const, label: "내 고민" },
-              ]}
-              value={scope}
-              onChange={(v) => {
-                setScope(v);
-                setLoading(true);
-              }}
-            />
+            <FilterChip label="모두의 고민" active={scope === "all"} onPress={() => pick("all")} />
+            <FilterChip label="내 고민" active={scope === "mine"} onPress={() => pick("mine")} />
           </View>
         }
         ListEmptyComponent={
@@ -119,7 +125,7 @@ export function WorryBoard({ topInset = 0, bottomInset = 0 }: { topInset?: numbe
             <EmptyState
               icon="🌱"
               title={scope === "mine" ? "아직 올린 고민이 없어요" : "아직 올라온 고민이 없어요"}
-              description={"요가하면서 생긴 고민을\n첫 번째로 나눠 보세요."}
+              description={"이름 없이 고민을 나누고,\n다른 수련자의 고민에 마음을 보태 주세요."}
             />
           )
         }
@@ -155,21 +161,18 @@ export function WorryBoard({ topInset = 0, bottomInset = 0 }: { topInset?: numbe
           </TouchableOpacity>
         )}
       />
-      <View style={[styles.writeWrap, { bottom: SPACING.xl + bottomInset }]}>
-        <Button
-          title="고민 나누기"
-          onPress={() => navigation.navigate("WorryWrite")}
-          prefix={<Ionicons name="create-outline" size={16} color={COLORS.white} />}
-        />
-      </View>
+      <FabButton
+        label="고민 나누기"
+        onPress={() => navigation.navigate("WorryWrite")}
+        style={{ position: "absolute", right: SPACING.lg, bottom: SPACING.lg + bottomInset }}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { padding: SPACING.lg, paddingBottom: 120, flexGrow: 1 },
-  header: { gap: SPACING.md, marginBottom: SPACING.md },
-  intro: { ...TEXT.caption, color: COLORS.textSecondary },
+  list: { paddingHorizontal: SPACING.lg, flexGrow: 1 },
+  header: { flexDirection: "row", gap: 8, marginBottom: SPACING.md },
   card: {
     backgroundColor: COLORS.surface,
     borderRadius: RADIUS.md,
@@ -188,11 +191,5 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: COLORS.accent,
     marginRight: SPACING.sm,
-  },
-  writeWrap: {
-    position: "absolute",
-    left: SPACING.lg,
-    right: SPACING.lg,
-    bottom: SPACING.xl,
   },
 });

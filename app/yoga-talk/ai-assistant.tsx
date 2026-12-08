@@ -31,7 +31,6 @@ import { RootStackParamList } from "../../navigation/types";
 import { shortDate } from "../../lib/utils/date";
 import { SendPracticeSummarySheet } from "../../components/record/SendPracticeSummarySheet";
 import { useStudentStudios } from "../../hooks/useStudentStudios";
-import { Button } from "../../components/ui/Button";
 import { RevealText } from "../../components/ui/RevealText";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -39,7 +38,7 @@ type R = RouteProp<RootStackParamList, "YogaAiAssistant">;
 
 // 요가 고민 상담소: 첫 화면에 보이는 고민 예시. 누르면 그 고민으로 바로 상담을 시작한다.
 const WORRIES: string[] = [
-  "몸이 뻣뻣해서 수업을 따라가기 힘들어요",
+  "몸이 뻣뻣해서 동작을 따라가기 힘들어요",
   "꾸준히 하기가 어려워요",
   "수련이 지루해졌어요",
   "허리나 무릎이 불편한데 계속해도 될까요",
@@ -348,7 +347,20 @@ export function AiCounsel({
       style={[styles.safe, embedded && { paddingTop: topInset }]}
       edges={embedded ? [] : ["top"]}
     >
-      {embedded ? (
+      {embedded && turns.length === 0 ? (
+        // 대화 전에는 줄을 따로 두지 않고, 지난 대화 버튼만 오른쪽 위에 겹쳐 둔다
+        <TouchableOpacity
+          onPress={() => {
+            refreshSessions();
+            setSessionSheetOpen(true);
+          }}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          style={[styles.sidebarBtn, styles.sidebarFloat, { top: topInset }]}
+          accessibilityLabel="지난 대화"
+        >
+          <MaterialCommunityIcons name="dock-left" size={22} color={COLORS.text} />
+        </TouchableOpacity>
+      ) : embedded ? (
         <View style={styles.embeddedBar}>
           {turns.length > 0 ? (
             <TouchableOpacity
@@ -414,7 +426,7 @@ export function AiCounsel({
           showsVerticalScrollIndicator={false}
         >
           {turns.length === 0 && !historyLoading ? (
-            <View style={styles.intro}>
+            <View style={[styles.intro, embedded && { paddingVertical: SPACING.md }]}>
               <View style={styles.introIcon}>
                 <OmIcon size={52} color={COLORS.white} />
               </View>
@@ -445,13 +457,15 @@ export function AiCounsel({
                 ))}
               </View>
               {memberships.length > 0 ? (
-                <Button
-                  title="최근 수련 요약을 선생님께 보내기"
-                  variant="secondary"
+                <TouchableOpacity
                   onPress={() => setSummaryOpen(true)}
-                  prefix={<Ionicons name="paper-plane-outline" size={16} color={COLORS.text} />}
-                  style={{ alignSelf: "stretch", marginTop: SPACING.md }}
-                />
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  style={styles.summaryLink}
+                >
+                  <Ionicons name="paper-plane-outline" size={14} color={COLORS.textSecondary} />
+                  <Text style={styles.summaryLinkText}>최근 수련 요약을 선생님께 보내기</Text>
+                  <Ionicons name="chevron-forward" size={12} color={COLORS.textSecondary} />
+                </TouchableOpacity>
               ) : null}
               <View style={styles.disclaimerRow}>
                 <Ionicons
@@ -868,6 +882,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  sidebarFloat: { position: "absolute", right: SPACING.lg, zIndex: 5 },
+  summaryLink: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: SPACING.md },
+  summaryLinkText: { ...TEXT.captionMed, color: COLORS.textSecondary },
   sidebarBtn: {
     width: 36,
     height: 36,

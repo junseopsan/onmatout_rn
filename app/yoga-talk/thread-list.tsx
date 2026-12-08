@@ -28,7 +28,7 @@ import { CollapsingTop } from "../../components/ui/CollapsingTop";
 import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import { Avatar } from "../../components/ui/Avatar";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { PageHeader } from "../../components/ui/PageHeader";
+import { FilterChip } from "../../components/ui/FilterChip";
 import { RenameDialog } from "../../components/ui/RenameDialog";
 import { SearchBar } from "../../components/ui/SearchBar";
 import { Sheet } from "../../components/ui/Sheet";
@@ -631,7 +631,28 @@ export default function YogaTalkThreadListScreen() {
           />
         ))}
       </ScrollView>
+      {headerActions}
     </View>
+  );
+
+  // 윗부분: 세 칸 고르기, 대화 칸에서는 그 아래 한 줄(필터 칩 + 오른쪽 아이콘). 로딩 화면도 같은 것을 쓴다.
+  const topBar = (
+    <>
+      <SegmentedControl
+        options={[
+          { value: "share" as const, label: "함께 나누기" },
+          { value: "ai" as const, label: "AI 상담" },
+          { value: "talk" as const, label: "대화", badge: totalUnread },
+        ]}
+        value={section}
+        onChange={(v) => {
+          setPicked(v);
+          setTabBarCollapsed(false);
+        }}
+        style={{ marginHorizontal: SPACING.lg, marginTop: SPACING.sm, marginBottom: SPACING.sm }}
+      />
+      {section === "talk" ? filterBar : null}
+    </>
   );
 
   // 그룹방 / 1:1 통합 — 최신 활동순 한 목록
@@ -805,12 +826,12 @@ export default function YogaTalkThreadListScreen() {
     );
   };
 
-  if (!initialLoaded) {
+  // 대화 목록을 아직 못 읽었어도 함께 나누기, AI 상담 칸은 바로 보인다
+  if (!initialLoaded && section === "talk") {
     return (
       <View style={styles.safe}>
         <CollapsingTop collapsing={collapsing}>
-          <PageHeader eyebrowSlot={<RoleBadge isTeacher={isTeacher} />} trailingSlot={headerActions} />
-          {filterBar}
+          {topBar}
         </CollapsingTop>
         <LoadingDots style={{ marginTop: collapsing.topH + 80 }} />
       </View>
@@ -823,31 +844,11 @@ export default function YogaTalkThreadListScreen() {
     <View style={styles.safe}>
       {/* 헤더와 필터 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-        <SegmentedControl
-          options={[
-            { value: "share" as const, label: "함께 나누기" },
-            { value: "ai" as const, label: "AI 상담" },
-            { value: "talk" as const, label: "대화" },
-          ]}
-          value={section}
-          onChange={(v) => {
-            setPicked(v);
-            setTabBarCollapsed(false);
-          }}
-          style={{ marginHorizontal: SPACING.lg, marginTop: SPACING.sm, marginBottom: SPACING.sm }}
-        />
-        {/* 제목은 탭 이름과 겹쳐서 뺐다. 세 칸 고르기가 맨 위, 요가톡 칸에서만 그 아래에 역할 배지와 아이콘 */}
-        {section === "talk" ? (
-          <View style={styles.talkBar}>
-            <RoleBadge isTeacher={isTeacher} />
-            {headerActions}
-          </View>
-        ) : null}
-        {section === "talk" ? filterBar : null}
+        {topBar}
       </CollapsingTop>
 
       {section === "share" ? (
-        <WorryBoard topInset={collapsing.topH} bottomInset={TAB_BAR_HEIGHT} />
+        <WorryBoard topInset={collapsing.topH} bottomInset={TAB_BAR_HEIGHT} onScroll={collapsing.onScroll} />
       ) : null}
       {section === "ai" ? (
         <AiCounsel embedded topInset={collapsing.topH} bottomInset={TAB_BAR_HEIGHT} />
@@ -1121,47 +1122,6 @@ export default function YogaTalkThreadListScreen() {
   );
 }
 
-function FilterChip({
-  label,
-  active,
-  badge,
-  onPress,
-  onLongPress,
-}: {
-  label: string;
-  active: boolean;
-  badge?: number;
-  onPress: () => void;
-  onLongPress?: () => void;
-}) {
-  return (
-    <TouchableOpacity
-      style={[styles.chip, active && styles.chipActive]}
-      onPress={onPress}
-      onLongPress={onLongPress}
-      activeOpacity={0.8}
-    >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>
-        {label}
-      </Text>
-      {badge ? (
-        <View style={styles.chipBadge}>
-          <Text style={styles.chipBadgeText}>{badge > 99 ? "99+" : badge}</Text>
-        </View>
-      ) : null}
-    </TouchableOpacity>
-  );
-}
-
-// 요가톡 칸 제목 위: 지금 내가 선생님으로 보는지 수련생으로 보는지만 알려 준다.
-function RoleBadge({ isTeacher }: { isTeacher: boolean }) {
-  return (
-    <View style={styles.roleBadge}>
-      <Text style={styles.roleBadgeText}>{isTeacher ? "선생님" : "수련생"}</Text>
-    </View>
-  );
-}
-
 function NewMessageBtn({ onPress }: { onPress: () => void }) {
   return (
     <TouchableOpacity
@@ -1374,22 +1334,6 @@ function NewMessageSheet({
 }
 
 const styles = StyleSheet.create({
-  talkBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: SPACING.gutter,
-    paddingBottom: SPACING.sm,
-  },
-  roleBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surfaceDark,
-  },
-  roleBadgeText: { color: COLORS.textSecondary, fontSize: 11, fontFamily: FONT.sansBold, letterSpacing: 0.3 },
   safe: { flex: 1, backgroundColor: COLORS.background },
   list: {
     paddingHorizontal: SPACING.gutter,
@@ -1449,30 +1393,6 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: SPACING.gutter,
   },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 10,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  chipActive: { backgroundColor: COLORS.text, borderColor: COLORS.text },
-  chipText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansBold },
-  chipTextActive: { color: COLORS.background },
-  chipBadge: {
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 5,
-    backgroundColor: COLORS.error,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chipBadgeText: { color: COLORS.white, fontSize: 10, fontFamily: FONT.sansBold },
   unreadText: { fontFamily: FONT.sansBold},
   pickerScroll: { maxHeight: 320 },
   folderCount: {

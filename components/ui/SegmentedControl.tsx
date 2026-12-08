@@ -7,6 +7,8 @@ import { FONT } from "../../constants/Typography";
 export interface SegmentOption<T extends string> {
   value: T;
   label: string;
+  // 0보다 크면 글자 옆에 작은 빨간 점 (예: 안 읽은 대화가 있음)
+  badge?: number;
 }
 
 // 두 개 이상의 옵션을 한 줄 토글로 전환하는 공용 세그먼트 컨트롤.
@@ -35,6 +37,7 @@ export function SegmentedControl<T extends string>({
             <Text style={[styles.label, active && styles.labelActive]}>
               {opt.label}
             </Text>
+            {opt.badge && opt.badge > 0 ? <View style={styles.dot} /> : null}
           </TouchableOpacity>
         );
       })}
@@ -52,6 +55,8 @@ const styles = StyleSheet.create({
   },
   segment: {
     flex: 1,
+    flexDirection: "row",
+    gap: 5,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 8,
@@ -65,6 +70,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT.sansBold,
     color: COLORS.textSecondary,
   },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.error },
   labelActive: {
     color: COLORS.background,
   },
