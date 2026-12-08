@@ -91,6 +91,14 @@ const COACH_SYSTEM_PROMPT = `당신은 ONMATOUT 의 "요가 고민 상담소" �
 - 마크다운(**굵게**, # 제목)을 쓰지 말고 일반 글로만 쓰세요.
 - 본문에 [출처: ...] 같은 인용 표기를 넣지 마세요.`;
 
+// 함께 나누기(익명 고민 게시판)의 글에 다는 AI 댓글. 다른 사람도 보는 공개 댓글이라 개인 수련 기록은 쓰지 않는다.
+const WORRY_ANSWER_PROMPT = `당신은 ONMATOUT "요가 고민 상담소"의 AI 상담 선생님입니다. 익명 게시판에 올라온 요가 고민에 첫 댓글을 남깁니다. 다른 사용자도 읽는 공개 댓글입니다.
+- 먼저 고민을 한 문장으로 받아 주세요. 과장된 공감이나 칭찬은 하지 마세요.
+- 오늘이나 이번 주에 해 볼 수 있는 작은 제안 한두 가지를 구체적으로 주세요.
+- 통증, 부상, 임신, 만성질환, 수술 이야기면 진단하지 말고, 무리하지 말고 선생님이나 의료진과 상의하라고 분명히 말하세요.
+- 글쓴이를 특정하거나 개인 정보를 묻지 마세요.
+- 3~5문장, 이모지와 마크다운 없이 일반 글로만 쓰세요.`;
+
 const RECORD_COMMENT_PROMPT = `당신은 ONMATOUT 의 수련 코치입니다. 사용자가 방금 남긴 수련 기록(TODAY)과 그 전 기록(BEFORE)을 보고 한국어로 두 문장 이내의 짧은 한마디를 남기세요.
 - 첫 문장: 오늘 기록에서 눈에 띄는 점을 구체적으로 짚어 주세요. 이전 기록과 이어지는 흐름이 있으면 그것을 말하세요.
 - 둘째 문장: 다음 수련에서 해 볼 만한 작은 제안 하나.
@@ -408,6 +416,48 @@ Deno.serve(async (req) => {
         .update({ ai_comment: comment.trim(), ai_comment_at: new Date().toISOString() })
         .eq("id", recordId);
       return json({ comment: comment.trim(), model: usedModel });
+    }
+
+    // 함께 나누기: 글쓴이가 요청하면 AI 가 첫 댓글을 한 번 단다
+    if (body?.mode === "worry_answer") {
+      const postId = (body?.post_id ?? "").toString();
+      if (!postId) return json({ error: "post_id required" }, 400);
+      const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      // 한 번만: 요청 시각을 먼저 찍어 두 번 눌러도 하나만 만들어지게 한다
+      const { data: post } = await admin
+        .from("worry_posts")
+        .update({ ai_requested_at: new Date().toISOString() })
+        .eq("id", postId)
+        .eq("user_id", userId)
+        .eq("is_hidden", false)
+        .is("ai_requested_at", null)
+        .select("id, body")
+        .maybeSingle();
+      if (!post) return json({ error: "already requested or not found" }, 409);
+      try {
+        const { text: raw, model: usedModel } = await coachChat(
+          [
+            { role: "system", content: WORRY_ANSWER_PROMPT },
+            { role: "user", content: post.body as string },
+          ],
+          COACH_MAX_TOKENS,
+        );
+        const answer = plain(raw).slice(0, 1000);
+        const { data: c, error: cErr } = await admin
+          .from("worry_comments")
+          .insert({ post_id: postId, user_id: null, body: answer, author_kind: "ai" })
+          .select("id")
+          .single();
+        if (cErr) throw new Error(cErr.message);
+        await admin.rpc("worry_bump_comment_count", { p_post_id: postId });
+        return json({ comment_id: c.id, model: usedModel });
+      } catch (e) {
+        // 실패하면 다시 요청할 수 있게 되돌린다
+        await admin.from("worry_posts").update({ ai_requested_at: null }).eq("id", postId);
+        throw e;
+      }
     }
 
     const coach = body?.coach === true;

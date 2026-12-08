@@ -33,6 +33,8 @@ import { SendPracticeSummarySheet } from "../../components/record/SendPracticeSu
 import { useStudentStudios } from "../../hooks/useStudentStudios";
 import { Button } from "../../components/ui/Button";
 import { RevealText } from "../../components/ui/RevealText";
+import { SegmentedControl } from "../../components/ui/SegmentedControl";
+import { WorryBoard } from "../../components/worry/WorryBoard";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "YogaAiAssistant">;
@@ -120,6 +122,8 @@ export default function YogaTalkAiAssistantScreen() {
   const { memberships } = useStudentStudios();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const initialQuestion = route.params?.initialQuestion;
+  // AI 상담(나만 보는 대화) / 함께 나누기(익명 고민 게시판)
+  const [tab, setTab] = useState<"ai" | "share">(route.params?.tab ?? "ai");
   // 진입할 때마다 섞인 고민 예시 4개
   const suggestions = useMemo(
     () => pickSuggestions(isTeacher),
@@ -341,7 +345,7 @@ export default function YogaTalkAiAssistantScreen() {
         serif={false}
         eyebrow="Beta"
         trailingSlot={
-          <TouchableOpacity
+          tab !== "ai" ? undefined : <TouchableOpacity
             onPress={() => {
               refreshSessions();
               setSessionSheetOpen(true);
@@ -358,6 +362,19 @@ export default function YogaTalkAiAssistantScreen() {
         }
       />
 
+      <SegmentedControl
+        options={[
+          { value: "ai" as const, label: "AI 상담" },
+          { value: "share" as const, label: "함께 나누기" },
+        ]}
+        value={tab}
+        onChange={(v) => setTab(v)}
+        style={{ marginHorizontal: SPACING.lg, marginBottom: SPACING.sm }}
+      />
+
+      {tab === "share" ? <WorryBoard /> : null}
+
+      {tab === "ai" ? (
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
@@ -562,6 +579,7 @@ export default function YogaTalkAiAssistantScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+      ) : null}
 
       <SideSheet
         visible={sessionSheetOpen}

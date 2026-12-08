@@ -31,7 +31,9 @@ export type RootStackParamList = {
   ChatRoomEdit: { roomId: string };
   ChatGroupCreate: { studioId: string };
   KbReview: undefined;
-  YogaAiAssistant: { initialQuestion?: string } | undefined;
+  YogaAiAssistant: { initialQuestion?: string; tab?: "ai" | "share" } | undefined;
+  WorryWrite: undefined;
+  WorryPost: { postId: string };
   StudentRoutineList: undefined;
   StudentRoutineDetail: { routineId: string };
   Asanas: undefined;

@@ -330,6 +330,16 @@ export default function AppNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name="WorryPost"
+        component={pageList.find((p) => p.name === "WorryPost")?.component!}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="WorryWrite"
+        component={pageList.find((p) => p.name === "WorryWrite")?.component!}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name="TeacherMemberEdit"
         component={
           pageList.find((p) => p.name === "TeacherMemberEdit")?.component!
