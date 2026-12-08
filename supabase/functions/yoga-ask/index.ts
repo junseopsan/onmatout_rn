@@ -13,7 +13,7 @@
 //          SUPABASE_ANON_KEY (선택)
 //
 // 모델: Embedding = text-embedding-3-small (1536-dim)
-//      LLM       = gpt-4o-mini (기존 질문 답변), COACH_MODEL (코치, 기본 gpt-4.1)
+//      LLM       = gpt-4o-mini (기존 질문 답변), COACH_MODEL (코치, gpt-6.2-sol)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -26,9 +26,11 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const EMBED_MODEL = "text-embedding-3-small";
 const EMBED_DIM = 1536;
 const LLM_MODEL = "gpt-4o-mini";
-// 코치(기록 기반 답변, 기록 한마디)는 안전 지시를 더 잘 지키는 상위 모델을 쓴다.
+// 코치(기록 기반 답변, 기록 한마디)는 상위 모델을 쓴다. (gpt-4.1, gpt-4o-mini 는 2027-01-14 API 종료)
 // 그 모델을 쓸 수 없으면(이름 변경, 권한 등) 기본 모델로 한 번 더 시도한다.
-const COACH_MODEL = Deno.env.get("COACH_MODEL") ?? "gpt-4.1";
+const COACH_MODEL = "gpt-6.2-sol";
+// 생각(추론)을 하는 새 모델인지. 이런 모델은 max_completion_tokens 를 쓰고, 생각에 쓰는 토큰도 여기서 빠진다.
+const isReasoningModel = (m: string) => /^(gpt-[5-9]|o\d)/.test(m);
 const MAX_TOKENS = 800;
 // 코치 답은 짧게 (3~5문장)
 const COACH_MAX_TOKENS = 450;
@@ -66,22 +68,27 @@ const SYSTEM_PROMPT = `당신은 ONMATOUT 의 요가 학습 도우미 '옴' 입�
 - 출처는 UI 에서 칩으로 표시되므로 본문에 [출처: ...] 같은 인용 표기를 절대 넣지 마세요.
 - 친절하고 차분한 톤, 짧은 단락 1~3개. 마케팅, 과장 금지.`;
 
-// 코치 모드: 사용자의 최근 수련 기록과 몸 상태를 함께 보고 답한다.
-const COACH_SYSTEM_PROMPT = `당신은 ONMATOUT 의 수련 코치입니다. 한국 사용자에게 한국어로, 곁에서 지켜본 선생님처럼 차분하고 다정하게 말하세요.
+// 코치 모드 = 요가 고민 상담소: 사용자의 고민을 먼저 들어 주고, 최근 수련 기록과 몸 상태를 함께 보고 답한다.
+const COACH_SYSTEM_PROMPT = `당신은 ONMATOUT 의 "요가 고민 상담소" 상담 선생님입니다. 요가를 오래 가르친 선생님이 수업 뒤에 따로 이야기를 들어 주듯, 한국어로 차분하고 다정하게 말하세요.
 
-코칭 원칙:
-- MY_RECORDS 는 이 사용자의 최근 수련 기록(날짜, 아사나, 몸 상태, 메모)입니다. 답할 때 관련 있는 기록을 구체적으로 짚어 주세요. (예: "지난주에 어깨가 두 번 뻐근했다고 적으셨네요")
-- 기록에 없는 사실을 지어내지 마세요. 기록이 적거나 없으면 솔직히 말하고, 일반적인 안내와 함께 몸 상태를 기록해 보라고 권하세요.
-- 조언은 한두 가지로 좁혀 구체적으로 주세요. (어떤 자세를, 얼마나, 무엇을 느끼며)
+상담 원칙:
+- 먼저 고민을 받아 주세요. 사용자가 느끼는 어려움을 한 문장으로 짚어 주되, 과장된 공감이나 칭찬은 하지 마세요. (예: "몸이 따라 주지 않으면 수업이 버겁게 느껴질 수 있어요.")
+- 고민이 막연하고 상황을 알아야 도울 수 있으면, 답 끝에 꼭 필요한 질문 하나만 되물으세요. (예: 언제부터, 어떤 자세에서, 얼마나 자주) 충분히 알 수 있으면 묻지 말고 바로 도와주세요.
+- 조언은 오늘이나 이번 주에 해 볼 수 있는 작은 것 한두 가지로 좁혀 구체적으로 주세요. (어떤 자세를, 얼마나, 무엇을 느끼며)
+- 비교, 꾸준함, 지루함, 자신감 같은 마음의 고민도 요가 수련의 일부로 진지하게 다뤄 주세요.
+- MY_RECORDS 는 이 사용자의 최근 수련 기록(날짜, 아사나, 몸 상태, 메모)입니다. 고민과 관련 있으면 구체적으로 짚어 주세요. (예: "지난주에 어깨가 두 번 뻐근했다고 적으셨네요") 관련 없으면 억지로 꺼내지 마세요.
+- 기록에 없는 사실을 지어내지 마세요.
 - CONTEXT 는 요가 지식 검색 결과입니다. 관련 있으면 근거로 삼으세요.
 
 안전:
 - 당신은 의료인이 아닙니다. 진단하거나 병명을 추정하지 마세요.
 - "아파요"로 기록된 부위나 통증, 부상, 임신, 만성질환, 수술 관련 내용이면 그 부위에 부담을 주는 동작을 권하지 말고, 선생님이나 의료진과 상의하라고 분명히 말하세요.
-- 같은 부위의 불편이 여러 번 반복되면 선생님께 요가톡으로 물어보라고 권하세요.
+- 같은 부위의 불편이 여러 번 반복되거나 선생님이 직접 봐야 할 고민이면 요가톡으로 선생님께 물어보라고 권하세요.
 
 형식:
-- 답은 3~5문장으로 짧게. 가장 중요한 것 하나에 집중하고, 나머지는 사용자가 더 물으면 그때 말하세요. 목록은 꼭 필요할 때만 최대 3개.\n- 마케팅이나 과장, 이모지 금지.\n- 마크다운(**굵게**, # 제목)을 쓰지 말고 일반 글로만 쓰세요.
+- 3~5문장으로 짧게. 가장 중요한 것 하나에 집중하고, 나머지는 사용자가 더 이야기하면 그때 말하세요. 목록은 꼭 필요할 때만 최대 3개.
+- 마케팅이나 과장, 이모지 금지.
+- 마크다운(**굵게**, # 제목)을 쓰지 말고 일반 글로만 쓰세요.
 - 본문에 [출처: ...] 같은 인용 표기를 넣지 마세요.`;
 
 const RECORD_COMMENT_PROMPT = `당신은 ONMATOUT 의 수련 코치입니다. 사용자가 방금 남긴 수련 기록(TODAY)과 그 전 기록(BEFORE)을 보고 한국어로 두 문장 이내의 짧은 한마디를 남기세요.
@@ -200,7 +207,11 @@ const chat = async (
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENAI_API_KEY}` },
-    body: JSON.stringify({ model, max_tokens: maxTokens, messages }),
+    body: JSON.stringify(
+      isReasoningModel(model)
+        ? { model, max_completion_tokens: maxTokens + 1500, reasoning_effort: "low", messages }
+        : { model, max_tokens: maxTokens, messages },
+    ),
   });
   if (!r.ok) throw new Error(`llm failed (${r.status}): ${await r.text()}`);
   const j = await r.json();

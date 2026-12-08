@@ -237,7 +237,7 @@ export default function ProfileScreen() {
             activeOpacity={0.85}
           >
             <Ionicons name="sparkles-outline" size={13} color={COLORS.accent} />
-            <Text style={styles.igActionText}>AI 상담</Text>
+            <Text style={styles.igActionText}>고민 상담소</Text>
           </TouchableOpacity>
         </View>
 

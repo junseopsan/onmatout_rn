@@ -37,93 +37,30 @@ import { RevealText } from "../../components/ui/RevealText";
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "YogaAiAssistant">;
 
-// 추천 질문 풀 — 테마 다양성 + 시간대(time) / 선생님 전용(role) 가중
-type Suggestion = {
-  q: string;
-  theme: "me" | "align" | "breath" | "safety" | "sequence" | "calm" | "teach";
-  time?: "morning" | "evening";
-  role?: "teacher";
-};
-
-// 내 기록을 보고 답하는 질문. 추천 질문의 앞 두 개는 항상 여기서 나온다.
-const COACH_QUESTIONS: string[] = [
-  "최근 내 수련을 보고 한마디 해 주세요",
-  "요즘 자주 불편했던 부위를 위한 수련을 추천해 주세요",
-  "내 기록을 보고 이번 주 수련을 제안해 주세요",
-  "최근에 덜 수련한 부분이 있다면 알려 주세요",
-  "오늘 컨디션에 맞는 가벼운 수련을 알려 주세요",
+// 요가 고민 상담소: 첫 화면에 보이는 고민 예시. 누르면 그 고민으로 바로 상담을 시작한다.
+const WORRIES: string[] = [
+  "몸이 뻣뻣해서 수업을 따라가기 힘들어요",
+  "꾸준히 하기가 어려워요",
+  "수련이 지루해졌어요",
+  "허리나 무릎이 불편한데 계속해도 될까요",
+  "선생님께 묻기 민망한 질문이 있어요",
+  "다른 사람과 비교하게 돼요",
+  "호흡을 어떻게 해야 할지 모르겠어요",
+  "요즘 수련해도 마음이 편하지 않아요",
+  "최근 내 수련 기록을 보고 이야기해 주세요",
 ];
 
-const SUGGESTION_POOL: Suggestion[] = [
-  // 정렬
-  { q: "다운독 자세 정렬 팁이 궁금해요", theme: "align" },
-  { q: "전사 자세에서 무릎 정렬은 어떻게 하나요?", theme: "align" },
-  { q: "어깨서기를 안전하게 하는 법", theme: "align" },
-  { q: "거북목 완화에 좋은 자세 알려줘", theme: "align" },
-  // 호흡
-  { q: "초보자에게 좋은 호흡법은?", theme: "breath" },
-  { q: "우짜이 호흡은 어떻게 하나요?", theme: "breath" },
-  { q: "긴장될 때 진정되는 호흡법", theme: "breath", time: "evening" },
-  // 통증/안전
-  { q: "허리 통증이 있을 때 피해야 할 자세는?", theme: "safety" },
-  { q: "손목이 아플 때 대체 동작이 있을까요?", theme: "safety" },
-  { q: "무릎이 약한데 할 수 있는 자세 추천", theme: "safety" },
-  // 시퀀스
-  { q: "30분 모닝 시퀀스 추천", theme: "sequence", time: "morning" },
-  { q: "활력을 주는 아침 플로우 알려줘", theme: "sequence", time: "morning" },
-  { q: "자기 전 이완 시퀀스 추천", theme: "sequence", time: "evening" },
-  { q: "하루를 마무리하는 스트레칭", theme: "sequence", time: "evening" },
-  { q: "굳은 햄스트링을 푸는 시퀀스", theme: "sequence" },
-  // 이완/명상
-  { q: "수면에 도움되는 호흡과 자세", theme: "calm", time: "evening" },
-  { q: "5분 짧은 명상 가이드", theme: "calm" },
-  { q: "집중이 안 될 때 도움되는 명상", theme: "calm" },
-  // 선생님 전용
-  { q: "초급반 60분 시퀀스 설계 팁", theme: "teach", role: "teacher" },
-  { q: "다운독 정렬을 쉽게 설명하는 큐잉", theme: "teach", role: "teacher" },
-  { q: "부상 있는 수련생에게 줄 대체 동작", theme: "teach", role: "teacher" },
-  {
-    q: "수업 분위기를 차분하게 만드는 법",
-    theme: "teach",
-    role: "teacher",
-    time: "evening",
-  },
-  { q: "수련생에게 좋은 호흡 안내 표현", theme: "teach", role: "teacher" },
+const TEACHER_WORRIES: string[] = [
+  "수련생이 자꾸 같은 자세에서 막혀요",
+  "부상이 있는 수련생을 어떻게 안내할까요",
+  "수업 분위기가 가라앉을 때가 있어요",
 ];
 
-// 역할 필터 + 시간대 가중 + 셔플 → 테마가 겹치지 않게 4개
-function pickSuggestions(isTeacher: boolean, hour: number): string[] {
-  const mine = [...COACH_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 2);
-  return [...mine, ...pickGeneral(isTeacher, hour).slice(0, 2)];
-}
-
-function pickGeneral(isTeacher: boolean, hour: number): string[] {
-  const slot: "morning" | "evening" | null =
-    hour < 11 ? "morning" : hour >= 18 ? "evening" : null;
-  const scored = SUGGESTION_POOL.filter((p) =>
-    p.role === "teacher" ? isTeacher : true,
-  )
-    .map((p) => ({
-      p,
-      score: (slot && p.time === slot ? 1 : 0) + Math.random(),
-    }))
-    .sort((a, b) => b.score - a.score);
-
-  const picked: Suggestion[] = [];
-  const themes = new Set<string>();
-  // 1차: 테마 중복 없이
-  for (const { p } of scored) {
-    if (picked.length >= 4) break;
-    if (themes.has(p.theme)) continue;
-    picked.push(p);
-    themes.add(p.theme);
-  }
-  // 2차: 모자라면 채우기
-  for (const { p } of scored) {
-    if (picked.length >= 4) break;
-    if (!picked.includes(p)) picked.push(p);
-  }
-  return picked.map((p) => p.q);
+// 진입할 때마다 섞어서 4개 (선생님이면 선생님 고민 하나를 섞는다)
+function pickSuggestions(isTeacher: boolean): string[] {
+  const shuffle = (a: string[]) => [...a].sort(() => Math.random() - 0.5);
+  if (!isTeacher) return shuffle(WORRIES).slice(0, 4);
+  return [...shuffle(WORRIES).slice(0, 3), shuffle(TEACHER_WORRIES)[0]];
 }
 
 type Turn = {
@@ -183,9 +120,9 @@ export default function YogaTalkAiAssistantScreen() {
   const { memberships } = useStudentStudios();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const initialQuestion = route.params?.initialQuestion;
-  // 진입할 때마다 시간대/역할 기반으로 셔플된 추천 질문 4개
+  // 진입할 때마다 섞인 고민 예시 4개
   const suggestions = useMemo(
-    () => pickSuggestions(isTeacher, new Date().getHours()),
+    () => pickSuggestions(isTeacher),
     [isTeacher],
   );
   const [input, setInput] = useState("");
@@ -400,7 +337,7 @@ export default function YogaTalkAiAssistantScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <DetailHeader
         onBack={() => navigation.goBack()}
-        title="AI 상담"
+        title="요가 고민 상담소"
         serif={false}
         eyebrow="Beta"
         trailingSlot={
@@ -436,8 +373,8 @@ export default function YogaTalkAiAssistantScreen() {
                 <OmIcon size={52} color={COLORS.white} />
               </View>
               <Text style={styles.introText}>
-                내가 쓴 수련 기록을 보고 답해 드려요.{"\n"}
-                기록이 쌓일수록 더 맞는 이야기를 들을 수 있어요.
+                요가하면서 생긴 고민을 편하게 털어놓으세요.{"\n"}
+                내 수련 기록도 함께 보고 이야기해 드려요.
               </Text>
               <View style={styles.suggestionList}>
                 {suggestions.map((q) => (
@@ -448,7 +385,7 @@ export default function YogaTalkAiAssistantScreen() {
                     activeOpacity={0.7}
                   >
                     <IconBadge
-                      name="bulb-outline"
+                      name="chatbubble-ellipses-outline"
                       size={28}
                       color={COLORS.accent}
                     />
@@ -601,7 +538,7 @@ export default function YogaTalkAiAssistantScreen() {
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder="내 수련에 대해 물어보세요"
+            placeholder="요즘 요가 고민을 적어 보세요"
             placeholderTextColor={COLORS.textMuted}
             style={styles.input}
             multiline

@@ -841,6 +841,29 @@ export default function YogaTalkThreadListScreen() {
         data={visibleItems}
         keyExtractor={(it) => `${it.kind}:${it.id}`}
         ItemSeparatorComponent={() => <View style={styles.divider} />}
+        ListHeaderComponent={
+          filter.kind === "all" ? (
+            // 요가 고민 상담소 (AI). 선생님 대화와 나란히 두어 언제든 고민을 털어놓게 한다.
+            <TouchableOpacity
+              style={styles.row}
+              onPress={() => navigation.navigate("YogaAiAssistant")}
+              activeOpacity={0.7}
+            >
+              <View style={styles.roomAvatar}>
+                <Ionicons name="sparkles" size={20} color={COLORS.accent} />
+              </View>
+              <View style={styles.rowMain}>
+                <Text style={styles.rowName} numberOfLines={1}>
+                  요가 고민 상담소
+                </Text>
+                <Text style={styles.rowSub} numberOfLines={1}>
+                  AI에게 요가 고민을 편하게 털어놓아 보세요
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={COLORS.textMuted} />
+            </TouchableOpacity>
+          ) : null
+        }
         ListEmptyComponent={
           filter.kind === "unread" ? (
             <EmptyState
