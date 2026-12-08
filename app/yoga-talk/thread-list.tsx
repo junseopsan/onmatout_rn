@@ -51,7 +51,6 @@ import { yogaTalkApi, type ThreadSummary } from "../../lib/api/yogaTalk";
 import { supabase } from "../../lib/supabase";
 import { RootStackParamList } from "../../navigation/types";
 import { timeAgo } from "../../lib/utils/date";
-import { StudioSwitcher } from "../../components/teacher/StudioSwitcher";
 import { LoadingDots } from "../../components/ui/LoadingDots";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { WorryBoard } from "../../components/worry/WorryBoard";
@@ -88,16 +87,6 @@ export default function YogaTalkThreadListScreen() {
 
   const headerActions = (
     <View style={styles.headerActions}>
-      {isTeacher ? (
-        <TouchableOpacity
-          onPress={() => navigation.navigate("TeacherStudioHome")}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          style={styles.newBtn}
-          accessibilityLabel="수련생 관리"
-        >
-          <Ionicons name="people-outline" size={22} color={COLORS.text} />
-        </TouchableOpacity>
-      ) : null}
       {isTeacher && activeStudio ? (
         <TouchableOpacity
           onPress={() =>
@@ -820,7 +809,7 @@ export default function YogaTalkThreadListScreen() {
     return (
       <View style={styles.safe}>
         <CollapsingTop collapsing={collapsing}>
-          <PageHeader eyebrowSlot={isTeacher ? <StudioSwitcher /> : undefined} trailingSlot={headerActions} />
+          <PageHeader title="고민 상담소" eyebrowSlot={<RoleBadge isTeacher={isTeacher} />} trailingSlot={headerActions} />
           {filterBar}
         </CollapsingTop>
         <LoadingDots style={{ marginTop: collapsing.topH + 80 }} />
@@ -836,7 +825,7 @@ export default function YogaTalkThreadListScreen() {
       <CollapsingTop collapsing={collapsing}>
         <PageHeader
           title="고민 상담소"
-          eyebrowSlot={isTeacher && section === "talk" ? <StudioSwitcher /> : undefined}
+          eyebrowSlot={section === "talk" ? <RoleBadge isTeacher={isTeacher} /> : undefined}
           trailingSlot={section === "talk" ? headerActions : undefined}
         />
         <SegmentedControl
@@ -1162,6 +1151,15 @@ function FilterChip({
   );
 }
 
+// 요가톡 칸 제목 위: 지금 내가 선생님으로 보는지 수련생으로 보는지만 알려 준다.
+function RoleBadge({ isTeacher }: { isTeacher: boolean }) {
+  return (
+    <View style={styles.roleBadge}>
+      <Text style={styles.roleBadgeText}>{isTeacher ? "선생님" : "수련생"}</Text>
+    </View>
+  );
+}
+
 function NewMessageBtn({ onPress }: { onPress: () => void }) {
   return (
     <TouchableOpacity
@@ -1374,6 +1372,16 @@ function NewMessageSheet({
 }
 
 const styles = StyleSheet.create({
+  roleBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surfaceDark,
+  },
+  roleBadgeText: { color: COLORS.textSecondary, fontSize: 11, fontFamily: FONT.sansBold, letterSpacing: 0.3 },
   safe: { flex: 1, backgroundColor: COLORS.background },
   list: {
     paddingHorizontal: SPACING.gutter,
