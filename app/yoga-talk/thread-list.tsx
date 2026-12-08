@@ -28,6 +28,7 @@ import { CollapsingTop } from "../../components/ui/CollapsingTop";
 import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import { Avatar } from "../../components/ui/Avatar";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FilterChip } from "../../components/ui/FilterChip";
 import { RenameDialog } from "../../components/ui/RenameDialog";
 import { SearchBar } from "../../components/ui/SearchBar";
@@ -83,6 +84,14 @@ export default function YogaTalkThreadListScreen() {
   // 고민 상담소 탭: 함께 나누기(익명 게시판) / AI 상담 / 요가톡(선생님과 수련생의 대화).
   // 고르기 전에는 선생님이면 요가톡, 아니면 함께 나누기를 먼저 연다.
   const [picked, setPicked] = useState<"share" | "ai" | "talk" | null>(null);
+  // 칸마다 윗부분 높이가 다르다(대화 칸만 필터 줄이 있음). 칸을 바꿀 때 내용이 한 박자 늦게 밀리지 않게 따로 재 둔다.
+  const insets = useSafeAreaInsets();
+  const [segH, setSegH] = useState(56);
+  const [filterH, setFilterH] = useState(48);
+  const baseTopH = insets.top + segH;
+  const talkTopH = baseTopH + filterH;
+  // 한 번 연 칸은 그대로 두고 가리기만 한다 (다시 열 때 깜빡임, 로딩 표시 없음)
+  const [opened, setOpened] = useState<Set<string>>(new Set());
   const section = picked ?? (isTeacher ? "talk" : "share");
 
   const headerActions = (
@@ -591,7 +600,13 @@ export default function YogaTalkThreadListScreen() {
   };
 
   const filterBar = (
-    <View style={styles.filterBar}>
+    <View
+      style={styles.filterBar}
+      onLayout={(e) => {
+        const h = Math.round(e.nativeEvent.layout.height);
+        if (h > 0) setFilterH((p) => (p === h ? p : h));
+      }}
+    >
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -638,19 +653,27 @@ export default function YogaTalkThreadListScreen() {
   // 윗부분: 세 칸 고르기, 대화 칸에서는 그 아래 한 줄(필터 칩 + 오른쪽 아이콘). 로딩 화면도 같은 것을 쓴다.
   const topBar = (
     <>
-      <SegmentedControl
-        options={[
-          { value: "share" as const, label: "함께 나누기" },
-          { value: "ai" as const, label: "AI 상담" },
-          { value: "talk" as const, label: "대화", badge: totalUnread },
-        ]}
-        value={section}
-        onChange={(v) => {
-          setPicked(v);
-          setTabBarCollapsed(false);
+      <View
+        onLayout={(e) => {
+          const h = Math.round(e.nativeEvent.layout.height);
+          if (h > 0) setSegH((p) => (p === h ? p : h));
         }}
-        style={{ marginHorizontal: SPACING.lg, marginTop: SPACING.sm, marginBottom: SPACING.sm }}
-      />
+      >
+        <SegmentedControl
+          options={[
+            { value: "share" as const, label: "함께 나누기" },
+            { value: "ai" as const, label: "AI 상담" },
+            { value: "talk" as const, label: "대화", badge: totalUnread },
+          ]}
+          value={section}
+          onChange={(v) => {
+            setOpened((prev) => (prev.has(section) ? prev : new Set(prev).add(section)));
+            setPicked(v);
+            setTabBarCollapsed(false);
+          }}
+          style={{ marginHorizontal: SPACING.lg, marginTop: SPACING.sm, marginBottom: SPACING.sm }}
+        />
+      </View>
       {section === "talk" ? filterBar : null}
     </>
   );
@@ -833,7 +856,7 @@ export default function YogaTalkThreadListScreen() {
         <CollapsingTop collapsing={collapsing}>
           {topBar}
         </CollapsingTop>
-        <LoadingDots style={{ marginTop: collapsing.topH + 80 }} />
+        <LoadingDots style={{ marginTop: talkTopH + 80 }} />
       </View>
     );
   }
@@ -847,11 +870,15 @@ export default function YogaTalkThreadListScreen() {
         {topBar}
       </CollapsingTop>
 
-      {section === "share" ? (
-        <WorryBoard topInset={collapsing.topH} bottomInset={TAB_BAR_HEIGHT} onScroll={collapsing.onScroll} />
+      {section === "share" || opened.has("share") ? (
+        <View style={section === "share" ? styles.pane : styles.paneHidden}>
+          <WorryBoard topInset={baseTopH} bottomInset={TAB_BAR_HEIGHT} onScroll={collapsing.onScroll} />
+        </View>
       ) : null}
-      {section === "ai" ? (
-        <AiCounsel embedded topInset={collapsing.topH} bottomInset={TAB_BAR_HEIGHT} />
+      {section === "ai" || opened.has("ai") ? (
+        <View style={section === "ai" ? styles.pane : styles.paneHidden}>
+          <AiCounsel embedded topInset={baseTopH} bottomInset={TAB_BAR_HEIGHT} />
+        </View>
       ) : null}
 
       {section === "talk" ? (
@@ -861,7 +888,7 @@ export default function YogaTalkThreadListScreen() {
         contentContainerStyle={[
           styles.list,
           nothingVisible && styles.listEmpty,
-          { paddingTop: collapsing.topH + SPACING.sm, paddingBottom: TAB_BAR_HEIGHT + SPACING.xl },
+          { paddingTop: talkTopH + SPACING.sm, paddingBottom: TAB_BAR_HEIGHT + SPACING.xl },
         ]}
         data={visibleItems}
         keyExtractor={(it) => `${it.kind}:${it.id}`}
@@ -1334,6 +1361,8 @@ function NewMessageSheet({
 }
 
 const styles = StyleSheet.create({
+  pane: { flex: 1 },
+  paneHidden: { display: "none" },
   safe: { flex: 1, backgroundColor: COLORS.background },
   list: {
     paddingHorizontal: SPACING.gutter,

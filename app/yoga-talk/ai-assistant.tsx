@@ -178,6 +178,10 @@ export function AiCounsel({
   const openSession = async (threadId: string) => {
     if (!user?.id) return;
     setSessionSheetOpen(false);
+    if (embedded) {
+      navigation.navigate("YogaAiAssistant", { threadId });
+      return;
+    }
     if (threadId === currentThreadId) return;
     setCurrentThreadId(threadId);
     setTurns([]);
@@ -195,6 +199,10 @@ export function AiCounsel({
 
   const startNewSession = () => {
     setSessionSheetOpen(false);
+    if (embedded) {
+      navigation.navigate("YogaAiAssistant");
+      return;
+    }
     setCurrentThreadId(uuid());
     setTurns([]);
   };
@@ -266,18 +274,13 @@ export function AiCounsel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuestion]);
 
-  // 대화 중 뒤로가기는 AI 상담 홈(추천 질문 화면)으로, 홈에서 뒤로가기는 이전 화면으로.
-  // 단, 아사나 등에서 질문을 들고 진입한 경우(initialQuestion)는 기존대로 빠져나감.
+  // 요가톡 탭의 AI 상담 칸이 홈(추천 질문) 역할을 한다. 이 화면에서 뒤로가기는 그대로 그 칸으로 돌아간다.
+  // 지난 대화를 들고 들어온 경우(threadId) 그 대화를 연다.
+  const initialThreadId = route.params?.threadId;
   useEffect(() => {
-    if (initialQuestion) return;
-    const unsub = navigation.addListener("beforeRemove", (e) => {
-      if (turns.length === 0) return;
-      (e as unknown as { preventDefault: () => void }).preventDefault();
-      setTurns([]);
-      setCurrentThreadId(uuid());
-    });
-    return unsub;
-  }, [navigation, turns.length, initialQuestion]);
+    if (!embedded && initialThreadId) openSession(initialThreadId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialThreadId, user?.id]);
 
   const handleAskWith = async (q: string) => {
     if (!q || busy) return;
@@ -422,7 +425,7 @@ export function AiCounsel({
       >
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, embedded && { paddingBottom: SPACING.xl + bottomInset }]}
           showsVerticalScrollIndicator={false}
         >
           {turns.length === 0 && !historyLoading ? (
@@ -434,12 +437,27 @@ export function AiCounsel({
                 요가하면서 생긴 고민을 편하게 털어놓으세요.{"\n"}
                 내 수련 기록도 함께 보고 이야기해 드려요.
               </Text>
+              {embedded ? (
+                // 탭 안에서는 입력창을 탭 바 위에 겹쳐 두지 않는다. 누르면 대화 화면이 열린다.
+                <TouchableOpacity
+                  style={styles.askEntry}
+                  activeOpacity={0.85}
+                  onPress={() => navigation.navigate("YogaAiAssistant")}
+                >
+                  <Text style={styles.askEntryText}>요즘 요가 고민을 적어 보세요</Text>
+                  <View style={styles.askEntrySend}>
+                    <Ionicons name="send" size={14} color={COLORS.white} />
+                  </View>
+                </TouchableOpacity>
+              ) : null}
               <View style={styles.suggestionList}>
                 {suggestions.map((q) => (
                   <TouchableOpacity
                     key={q}
                     style={styles.suggestion}
-                    onPress={() => handleAskWith(q)}
+                    onPress={() =>
+                      embedded ? navigation.navigate("YogaAiAssistant", { initialQuestion: q }) : handleAskWith(q)
+                    }
                     activeOpacity={0.7}
                   >
                     <IconBadge
@@ -594,7 +612,8 @@ export function AiCounsel({
           ))}
         </ScrollView>
 
-        <View style={[styles.inputBar, embedded && { paddingBottom: SPACING.md + bottomInset }]}>
+        {embedded ? null : (
+        <View style={styles.inputBar}>
           <TextInput
             value={input}
             onChangeText={setInput}
@@ -621,6 +640,7 @@ export function AiCounsel({
             )}
           </TouchableOpacity>
         </View>
+        )}
       </KeyboardAvoidingView>
 
       <SideSheet
@@ -707,7 +727,7 @@ const styles = StyleSheet.create({
   suggestionList: {
     width: "100%",
     gap: 8,
-    marginTop: SPACING.lg,
+    marginTop: SPACING.md,
   },
   suggestion: {
     flexDirection: "row",
@@ -878,6 +898,29 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
+    backgroundColor: COLORS.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  askEntry: {
+    alignSelf: "stretch",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: SPACING.lg,
+    paddingLeft: 16,
+    paddingRight: 6,
+    paddingVertical: 6,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+  },
+  askEntryText: { flex: 1, ...TEXT.body, color: COLORS.textMuted },
+  askEntrySend: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: COLORS.primary,
     alignItems: "center",
     justifyContent: "center",
