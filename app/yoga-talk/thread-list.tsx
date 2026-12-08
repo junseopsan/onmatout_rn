@@ -55,7 +55,8 @@ import { timeAgo } from "../../lib/utils/date";
 import { LoadingDots } from "../../components/ui/LoadingDots";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { WorryBoard } from "../../components/worry/WorryBoard";
-import { AiCounsel } from "./ai-assistant";
+import { yogaAIApi } from "../../lib/api/yogaAI";
+import { OmIcon } from "../../components/ui/OmIcon";
 import { setTabBarCollapsed } from "../../lib/tabBarCollapse";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -83,7 +84,7 @@ export default function YogaTalkThreadListScreen() {
   const contextReady = rolesLoaded && studiosLoaded && (!isTeacher || pivotLoaded);
   // 고민 상담소 탭: 함께 나누기(익명 게시판) / AI 상담 / 요가톡(선생님과 수련생의 대화).
   // 고르기 전에는 선생님이면 요가톡, 아니면 함께 나누기를 먼저 연다.
-  const [picked, setPicked] = useState<"share" | "ai" | "talk" | null>(null);
+  const [picked, setPicked] = useState<"share" | "talk" | null>(null);
   // 칸마다 윗부분 높이가 다르다(대화 칸만 필터 줄이 있음). 칸을 바꿀 때 내용이 한 박자 늦게 밀리지 않게 따로 재 둔다.
   const insets = useSafeAreaInsets();
   const [segH, setSegH] = useState(56);
@@ -92,6 +93,14 @@ export default function YogaTalkThreadListScreen() {
   const talkTopH = baseTopH + filterH;
   // 한 번 연 칸은 그대로 두고 가리기만 한다 (다시 열 때 깜빡임, 로딩 표시 없음)
   const [opened, setOpened] = useState<Set<string>>(new Set());
+  // 대화 목록 맨 위에 고정되는 AI 상담 줄: 마지막으로 나눈 질문
+  const [aiLast, setAiLast] = useState<{ question: string; created_at: string } | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (!user?.id) return;
+      yogaAIApi.lastQuestion(user.id).then(setAiLast).catch(() => {});
+    }, [user?.id]),
+  );
   const section = picked ?? (isTeacher ? "talk" : "share");
 
   const headerActions = (
@@ -662,7 +671,6 @@ export default function YogaTalkThreadListScreen() {
         <SegmentedControl
           options={[
             { value: "share" as const, label: "함께 나누기" },
-            { value: "ai" as const, label: "AI 상담" },
             { value: "talk" as const, label: "대화", badge: totalUnread },
           ]}
           value={section}
@@ -875,11 +883,6 @@ export default function YogaTalkThreadListScreen() {
           <WorryBoard topInset={baseTopH} bottomInset={TAB_BAR_HEIGHT} onScroll={collapsing.onScroll} />
         </View>
       ) : null}
-      {section === "ai" || opened.has("ai") ? (
-        <View style={section === "ai" ? styles.pane : styles.paneHidden}>
-          <AiCounsel embedded topInset={baseTopH} bottomInset={TAB_BAR_HEIGHT} />
-        </View>
-      ) : null}
 
       {section === "talk" ? (
       <Reanimated.FlatList
@@ -893,6 +896,35 @@ export default function YogaTalkThreadListScreen() {
         data={visibleItems}
         keyExtractor={(it) => `${it.kind}:${it.id}`}
         ItemSeparatorComponent={() => <View style={styles.divider} />}
+        ListHeaderComponent={
+          filter.kind === "all" ? (
+            <TouchableOpacity
+              style={styles.row}
+              activeOpacity={0.7}
+              onPress={() => navigation.navigate("YogaAiAssistant")}
+            >
+              <View style={styles.aiAvatar}>
+                <OmIcon size={26} color={COLORS.white} />
+              </View>
+              <View style={styles.rowMain}>
+                <View style={styles.aiNameRow}>
+                  <Text style={styles.rowName} numberOfLines={1}>
+                    AI 상담
+                  </Text>
+                  <Ionicons name="pin" size={11} color={COLORS.textMuted} />
+                </View>
+                <Text style={styles.rowSub} numberOfLines={1}>
+                  {aiLast ? `나: ${aiLast.question}` : "요가 고민을 편하게 털어놓으세요"}
+                </Text>
+              </View>
+              {aiLast ? (
+                <View style={styles.rowRight}>
+                  <Text style={styles.rowTime}>{timeAgo(aiLast.created_at)}</Text>
+                </View>
+              ) : null}
+            </TouchableOpacity>
+          ) : null
+        }
         ListEmptyComponent={
           filter.kind === "unread" ? (
             <EmptyState
@@ -1361,6 +1393,15 @@ function NewMessageSheet({
 }
 
 const styles = StyleSheet.create({
+  aiAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: COLORS.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  aiNameRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   pane: { flex: 1 },
   paneHidden: { display: "none" },
   safe: { flex: 1, backgroundColor: COLORS.background },

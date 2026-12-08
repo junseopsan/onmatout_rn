@@ -116,12 +116,7 @@ export default function YogaTalkAiAssistantScreen() {
   return <AiCounsel />;
 }
 
-// embedded: 고민 상담소 탭 안의 "AI 상담" 칸으로 쓸 때. 머리줄과 뒤로가기 없이, 탭 바 높이만큼 아래를 띄운다.
-export function AiCounsel({
-  embedded = false,
-  topInset = 0,
-  bottomInset = 0,
-}: { embedded?: boolean; topInset?: number; bottomInset?: number } = {}) {
+export function AiCounsel() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<R>();
   const { user } = useAuth();
@@ -178,10 +173,6 @@ export function AiCounsel({
   const openSession = async (threadId: string) => {
     if (!user?.id) return;
     setSessionSheetOpen(false);
-    if (embedded) {
-      navigation.navigate("YogaAiAssistant", { threadId });
-      return;
-    }
     if (threadId === currentThreadId) return;
     setCurrentThreadId(threadId);
     setTurns([]);
@@ -199,10 +190,6 @@ export function AiCounsel({
 
   const startNewSession = () => {
     setSessionSheetOpen(false);
-    if (embedded) {
-      navigation.navigate("YogaAiAssistant", { compose: true });
-      return;
-    }
     setCurrentThreadId(uuid());
     setTurns([]);
   };
@@ -274,13 +261,11 @@ export function AiCounsel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuestion]);
 
-  // 요가톡 탭의 AI 상담 칸이 홈(추천 질문) 역할을 한다. 이 화면에서 뒤로가기는 그대로 그 칸으로 돌아간다.
+  // 요가톡 탭 대화 목록의 AI 상담 줄에서 들어온다. 뒤로가기는 그대로 목록으로 돌아간다.
   // 지난 대화를 들고 들어온 경우(threadId) 그 대화를 연다.
   const initialThreadId = route.params?.threadId;
-  // 탭의 AI 상담 칸에서 입력 칸을 눌러 들어온 경우: 소개와 예시를 다시 보여 주지 않고 바로 글을 쓰게 한다.
-  const compose = !embedded && !!route.params?.compose;
   useEffect(() => {
-    if (!embedded && initialThreadId) openSession(initialThreadId);
+    if (initialThreadId) openSession(initialThreadId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialThreadId, user?.id]);
 
@@ -349,54 +334,9 @@ export function AiCounsel({
 
   return (
     <SafeAreaView
-      style={[styles.safe, embedded && { paddingTop: topInset }]}
-      edges={embedded ? [] : ["top"]}
+      style={styles.safe}
+      edges={["top"]}
     >
-      {embedded && turns.length === 0 ? (
-        // 대화 전에는 줄을 따로 두지 않고, 지난 대화 버튼만 오른쪽 위에 겹쳐 둔다
-        <TouchableOpacity
-          onPress={() => {
-            refreshSessions();
-            setSessionSheetOpen(true);
-          }}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          style={[styles.sidebarBtn, styles.sidebarFloat, { top: topInset }]}
-          accessibilityLabel="지난 대화"
-        >
-          <MaterialCommunityIcons name="dock-left" size={22} color={COLORS.text} />
-        </TouchableOpacity>
-      ) : embedded ? (
-        <View style={styles.embeddedBar}>
-          {turns.length > 0 ? (
-            <TouchableOpacity
-              onPress={() => {
-                setTurns([]);
-                setCurrentThreadId(uuid());
-              }}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              style={styles.newChatBtn}
-            >
-              <Ionicons name="add" size={16} color={COLORS.text} />
-              <Text style={styles.newChatText}>새 대화</Text>
-            </TouchableOpacity>
-          ) : null}
-          <View style={{ flex: 1 }} />
-          <TouchableOpacity
-            onPress={() => {
-              refreshSessions();
-              setSessionSheetOpen(true);
-            }}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            style={styles.sidebarBtn}
-          >
-            <MaterialCommunityIcons
-              name="dock-left"
-              size={22}
-              color={COLORS.text}
-            />
-          </TouchableOpacity>
-        </View>
-      ) : (
         <DetailHeader
           onBack={() => navigation.goBack()}
           title="AI 상담"
@@ -419,7 +359,6 @@ export function AiCounsel({
           </TouchableOpacity>
           }
         />
-      )}
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -427,19 +366,11 @@ export function AiCounsel({
       >
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={[styles.content, embedded && { paddingBottom: SPACING.xl + bottomInset }]}
+          contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          {turns.length === 0 && !historyLoading && compose ? (
-            <View style={styles.disclaimerRow}>
-              <Ionicons name="information-circle-outline" size={12} color={COLORS.textSecondary} />
-              <Text style={styles.disclaimerText}>
-                AI 답변은 의료 상담이 아니에요. 통증이나 부상은 선생님, 의료진과 상의해 주세요.
-              </Text>
-            </View>
-          ) : null}
-          {turns.length === 0 && !historyLoading && !compose ? (
-            <View style={[styles.intro, embedded && { paddingVertical: SPACING.md }]}>
+          {turns.length === 0 && !historyLoading ? (
+            <View style={styles.intro}>
               <View style={styles.introIcon}>
                 <OmIcon size={52} color={COLORS.white} />
               </View>
@@ -447,27 +378,12 @@ export function AiCounsel({
                 요가하면서 생긴 고민을 편하게 털어놓으세요.{"\n"}
                 내 수련 기록도 함께 보고 이야기해 드려요.
               </Text>
-              {embedded ? (
-                // 탭 안에서는 입력창을 탭 바 위에 겹쳐 두지 않는다. 누르면 대화 화면이 열린다.
-                <TouchableOpacity
-                  style={styles.askEntry}
-                  activeOpacity={0.85}
-                  onPress={() => navigation.navigate("YogaAiAssistant", { compose: true })}
-                >
-                  <Text style={styles.askEntryText}>요즘 요가 고민을 적어 보세요</Text>
-                  <View style={styles.askEntrySend}>
-                    <Ionicons name="send" size={14} color={COLORS.white} />
-                  </View>
-                </TouchableOpacity>
-              ) : null}
               <View style={styles.suggestionList}>
                 {suggestions.map((q) => (
                   <TouchableOpacity
                     key={q}
                     style={styles.suggestion}
-                    onPress={() =>
-                      embedded ? navigation.navigate("YogaAiAssistant", { initialQuestion: q }) : handleAskWith(q)
-                    }
+                    onPress={() => handleAskWith(q)}
                     activeOpacity={0.7}
                   >
                     <IconBadge
@@ -622,7 +538,6 @@ export function AiCounsel({
           ))}
         </ScrollView>
 
-        {embedded ? null : (
         <View style={styles.inputBar}>
           <TextInput
             value={input}
@@ -630,7 +545,6 @@ export function AiCounsel({
             placeholder="요즘 요가 고민을 적어 보세요"
             placeholderTextColor={COLORS.textMuted}
             style={styles.input}
-            autoFocus={compose}
             multiline
             maxLength={1000}
             editable={!busy}
@@ -651,7 +565,6 @@ export function AiCounsel({
             )}
           </TouchableOpacity>
         </View>
-        )}
       </KeyboardAvoidingView>
 
       <SideSheet
@@ -706,15 +619,6 @@ export function AiCounsel({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  embeddedBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: SPACING.lg,
-    paddingBottom: SPACING.sm,
-    minHeight: 32,
-  },
-  newChatBtn: { flexDirection: "row", alignItems: "center", gap: 4 },
-  newChatText: { ...TEXT.captionMed, color: COLORS.text },
   content: { padding: SPACING.lg, paddingBottom: SPACING.lg },
   intro: {
     alignItems: "center",
@@ -913,30 +817,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  askEntry: {
-    alignSelf: "stretch",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginTop: SPACING.lg,
-    paddingLeft: 16,
-    paddingRight: 6,
-    paddingVertical: 6,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
-  },
-  askEntryText: { flex: 1, ...TEXT.body, color: COLORS.textMuted },
-  askEntrySend: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  sidebarFloat: { position: "absolute", right: SPACING.lg, zIndex: 5 },
   summaryLink: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: SPACING.md },
   summaryLinkText: { ...TEXT.captionMed, color: COLORS.textSecondary },
   sidebarBtn: {

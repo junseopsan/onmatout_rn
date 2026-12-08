@@ -54,6 +54,17 @@ export const yogaAIApi = {
 
   // 세션(thread_id) 별로 묶어서 리스트 반환 — 최신 활동순
   // null thread_id 로그는 "이전 대화" 가상 세션으로 묶음 (threadId === "")
+  // 대화 목록의 AI 상담 줄에 보일 마지막 질문 한 건
+  async lastQuestion(userId: string): Promise<{ question: string; created_at: string } | null> {
+    const { data } = await supabase
+      .from("ai_answer_logs")
+      .select("question, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    return ((data ?? []) as { question: string; created_at: string }[])[0] ?? null;
+  },
+
   async listMySessions(userId: string) {
     const [{ data: logs, error }, { data: sessionRows }] = await Promise.all([
       supabase
