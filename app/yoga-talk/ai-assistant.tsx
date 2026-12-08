@@ -200,7 +200,7 @@ export function AiCounsel({
   const startNewSession = () => {
     setSessionSheetOpen(false);
     if (embedded) {
-      navigation.navigate("YogaAiAssistant");
+      navigation.navigate("YogaAiAssistant", { compose: true });
       return;
     }
     setCurrentThreadId(uuid());
@@ -277,6 +277,8 @@ export function AiCounsel({
   // 요가톡 탭의 AI 상담 칸이 홈(추천 질문) 역할을 한다. 이 화면에서 뒤로가기는 그대로 그 칸으로 돌아간다.
   // 지난 대화를 들고 들어온 경우(threadId) 그 대화를 연다.
   const initialThreadId = route.params?.threadId;
+  // 탭의 AI 상담 칸에서 입력 칸을 눌러 들어온 경우: 소개와 예시를 다시 보여 주지 않고 바로 글을 쓰게 한다.
+  const compose = !embedded && !!route.params?.compose;
   useEffect(() => {
     if (!embedded && initialThreadId) openSession(initialThreadId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -428,7 +430,15 @@ export function AiCounsel({
           contentContainerStyle={[styles.content, embedded && { paddingBottom: SPACING.xl + bottomInset }]}
           showsVerticalScrollIndicator={false}
         >
-          {turns.length === 0 && !historyLoading ? (
+          {turns.length === 0 && !historyLoading && compose ? (
+            <View style={styles.disclaimerRow}>
+              <Ionicons name="information-circle-outline" size={12} color={COLORS.textSecondary} />
+              <Text style={styles.disclaimerText}>
+                AI 답변은 의료 상담이 아니에요. 통증이나 부상은 선생님, 의료진과 상의해 주세요.
+              </Text>
+            </View>
+          ) : null}
+          {turns.length === 0 && !historyLoading && !compose ? (
             <View style={[styles.intro, embedded && { paddingVertical: SPACING.md }]}>
               <View style={styles.introIcon}>
                 <OmIcon size={52} color={COLORS.white} />
@@ -442,7 +452,7 @@ export function AiCounsel({
                 <TouchableOpacity
                   style={styles.askEntry}
                   activeOpacity={0.85}
-                  onPress={() => navigation.navigate("YogaAiAssistant")}
+                  onPress={() => navigation.navigate("YogaAiAssistant", { compose: true })}
                 >
                   <Text style={styles.askEntryText}>요즘 요가 고민을 적어 보세요</Text>
                   <View style={styles.askEntrySend}>
@@ -620,6 +630,7 @@ export function AiCounsel({
             placeholder="요즘 요가 고민을 적어 보세요"
             placeholderTextColor={COLORS.textMuted}
             style={styles.input}
+            autoFocus={compose}
             multiline
             maxLength={1000}
             editable={!busy}
