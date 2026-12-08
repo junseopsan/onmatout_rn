@@ -53,6 +53,10 @@ import { RootStackParamList } from "../../navigation/types";
 import { timeAgo } from "../../lib/utils/date";
 import { StudioSwitcher } from "../../components/teacher/StudioSwitcher";
 import { LoadingDots } from "../../components/ui/LoadingDots";
+import { SegmentedControl } from "../../components/ui/SegmentedControl";
+import { WorryBoard } from "../../components/worry/WorryBoard";
+import { AiCounsel } from "./ai-assistant";
+import { setTabBarCollapsed } from "../../lib/tabBarCollapse";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Filter =
@@ -77,6 +81,10 @@ export default function YogaTalkThreadListScreen() {
   // 역할과 요가원 정보가 다 정해진 뒤에만 목록을 읽는다.
   // 그 전에 읽으면 "수련생 기준 목록 → 선생님 기준 목록"으로 한 번 바뀌면서 화면이 깜빡인다.
   const contextReady = rolesLoaded && studiosLoaded && (!isTeacher || pivotLoaded);
+  // 고민 상담소 탭: 함께 나누기(익명 게시판) / AI 상담 / 요가톡(선생님과 수련생의 대화).
+  // 고르기 전에는 선생님이면 요가톡, 아니면 함께 나누기를 먼저 연다.
+  const [picked, setPicked] = useState<"share" | "ai" | "talk" | null>(null);
+  const section = picked ?? (isTeacher ? "talk" : "share");
 
   const headerActions = (
     <View style={styles.headerActions}>
@@ -826,10 +834,35 @@ export default function YogaTalkThreadListScreen() {
     <View style={styles.safe}>
       {/* 헤더와 필터 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-        <PageHeader eyebrowSlot={isTeacher ? <StudioSwitcher /> : undefined} trailingSlot={headerActions} />
-        {filterBar}
+        <PageHeader
+          title="고민 상담소"
+          eyebrowSlot={isTeacher && section === "talk" ? <StudioSwitcher /> : undefined}
+          trailingSlot={section === "talk" ? headerActions : undefined}
+        />
+        <SegmentedControl
+          options={[
+            { value: "share" as const, label: "함께 나누기" },
+            { value: "ai" as const, label: "AI 상담" },
+            { value: "talk" as const, label: "요가톡" },
+          ]}
+          value={section}
+          onChange={(v) => {
+            setPicked(v);
+            setTabBarCollapsed(false);
+          }}
+          style={{ marginHorizontal: SPACING.lg, marginBottom: SPACING.sm }}
+        />
+        {section === "talk" ? filterBar : null}
       </CollapsingTop>
 
+      {section === "share" ? (
+        <WorryBoard topInset={collapsing.topH} bottomInset={TAB_BAR_HEIGHT} />
+      ) : null}
+      {section === "ai" ? (
+        <AiCounsel embedded topInset={collapsing.topH} bottomInset={TAB_BAR_HEIGHT} />
+      ) : null}
+
+      {section === "talk" ? (
       <Reanimated.FlatList
         onScroll={collapsing.onScroll}
         scrollEventThrottle={16}
@@ -841,29 +874,6 @@ export default function YogaTalkThreadListScreen() {
         data={visibleItems}
         keyExtractor={(it) => `${it.kind}:${it.id}`}
         ItemSeparatorComponent={() => <View style={styles.divider} />}
-        ListHeaderComponent={
-          filter.kind === "all" ? (
-            // 요가 고민 상담소 (AI). 선생님 대화와 나란히 두어 언제든 고민을 털어놓게 한다.
-            <TouchableOpacity
-              style={styles.row}
-              onPress={() => navigation.navigate("YogaAiAssistant")}
-              activeOpacity={0.7}
-            >
-              <View style={styles.roomAvatar}>
-                <Ionicons name="sparkles" size={20} color={COLORS.accent} />
-              </View>
-              <View style={styles.rowMain}>
-                <Text style={styles.rowName} numberOfLines={1}>
-                  요가 고민 상담소
-                </Text>
-                <Text style={styles.rowSub} numberOfLines={1}>
-                  AI에게 요가 고민을 편하게 털어놓아 보세요
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={16} color={COLORS.textMuted} />
-            </TouchableOpacity>
-          ) : null
-        }
         ListEmptyComponent={
           filter.kind === "unread" ? (
             <EmptyState
@@ -895,6 +905,7 @@ export default function YogaTalkThreadListScreen() {
             : renderThreadRow(item.thread)
         }
       />
+      ) : null}
 
       <NewMessageSheet
         visible={newOpen}

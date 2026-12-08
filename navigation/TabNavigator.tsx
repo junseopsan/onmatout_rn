@@ -96,7 +96,7 @@ export default function TabNavigator() {
           name="YogaTalk"
           component={YogaTalkThreadListScreen}
           options={{
-            tabBarLabel: "요가톡",
+            tabBarLabel: "고민상담소",
             tabBarIcon: ({ focused, color, size }: any) => (
               <YogaTalkTabIcon focused={focused} color={color} size={size} />
             ),

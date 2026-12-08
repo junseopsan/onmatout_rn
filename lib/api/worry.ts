@@ -1,3 +1,6 @@
+import { toByteArray } from "base64-js";
+import * as FileSystem from "expo-file-system/legacy";
+import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../supabase";
 
 // 요가 고민 상담소 "함께 나누기" (익명 고민 게시판).
@@ -13,6 +16,7 @@ export type WorryPost = {
   has_teacher?: boolean;
   is_hidden?: boolean;
   ai_requested?: boolean;
+  photos?: string[];
 };
 
 export type WorryComment = {
@@ -34,10 +38,77 @@ export function worryErrorMessage(e: unknown): string {
   if (msg.includes("WORRY_BAD_WORDS")) return "거친 표현이 있어 올릴 수 없어요. 조금 다듬어 주세요.";
   if (msg.includes("WORRY_TOO_FAST")) return "조금 뒤에 다시 올려 주세요.";
   if (msg.includes("WORRY_NOT_FOUND")) return "지금은 볼 수 없는 글이에요.";
+  if (msg.includes("WORRY_TOO_MANY_PHOTOS")) return "사진은 4장까지 올릴 수 있어요.";
+  if (msg.includes("WORRY_BAD_PHOTO")) return "사진을 다시 골라 주세요.";
   return "잠시 뒤 다시 시도해 주세요.";
 }
 
+// JPEG 의 APP1~APP15 구간(EXIF 위치 정보, 촬영 기기 등)을 빼서 익명 글에서 사진으로 사람을 알 수 없게 한다.
+function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return bytes;
+  const parts: Uint8Array[] = [bytes.subarray(0, 2)];
+  let i = 2;
+  while (i + 4 <= bytes.length) {
+    if (bytes[i] !== 0xff) return bytes; // 모르는 구조면 그대로 (올리기 전에 막힘)
+    const marker = bytes[i + 1];
+    if (marker === 0xda) {
+      parts.push(bytes.subarray(i)); // 이미지 데이터부터 끝까지
+      break;
+    }
+    const len = (bytes[i + 2] << 8) | bytes[i + 3];
+    const end = i + 2 + len;
+    if (!(marker >= 0xe1 && marker <= 0xef)) parts.push(bytes.subarray(i, end));
+    i = end;
+  }
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  const out = new Uint8Array(total);
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+}
+
+const randomName = () =>
+  `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 10)}`;
+
 export const worryApi = {
+  // 사진 고르고 올리기. 경로에 사용자 id 를 넣지 않는다 (worry-photos/p/무작위이름).
+  async pickAndUploadPhotos(maxCount: number): Promise<{ urls: string[]; message?: string }> {
+    if (maxCount <= 0) return { urls: [] };
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) return { urls: [], message: "사진 접근 권한이 필요해요." };
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: false,
+      quality: 0.8,
+      exif: false,
+      allowsMultipleSelection: true,
+      selectionLimit: maxCount,
+    });
+    if (result.canceled || !result.assets?.length) return { urls: [] };
+    const urls: string[] = [];
+    for (const asset of result.assets.slice(0, maxCount)) {
+      const base64 = await FileSystem.readAsStringAsync(asset.uri, { encoding: "base64" } as never);
+      let bytes = toByteArray(base64.replace(/\s/g, ""));
+      const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
+      const isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
+      if (!isJpeg && !isPng) return { urls, message: "JPG나 PNG 사진만 올릴 수 있어요." };
+      if (isJpeg) bytes = stripJpegMetadata(bytes);
+      if (bytes.length > 8 * 1024 * 1024) return { urls, message: "한 장은 8MB 이하로 올려 주세요." };
+      const ext = isJpeg ? "jpg" : "png";
+      const path = `p/${randomName()}.${ext}`;
+      const { error } = await supabase.storage.from("worry-photos").upload(path, bytes, {
+        contentType: isJpeg ? "image/jpeg" : "image/png",
+        upsert: false,
+      });
+      if (error) return { urls, message: "사진을 올리지 못했어요." };
+      urls.push(supabase.storage.from("worry-photos").getPublicUrl(path).data.publicUrl);
+    }
+    return { urls };
+  },
+
   async listPosts(opts: { before?: string | null; mine?: boolean } = {}) {
     const { data, error } = await supabase.rpc("worry_list_posts", {
       p_before: opts.before ?? null,
@@ -60,8 +131,8 @@ export const worryApi = {
     return (data ?? []) as WorryComment[];
   },
 
-  async createPost(body: string) {
-    const { data, error } = await supabase.rpc("worry_create_post", { p_body: body });
+  async createPost(body: string, photos: string[] = []) {
+    const { data, error } = await supabase.rpc("worry_create_post", { p_body: body, p_photos: photos });
     if (error) throw error;
     return data as string;
   },

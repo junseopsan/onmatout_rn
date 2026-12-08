@@ -233,7 +233,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.igActionBtn}
-            onPress={() => navigation.navigate("YogaAiAssistant")}
+            onPress={() => navigation.navigate("TabNavigator" as any, { screen: "YogaTalk" })}
             activeOpacity={0.85}
           >
             <Ionicons name="sparkles-outline" size={13} color={COLORS.accent} />

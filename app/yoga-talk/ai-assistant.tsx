@@ -33,8 +33,6 @@ import { SendPracticeSummarySheet } from "../../components/record/SendPracticeSu
 import { useStudentStudios } from "../../hooks/useStudentStudios";
 import { Button } from "../../components/ui/Button";
 import { RevealText } from "../../components/ui/RevealText";
-import { SegmentedControl } from "../../components/ui/SegmentedControl";
-import { WorryBoard } from "../../components/worry/WorryBoard";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "YogaAiAssistant">;
@@ -114,7 +112,17 @@ type Session = {
   count: number;
 };
 
+// 스택 화면 (아사나 상세 등에서 질문을 들고 들어올 때)
 export default function YogaTalkAiAssistantScreen() {
+  return <AiCounsel />;
+}
+
+// embedded: 고민 상담소 탭 안의 "AI 상담" 칸으로 쓸 때. 머리줄과 뒤로가기 없이, 탭 바 높이만큼 아래를 띄운다.
+export function AiCounsel({
+  embedded = false,
+  topInset = 0,
+  bottomInset = 0,
+}: { embedded?: boolean; topInset?: number; bottomInset?: number } = {}) {
   const navigation = useNavigation<Nav>();
   const route = useRoute<R>();
   const { user } = useAuth();
@@ -122,8 +130,6 @@ export default function YogaTalkAiAssistantScreen() {
   const { memberships } = useStudentStudios();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const initialQuestion = route.params?.initialQuestion;
-  // AI 상담(나만 보는 대화) / 함께 나누기(익명 고민 게시판)
-  const [tab, setTab] = useState<"ai" | "share">(route.params?.tab ?? "ai");
   // 진입할 때마다 섞인 고민 예시 4개
   const suggestions = useMemo(
     () => pickSuggestions(isTeacher),
@@ -338,14 +344,27 @@ export default function YogaTalkAiAssistantScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
-      <DetailHeader
-        onBack={() => navigation.goBack()}
-        title="요가 고민 상담소"
-        serif={false}
-        eyebrow="Beta"
-        trailingSlot={
-          tab !== "ai" ? undefined : <TouchableOpacity
+    <SafeAreaView
+      style={[styles.safe, embedded && { paddingTop: topInset }]}
+      edges={embedded ? [] : ["top"]}
+    >
+      {embedded ? (
+        <View style={styles.embeddedBar}>
+          {turns.length > 0 ? (
+            <TouchableOpacity
+              onPress={() => {
+                setTurns([]);
+                setCurrentThreadId(uuid());
+              }}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              style={styles.newChatBtn}
+            >
+              <Ionicons name="add" size={16} color={COLORS.text} />
+              <Text style={styles.newChatText}>새 대화</Text>
+            </TouchableOpacity>
+          ) : null}
+          <View style={{ flex: 1 }} />
+          <TouchableOpacity
             onPress={() => {
               refreshSessions();
               setSessionSheetOpen(true);
@@ -359,22 +378,32 @@ export default function YogaTalkAiAssistantScreen() {
               color={COLORS.text}
             />
           </TouchableOpacity>
-        }
-      />
+        </View>
+      ) : (
+        <DetailHeader
+          onBack={() => navigation.goBack()}
+          title="AI 상담"
+          serif={false}
+          eyebrow="Beta"
+          trailingSlot={
+            <TouchableOpacity
+            onPress={() => {
+              refreshSessions();
+              setSessionSheetOpen(true);
+            }}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            style={styles.sidebarBtn}
+          >
+            <MaterialCommunityIcons
+              name="dock-left"
+              size={22}
+              color={COLORS.text}
+            />
+          </TouchableOpacity>
+          }
+        />
+      )}
 
-      <SegmentedControl
-        options={[
-          { value: "ai" as const, label: "AI 상담" },
-          { value: "share" as const, label: "함께 나누기" },
-        ]}
-        value={tab}
-        onChange={(v) => setTab(v)}
-        style={{ marginHorizontal: SPACING.lg, marginBottom: SPACING.sm }}
-      />
-
-      {tab === "share" ? <WorryBoard /> : null}
-
-      {tab === "ai" ? (
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
@@ -551,7 +580,7 @@ export default function YogaTalkAiAssistantScreen() {
           ))}
         </ScrollView>
 
-        <View style={styles.inputBar}>
+        <View style={[styles.inputBar, embedded && { paddingBottom: SPACING.md + bottomInset }]}>
           <TextInput
             value={input}
             onChangeText={setInput}
@@ -579,7 +608,6 @@ export default function YogaTalkAiAssistantScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
-      ) : null}
 
       <SideSheet
         visible={sessionSheetOpen}
@@ -633,6 +661,15 @@ export default function YogaTalkAiAssistantScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
+  embeddedBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.sm,
+    minHeight: 32,
+  },
+  newChatBtn: { flexDirection: "row", alignItems: "center", gap: 4 },
+  newChatText: { ...TEXT.captionMed, color: COLORS.text },
   content: { padding: SPACING.lg, paddingBottom: SPACING.lg },
   intro: {
     alignItems: "center",

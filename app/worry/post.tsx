@@ -5,7 +5,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
+  Modal,
+  Pressable,
   Platform,
   ScrollView,
   StyleSheet,
@@ -59,6 +62,7 @@ export default function WorryPostScreen() {
   const [aiLoading, setAiLoading] = useState(false);
   const [menu, setMenu] = useState<MenuTarget | null>(null);
   const [reporting, setReporting] = useState<MenuTarget | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -223,6 +227,15 @@ export default function WorryPostScreen() {
               <Text style={styles.postBody} selectable>
                 {post.body}
               </Text>
+              {post.photos && post.photos.length > 0 ? (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: SPACING.sm }}>
+                  {post.photos.map((u) => (
+                    <TouchableOpacity key={u} onPress={() => setViewing(u)} activeOpacity={0.85}>
+                      <Image source={{ uri: u }} style={styles.photo} />
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              ) : null}
               <Text style={styles.meta}>
                 {post.is_mine ? "내 고민" : "익명의 수련자"}  {timeAgo(post.created_at)}
               </Text>
@@ -372,6 +385,13 @@ export default function WorryPostScreen() {
         )}
       </Sheet>
 
+      {/* 사진 크게 보기 */}
+      <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
+        <Pressable style={styles.viewer} onPress={() => setViewing(null)}>
+          {viewing ? <Image source={{ uri: viewing }} style={styles.viewerImg} resizeMode="contain" /> : null}
+        </Pressable>
+      </Modal>
+
       {/* 신고 사유 */}
       <Sheet visible={!!reporting} onClose={() => setReporting(null)} title="신고 사유">
         <View style={{ gap: SPACING.sm }}>
@@ -397,6 +417,9 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   postBody: { ...TEXT.bodyLg, color: COLORS.text },
+  photo: { width: 200, height: 200, borderRadius: RADIUS.md, backgroundColor: COLORS.surfaceDark },
+  viewer: { flex: 1, backgroundColor: "rgba(0,0,0,0.92)", justifyContent: "center" },
+  viewerImg: { width: "100%", height: "80%" },
   meta: { ...TEXT.caption, color: COLORS.textSecondary },
   hiddenNote: { ...TEXT.caption, color: COLORS.error },
   section: { ...TEXT.captionMed, color: COLORS.text, marginTop: SPACING.sm },

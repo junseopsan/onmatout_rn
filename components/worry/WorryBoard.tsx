@@ -5,6 +5,7 @@ import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   RefreshControl,
   StyleSheet,
   Text,
@@ -24,7 +25,8 @@ import { SegmentedControl } from "../ui/SegmentedControl";
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 // 함께 나누기: 익명 고민 목록. 모두의 고민 / 내 고민.
-export function WorryBoard() {
+// topInset, bottomInset: 고민 상담소 탭의 머리줄과 탭 바에 가리지 않게 띄우는 값
+export function WorryBoard({ topInset = 0, bottomInset = 0 }: { topInset?: number; bottomInset?: number } = {}) {
   const navigation = useNavigation<Nav>();
   const [scope, setScope] = useState<"all" | "mine">("all");
   const [posts, setPosts] = useState<WorryPost[]>([]);
@@ -79,7 +81,10 @@ export function WorryBoard() {
       <FlatList
         data={posts}
         keyExtractor={(p) => p.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[
+          styles.list,
+          { paddingTop: SPACING.lg + topInset, paddingBottom: 120 + bottomInset },
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -131,6 +136,13 @@ export function WorryBoard() {
             <Text style={styles.body} numberOfLines={4}>
               {item.body}
             </Text>
+            {item.photos && item.photos.length > 0 ? (
+              <View style={styles.thumbs}>
+                {item.photos.map((u) => (
+                  <Image key={u} source={{ uri: u }} style={styles.thumb} />
+                ))}
+              </View>
+            ) : null}
             <View style={styles.meta}>
               <Text style={styles.metaText}>
                 {item.is_mine ? "내 고민" : "익명의 수련자"}  {timeAgo(item.created_at)}
@@ -143,7 +155,7 @@ export function WorryBoard() {
           </TouchableOpacity>
         )}
       />
-      <View style={styles.writeWrap}>
+      <View style={[styles.writeWrap, { bottom: SPACING.xl + bottomInset }]}>
         <Button
           title="고민 나누기"
           onPress={() => navigation.navigate("WorryWrite")}
@@ -167,6 +179,8 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   body: { ...TEXT.body, color: COLORS.text },
+  thumbs: { flexDirection: "row", gap: 6 },
+  thumb: { width: 56, height: 56, borderRadius: RADIUS.sm, backgroundColor: COLORS.surfaceDark },
   meta: { flexDirection: "row", alignItems: "center", gap: 4 },
   metaText: { ...TEXT.caption, color: COLORS.textSecondary },
   badge: {
