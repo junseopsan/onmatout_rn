@@ -809,7 +809,7 @@ export default function YogaTalkThreadListScreen() {
     return (
       <View style={styles.safe}>
         <CollapsingTop collapsing={collapsing}>
-          <PageHeader title="고민 상담소" eyebrowSlot={<RoleBadge isTeacher={isTeacher} />} trailingSlot={headerActions} />
+          <PageHeader eyebrowSlot={<RoleBadge isTeacher={isTeacher} />} trailingSlot={headerActions} />
           {filterBar}
         </CollapsingTop>
         <LoadingDots style={{ marginTop: collapsing.topH + 80 }} />
@@ -823,24 +823,26 @@ export default function YogaTalkThreadListScreen() {
     <View style={styles.safe}>
       {/* 헤더와 필터 — 스크롤하면 상태바 영역까지 위로 사라진다 (hilly_rn 과 같음) */}
       <CollapsingTop collapsing={collapsing}>
-        <PageHeader
-          title="고민 상담소"
-          eyebrowSlot={section === "talk" ? <RoleBadge isTeacher={isTeacher} /> : undefined}
-          trailingSlot={section === "talk" ? headerActions : undefined}
-        />
         <SegmentedControl
           options={[
             { value: "share" as const, label: "함께 나누기" },
             { value: "ai" as const, label: "AI 상담" },
-            { value: "talk" as const, label: "요가톡" },
+            { value: "talk" as const, label: "대화" },
           ]}
           value={section}
           onChange={(v) => {
             setPicked(v);
             setTabBarCollapsed(false);
           }}
-          style={{ marginHorizontal: SPACING.lg, marginBottom: SPACING.sm }}
+          style={{ marginHorizontal: SPACING.lg, marginTop: SPACING.sm, marginBottom: SPACING.sm }}
         />
+        {/* 제목은 탭 이름과 겹쳐서 뺐다. 세 칸 고르기가 맨 위, 요가톡 칸에서만 그 아래에 역할 배지와 아이콘 */}
+        {section === "talk" ? (
+          <View style={styles.talkBar}>
+            <RoleBadge isTeacher={isTeacher} />
+            {headerActions}
+          </View>
+        ) : null}
         {section === "talk" ? filterBar : null}
       </CollapsingTop>
 
@@ -1372,8 +1374,14 @@ function NewMessageSheet({
 }
 
 const styles = StyleSheet.create({
+  talkBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: SPACING.gutter,
+    paddingBottom: SPACING.sm,
+  },
   roleBadge: {
-    alignSelf: "flex-start",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
