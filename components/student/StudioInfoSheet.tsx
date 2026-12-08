@@ -33,14 +33,6 @@ function instaHandle(v: string): string {
   return `@${handle.replace(/^@/, "")}`;
 }
 
-function displayUrl(v: string): string {
-  return v
-    .trim()
-    .replace(/^https?:\/\//, "")
-    .replace(/^www\./, "")
-    .replace(/\/+$/, "");
-}
-
 function callPhone(num: string) {
   haptics.select();
   Linking.openURL(`tel:${num.replace(/[^\d+]/g, "")}`).catch(() => undefined);
@@ -101,23 +93,16 @@ export function StudioInfoSheet({ studioId, studioName, visible, onClose }: Prop
 }
 
 function StudioInfoBody({ studio }: { studio: StudioFullInfo }) {
+  // 요가원 소개 카드: 사진, 소개, 주소, 운영 시간, 연락 방법만 보여 준다.
+  // (홈페이지, 입금 계좌, 가격과 등록 안내는 출석과 수련권을 뺀 뒤로 입력받지 않아 보여 주지 않는다. DB 값은 남아 있음)
   const hasContact =
-    !!studio.phone ||
-    !!studio.instagram_url ||
-    !!studio.kakao_url ||
-    !!studio.website_url;
-  const hasPricing = !!studio.pricing_text || !!studio.pricing_image_url;
-  const hasPolicy =
-    !!studio.policy_text ||
-    !!studio.policy_image_url ||
-    !!studio.rules_image_url;
+    !!studio.phone || !!studio.instagram_url || !!studio.kakao_url;
   const hasIntro = !!studio.description || !!studio.description_image_url;
   const hourRows = DAY_ORDER.filter((d) => studio.hours_by_day?.[d.key]);
   const hasOps = hourRows.length > 0;
   const hasPhotos = studio.photos.length > 0;
   const hasAny =
-    !!studio.location || hasIntro || hasOps || hasPhotos || hasContact ||
-    hasPricing || hasPolicy || !!studio.bank_account;
+    !!studio.location || hasIntro || hasOps || hasPhotos || hasContact;
 
   return (
     <>
@@ -245,76 +230,9 @@ function StudioInfoBody({ studio }: { studio: StudioFullInfo }) {
                 </Text>
               </Pressable>
             ) : null}
-            {studio.website_url ? (
-              <Pressable
-                onPress={() => openUrl(studio.website_url!)}
-                style={styles.actionBtn}
-              >
-                <Ionicons name="globe-outline" size={15} color={COLORS.text} />
-                <Text style={styles.actionText} numberOfLines={1}>
-                  {displayUrl(studio.website_url)}
-                </Text>
-              </Pressable>
-            ) : null}
           </View>
         ) : null}
 
-        <>
-            {studio.bank_account ? (
-              <View style={styles.accountBox}>
-                <View style={styles.accountHeader}>
-                  <Ionicons
-                    name="card-outline"
-                    size={15}
-                    color={COLORS.accent}
-                  />
-                  <Text style={styles.accountLabel}>계좌번호</Text>
-                </View>
-                <Text style={styles.accountValue} selectable>
-                  {studio.bank_account}
-                </Text>
-              </View>
-            ) : null}
-
-            {hasPricing ? (
-              <View style={styles.guideSection}>
-                <Text style={styles.guideTitle}>가격 안내</Text>
-                {studio.pricing_text ? (
-                  <Text style={styles.guideBody}>{studio.pricing_text}</Text>
-                ) : null}
-                {studio.pricing_image_url ? (
-                  <Image
-                    source={{ uri: studio.pricing_image_url }}
-                    style={styles.guideImage}
-                    resizeMode="contain"
-                  />
-                ) : null}
-              </View>
-            ) : null}
-
-            {hasPolicy ? (
-              <View style={styles.guideSection}>
-                <Text style={styles.guideTitle}>등록 안내</Text>
-                {studio.policy_text ? (
-                  <Text style={styles.guideBody}>{studio.policy_text}</Text>
-                ) : null}
-                {studio.policy_image_url ? (
-                  <Image
-                    source={{ uri: studio.policy_image_url }}
-                    style={styles.guideImage}
-                    resizeMode="contain"
-                  />
-                ) : null}
-                {studio.rules_image_url ? (
-                  <Image
-                    source={{ uri: studio.rules_image_url }}
-                    style={styles.guideImage}
-                    resizeMode="contain"
-                  />
-                ) : null}
-              </View>
-            ) : null}
-        </>
     </>
   );
 }

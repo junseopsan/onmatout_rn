@@ -383,14 +383,6 @@ export default function TeacherStudioFormScreen() {
             keyboardType="phone-pad"
           />
           <PillInput
-            label="홈페이지"
-            placeholder="홈페이지 주소를 입력해주세요"
-            value={website}
-            onChangeText={setWebsite}
-            autoCapitalize="none"
-            keyboardType="url"
-          />
-          <PillInput
             label="인스타그램"
             placeholder="인스타그램 주소를 입력해주세요"
             value={instagram}
@@ -405,12 +397,6 @@ export default function TeacherStudioFormScreen() {
             onChangeText={setKakao}
             autoCapitalize="none"
             keyboardType="url"
-          />
-          <PillInput
-            label="입금 계좌"
-            placeholder="예: 기업은행 123-456789-01 (예금주)"
-            value={bankAccount}
-            onChangeText={setBankAccount}
           />
 
           <View style={{ height: SPACING.lg }} />
@@ -527,70 +513,6 @@ export default function TeacherStudioFormScreen() {
               thumbColor={COLORS.white}
             />
           </View>
-
-          <View style={{ height: SPACING.lg }} />
-          <SectionLabel
-            textStyle={styles.bigLabel}
-            trailing={
-              !policyImage ? (
-                <Button
-                  title="이미지로 등록"
-                  variant="outline"
-                  size="small"
-                  onPress={() => pickSingle("policy")}
-                  loading={uploading === "policy"}
-                />
-              ) : null
-            }
-          >
-            등록/예약 안내
-          </SectionLabel>
-          <PillInput
-            placeholder="등록/예약 안내를 입력해주세요"
-            value={policy}
-            onChangeText={setPolicy}
-            multiline
-          />
-          {policyImage ? (
-            <ImageRow
-              url={policyImage}
-              uploading={uploading === "policy"}
-              onPick={() => pickSingle("policy")}
-              onRemove={() => setPolicyImage(null)}
-            />
-          ) : null}
-
-          <View style={{ height: SPACING.lg }} />
-          <SectionLabel
-            textStyle={styles.bigLabel}
-            trailing={
-              !pricingImage ? (
-                <Button
-                  title="이미지로 등록"
-                  variant="outline"
-                  size="small"
-                  onPress={() => pickSingle("pricing")}
-                  loading={uploading === "pricing"}
-                />
-              ) : null
-            }
-          >
-            가격 안내
-          </SectionLabel>
-          <PillInput
-            placeholder="가격 안내를 입력해주세요"
-            value={pricing}
-            onChangeText={setPricing}
-            multiline
-          />
-          {pricingImage ? (
-            <ImageRow
-              url={pricingImage}
-              uploading={uploading === "pricing"}
-              onPick={() => pickSingle("pricing")}
-              onRemove={() => setPricingImage(null)}
-            />
-          ) : null}
 
           <View style={{ height: 96 }} />
         </ScrollView>
