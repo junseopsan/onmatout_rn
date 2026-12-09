@@ -14,7 +14,7 @@ import {
 import Reanimated from "react-native-reanimated";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
-import { FONT, TEXT } from "../../constants/Typography";
+import { TEXT } from "../../constants/Typography";
 import { worryApi, type WorryPost } from "../../lib/api/worry";
 import { timeAgo } from "../../lib/utils/date";
 import { RootStackParamList } from "../../navigation/types";
@@ -154,12 +154,6 @@ export function WorryBoard({
                 {item.is_mine ? "내 고민" : "익명의 수련자"}  {timeAgo(item.created_at)}
               </Text>
               <View style={{ flex: 1 }} />
-              {item.has_teacher ? (
-                <View style={styles.badge}>
-                  <Ionicons name="school" size={11} color={COLORS.accent} />
-                  <Text style={styles.badgeText}>요가 선생님 댓글</Text>
-                </View>
-              ) : null}
               <Ionicons name="chatbubble-outline" size={13} color={COLORS.textSecondary} />
               <Text style={styles.metaText}>{item.comment_count}</Text>
             </View>
@@ -191,16 +185,4 @@ const styles = StyleSheet.create({
   thumb: { width: 56, height: 56, borderRadius: RADIUS.sm, backgroundColor: COLORS.surfaceDark },
   meta: { flexDirection: "row", alignItems: "center", gap: 4 },
   metaText: { ...TEXT.caption, color: COLORS.textSecondary },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    marginRight: SPACING.sm,
-  },
-  badgeText: { fontFamily: FONT.sans, fontSize: 11, color: COLORS.accent },
 });

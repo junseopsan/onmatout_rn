@@ -47,7 +47,6 @@ function authorLabel(c: WorryComment): string {
   if (c.author_kind === "ai") return "AI 상담";
   if (c.is_mine) return "나";
   if (c.is_post_author) return "글쓴이";
-  if (c.author_kind === "teacher") return "요가 선생님";
   return "익명의 수련자";
 }
 
@@ -292,7 +291,6 @@ export default function WorryPostScreen() {
             ) : null}
             {comments.map((c, i) => {
               const isAi = c.author_kind === "ai";
-              const isTeacher = c.author_kind === "teacher";
               return (
                 <View
                   key={c.id}
@@ -305,19 +303,12 @@ export default function WorryPostScreen() {
                       </View>
                     ) : (
                       <View style={styles.avatar}>
-                        <Ionicons
-                          name={isTeacher ? "school" : "person"}
-                          size={14}
-                          color={isTeacher ? COLORS.accent : COLORS.textSecondary}
-                        />
+                        <Ionicons name="person" size={14} color={COLORS.textSecondary} />
                       </View>
                     )}
-                    <Text style={[styles.author, (isTeacher || isAi) && styles.authorAccent]}>
+                    <Text style={[styles.author, isAi && styles.authorAccent]}>
                       {authorLabel(c)}
                     </Text>
-                    {isTeacher && (c.is_mine || c.is_post_author) ? (
-                      <Text style={styles.tag}>요가 선생님</Text>
-                    ) : null}
                     <Text style={styles.time}>{timeAgo(c.created_at)}</Text>
                     <View style={{ flex: 1 }} />
                     <TouchableOpacity
@@ -518,7 +509,6 @@ const styles = StyleSheet.create({
   commentMain: { paddingLeft: 36, gap: 8 },
   author: { fontFamily: FONT.sansBold, fontSize: 13, color: COLORS.text },
   authorAccent: { color: COLORS.accent },
-  tag: { fontFamily: FONT.sansBold, fontSize: 11, color: COLORS.accent },
   commentBody: { ...TEXT.body, color: COLORS.text },
   helpful: {
     flexDirection: "row",
