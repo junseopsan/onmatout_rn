@@ -20,6 +20,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../components/ui/Button";
 import { DetailHeader } from "../../components/ui/DetailHeader";
+import { OmIcon } from "../../components/ui/OmIcon";
 import { Sheet } from "../../components/ui/Sheet";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
@@ -223,7 +224,17 @@ export default function WorryPostScreen() {
           <Text style={styles.gone}>지금은 볼 수 없는 고민이에요.</Text>
         ) : (
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <View style={styles.postCard}>
+            {/* 고민 본문: 상자 없이 글쓴이 줄, 본문, 사진 */}
+            <View style={styles.post}>
+              <View style={styles.byline}>
+                <View style={styles.avatar}>
+                  <Ionicons name="person" size={15} color={COLORS.textSecondary} />
+                </View>
+                <View>
+                  <Text style={styles.author}>{post.is_mine ? "내 고민" : "익명의 수련자"}</Text>
+                  <Text style={styles.time}>{timeAgo(post.created_at)}</Text>
+                </View>
+              </View>
               <Text style={styles.postBody} selectable>
                 {post.body}
               </Text>
@@ -236,84 +247,111 @@ export default function WorryPostScreen() {
                   ))}
                 </ScrollView>
               ) : null}
-              <Text style={styles.meta}>
-                {post.is_mine ? "내 고민" : "익명의 수련자"}  {timeAgo(post.created_at)}
-              </Text>
               {post.is_hidden ? (
                 <Text style={styles.hiddenNote}>신고가 쌓여 다른 사람에게는 숨겨진 글이에요.</Text>
               ) : null}
             </View>
 
+            {/* 글쓴이만, 한 번만: AI 가 첫 댓글을 단다 */}
             {post.is_mine && !post.ai_requested && !hasAi && !post.is_hidden ? (
-              <Button
-                title="AI 상담 선생님께 답 받기"
-                variant="secondary"
+              <TouchableOpacity
+                style={styles.aiAsk}
                 onPress={askAi}
-                loading={aiLoading}
-                prefix={<Ionicons name="sparkles-outline" size={16} color={COLORS.text} />}
-              />
-            ) : null}
-            {aiLoading ? (
-              <Text style={styles.meta}>AI가 고민을 읽고 있어요. 잠시만 기다려 주세요.</Text>
+                disabled={aiLoading}
+                activeOpacity={0.8}
+              >
+                <View style={styles.aiAvatar}>
+                  <OmIcon size={18} color={COLORS.white} />
+                </View>
+                <View style={styles.aiAskMain}>
+                  <Text style={styles.aiAskTitle}>
+                    {aiLoading ? "AI가 고민을 읽고 있어요" : "AI에게 먼저 답 받아 보기"}
+                  </Text>
+                  <Text style={styles.time}>
+                    {aiLoading ? "잠시만 기다려 주세요." : "AI가 첫 댓글을 달아요. 한 번만 받을 수 있어요."}
+                  </Text>
+                </View>
+                {aiLoading ? (
+                  <ActivityIndicator size="small" color={COLORS.textSecondary} />
+                ) : (
+                  <Ionicons name="chevron-forward" size={16} color={COLORS.textMuted} />
+                )}
+              </TouchableOpacity>
             ) : null}
 
-            <Text style={styles.section}>댓글 {comments.length}</Text>
+            <View style={styles.sectionRow}>
+              <Text style={styles.section}>댓글</Text>
+              <Text style={styles.sectionCount}>{comments.length}</Text>
+            </View>
             {comments.length === 0 ? (
-              <Text style={styles.meta}>아직 댓글이 없어요. 경험이나 응원을 나눠 주세요.</Text>
-            ) : null}
-            {comments.map((c) => (
-              <View
-                key={c.id}
-                style={[styles.comment, c.author_kind === "ai" && styles.commentAi]}
-              >
-                <View style={styles.commentHead}>
-                  <Text
-                    style={[
-                      styles.author,
-                      (c.author_kind === "teacher" || c.author_kind === "ai") && styles.authorAccent,
-                    ]}
-                  >
-                    {authorLabel(c)}
-                  </Text>
-                  {c.author_kind === "teacher" && (c.is_mine || c.is_post_author) ? (
-                    <Text style={styles.authorAccent}>요가 선생님</Text>
-                  ) : null}
-                  <Text style={styles.meta}>{timeAgo(c.created_at)}</Text>
-                  <View style={{ flex: 1 }} />
-                  <TouchableOpacity
-                    onPress={() =>
-                      setMenu({
-                        type: "worry_comment",
-                        id: c.id,
-                        mine: c.is_mine,
-                        isAi: c.author_kind === "ai",
-                      })
-                    }
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  >
-                    <Ionicons name="ellipsis-horizontal" size={16} color={COLORS.textSecondary} />
-                  </TouchableOpacity>
-                </View>
-                <Text style={styles.commentBody} selectable>
-                  {c.body}
-                </Text>
-                <TouchableOpacity
-                  style={styles.helpful}
-                  onPress={() => toggleHelpful(c)}
-                  disabled={c.is_mine}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons
-                    name={c.i_found_helpful ? "heart" : "heart-outline"}
-                    size={14}
-                    color={c.i_found_helpful ? COLORS.accent : COLORS.textSecondary}
-                  />
-                  <Text style={styles.meta}>
-                    도움됐어요{c.helpful_count > 0 ? ` ${c.helpful_count}` : ""}
-                  </Text>
-                </TouchableOpacity>
+              <View style={styles.empty}>
+                <Ionicons name="chatbubble-ellipses-outline" size={26} color={COLORS.textMuted} />
+                <Text style={styles.emptyTitle}>아직 댓글이 없어요</Text>
+                <Text style={styles.emptyText}>비슷한 경험이나 응원 한마디를 남겨 주세요.</Text>
               </View>
-            ))}
+            ) : null}
+            {comments.map((c, i) => {
+              const isAi = c.author_kind === "ai";
+              const isTeacher = c.author_kind === "teacher";
+              return (
+                <View
+                  key={c.id}
+                  style={[styles.comment, i > 0 && !isAi && styles.commentLine, isAi && styles.commentAi]}
+                >
+                  <View style={styles.commentHead}>
+                    {isAi ? (
+                      <View style={[styles.avatar, styles.avatarAi]}>
+                        <OmIcon size={15} color={COLORS.white} />
+                      </View>
+                    ) : (
+                      <View style={styles.avatar}>
+                        <Ionicons
+                          name={isTeacher ? "school" : "person"}
+                          size={14}
+                          color={isTeacher ? COLORS.accent : COLORS.textSecondary}
+                        />
+                      </View>
+                    )}
+                    <Text style={[styles.author, (isTeacher || isAi) && styles.authorAccent]}>
+                      {authorLabel(c)}
+                    </Text>
+                    {isTeacher && (c.is_mine || c.is_post_author) ? (
+                      <Text style={styles.tag}>요가 선생님</Text>
+                    ) : null}
+                    <Text style={styles.time}>{timeAgo(c.created_at)}</Text>
+                    <View style={{ flex: 1 }} />
+                    <TouchableOpacity
+                      onPress={() =>
+                        setMenu({ type: "worry_comment", id: c.id, mine: c.is_mine, isAi })
+                      }
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                      <Ionicons name="ellipsis-horizontal" size={16} color={COLORS.textMuted} />
+                    </TouchableOpacity>
+                  </View>
+                  <View style={styles.commentMain}>
+                    <Text style={styles.commentBody} selectable>
+                      {c.body}
+                    </Text>
+                    <TouchableOpacity
+                      style={[styles.helpful, c.i_found_helpful && styles.helpfulOn]}
+                      onPress={() => toggleHelpful(c)}
+                      disabled={c.is_mine}
+                      activeOpacity={0.7}
+                    >
+                      <Ionicons
+                        name={c.i_found_helpful ? "heart" : "heart-outline"}
+                        size={13}
+                        color={c.i_found_helpful ? COLORS.primary : COLORS.textSecondary}
+                      />
+                      <Text style={[styles.helpfulText, c.i_found_helpful && { color: COLORS.text }]}>
+                        도움됐어요{c.helpful_count > 0 ? ` ${c.helpful_count}` : ""}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              );
+            })}
             {hasAi ? (
               <Text style={styles.disclaimer}>
                 AI 답은 의료 상담이 아니에요. 통증이나 부상은 선생님, 의료진과 상의해 주세요.
@@ -406,37 +444,96 @@ export default function WorryPostScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  content: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xl },
+  content: { padding: SPACING.lg, paddingBottom: SPACING.xl, flexGrow: 1 },
   gone: { ...TEXT.body, color: COLORS.textSecondary, textAlign: "center", marginTop: SPACING.xl },
-  postCard: {
+  post: {
+    gap: SPACING.md,
+    paddingBottom: SPACING.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  byline: { flexDirection: "row", alignItems: "center", gap: 10 },
+  avatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.border,
-    padding: SPACING.lg,
-    gap: SPACING.sm,
+    alignItems: "center",
+    justifyContent: "center",
   },
+  avatarAi: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   postBody: { ...TEXT.bodyLg, color: COLORS.text },
   photo: { width: 200, height: 200, borderRadius: RADIUS.md, backgroundColor: COLORS.surfaceDark },
   viewer: { flex: 1, backgroundColor: "rgba(0,0,0,0.92)", justifyContent: "center" },
   viewerImg: { width: "100%", height: "80%" },
-  meta: { ...TEXT.caption, color: COLORS.textSecondary },
+  time: { ...TEXT.caption, color: COLORS.textMuted },
   hiddenNote: { ...TEXT.caption, color: COLORS.error },
-  section: { ...TEXT.captionMed, color: COLORS.text, marginTop: SPACING.sm },
-  comment: {
+  aiAsk: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: SPACING.lg,
+    backgroundColor: COLORS.surface,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.border,
-    padding: SPACING.md,
-    gap: 6,
+    paddingVertical: 12,
+    paddingHorizontal: SPACING.md,
   },
-  commentAi: { borderColor: COLORS.accent },
-  commentHead: { flexDirection: "row", alignItems: "center", gap: 6 },
+  aiAvatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: COLORS.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  aiAskMain: { flex: 1, gap: 2 },
+  aiAskTitle: { fontFamily: FONT.sansSemiBold, fontSize: 14, color: COLORS.text },
+  sectionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: SPACING.xl,
+    marginBottom: SPACING.xs,
+  },
+  section: { fontFamily: FONT.sansBold, fontSize: 14, color: COLORS.text },
+  sectionCount: { fontFamily: FONT.sansBold, fontSize: 14, color: COLORS.textMuted },
+  empty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: SPACING.xxl },
+  emptyTitle: { fontFamily: FONT.sansSemiBold, fontSize: 14, color: COLORS.textSecondary, marginTop: 4 },
+  emptyText: { ...TEXT.caption, color: COLORS.textMuted, textAlign: "center" },
+  comment: { paddingVertical: SPACING.md, gap: 6 },
+  commentLine: { borderTopWidth: 1, borderTopColor: COLORS.border },
+  commentAi: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingHorizontal: SPACING.md,
+    marginVertical: SPACING.sm,
+  },
+  commentHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+  commentMain: { paddingLeft: 36, gap: 8 },
   author: { fontFamily: FONT.sansBold, fontSize: 13, color: COLORS.text },
-  authorAccent: { fontFamily: FONT.sansBold, fontSize: 13, color: COLORS.accent },
+  authorAccent: { color: COLORS.accent },
+  tag: { fontFamily: FONT.sansBold, fontSize: 11, color: COLORS.accent },
   commentBody: { ...TEXT.body, color: COLORS.text },
-  helpful: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start" },
-  disclaimer: { ...TEXT.micro, color: COLORS.textMuted },
+  helpful: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    alignSelf: "flex-start",
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+  },
+  helpfulOn: { backgroundColor: COLORS.surface },
+  helpfulText: { ...TEXT.caption, color: COLORS.textSecondary },
+  disclaimer: { ...TEXT.micro, color: COLORS.textMuted, marginTop: SPACING.md },
   inputBar: {
     flexDirection: "row",
     alignItems: "flex-end",
