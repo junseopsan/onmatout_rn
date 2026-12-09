@@ -23,6 +23,7 @@ import { AlertDialog } from "../components/ui/AlertDialog";
 import { COLORS } from "../constants/Colors";
 import { useNotification } from "../contexts/NotificationContext";
 import { useAuth } from "../hooks/useAuth";
+import { useRoles } from "../hooks/useRoles";
 import { kbApi } from "../lib/api/kb";
 import { legalAPI } from "../lib/api/legal";
 import { userAPI } from "../lib/api/user";
@@ -32,6 +33,7 @@ import { FONT } from "../constants/Typography";
 
 export default function SettingsScreen() {
   const { user } = useAuth();
+  const { roles, addRole, removeRole } = useRoles();
   const { getUserProfile, clearSession, signOut } = useAuthStore();
   const { showSnackbar } = useNotification();
   const navigation =
@@ -44,6 +46,7 @@ export default function SettingsScreen() {
     useState<string>("unknown");
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [teacherSaving, setTeacherSaving] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   // 탈퇴 안내 문구: legal_documents(account_deletion) 서버 조회, 실패 시 기본값 유지.
   const [deletionMessage, setDeletionMessage] = useState<string>(
@@ -67,6 +70,16 @@ export default function SettingsScreen() {
       .then(setIsAdmin)
       .catch(() => undefined);
   }, [user?.id]);
+
+  const toggleTeacher = async (on: boolean) => {
+    if (teacherSaving) return;
+    setTeacherSaving(true);
+    // 역할은 하나 이상 있어야 해서, 선생님 역할만 있던 계정은 수련생 역할을 먼저 넣는다
+    if (!on && !roles.includes("student")) await addRole("student");
+    const ok = on ? await addRole("teacher") : await removeRole("teacher");
+    setTeacherSaving(false);
+    if (!ok) showSnackbar("변경하지 못했어요. 다시 시도해 주세요.", "error");
+  };
 
   // 알림 권한 상태 확인
   useEffect(() => {
@@ -324,6 +337,31 @@ export default function SettingsScreen() {
             </View>
             <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
           </TouchableOpacity>
+
+          {/* 요가 선생님 표시: 고민 게시판 댓글에 "요가 선생님"으로 보인다 */}
+          {user ? (
+            <>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>요가 선생님</Text>
+              </View>
+              <View style={styles.settingItem}>
+                <View style={styles.settingContent}>
+                  <Text style={styles.settingText}>요가 선생님으로 표시</Text>
+                  <Text style={styles.settingDescription}>
+                    요가를 가르치는 분이라면 켜 주세요. 고민 게시판에 다는 댓글에
+                    요가 선생님 표시가 붙어요.
+                  </Text>
+                </View>
+                <Switch
+                  value={roles.includes("teacher")}
+                  onValueChange={toggleTeacher}
+                  disabled={teacherSaving}
+                  trackColor={{ false: COLORS.border, true: COLORS.primary }}
+                  thumbColor={COLORS.white}
+                />
+              </View>
+            </>
+          ) : null}
 
           {/* 관리자 — 앱 어드민에게만 노출 */}
           {isAdmin ? (
