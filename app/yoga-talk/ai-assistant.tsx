@@ -29,8 +29,6 @@ import { useRoles } from "../../hooks/useRoles";
 import { yogaAIApi, type YogaAskResponse } from "../../lib/api/yogaAI";
 import { RootStackParamList } from "../../navigation/types";
 import { shortDate } from "../../lib/utils/date";
-import { SendPracticeSummarySheet } from "../../components/record/SendPracticeSummarySheet";
-import { useStudentStudios } from "../../hooks/useStudentStudios";
 import { RevealText } from "../../components/ui/RevealText";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -121,8 +119,6 @@ export function AiCounsel() {
   const route = useRoute<R>();
   const { user } = useAuth();
   const { isTeacher } = useRoles();
-  const { memberships } = useStudentStudios();
-  const [summaryOpen, setSummaryOpen] = useState(false);
   const initialQuestion = route.params?.initialQuestion;
   // 진입할 때마다 섞인 고민 예시 4개
   const suggestions = useMemo(
@@ -400,17 +396,6 @@ export function AiCounsel() {
                   </TouchableOpacity>
                 ))}
               </View>
-              {memberships.length > 0 ? (
-                <TouchableOpacity
-                  onPress={() => setSummaryOpen(true)}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  style={styles.summaryLink}
-                >
-                  <Ionicons name="paper-plane-outline" size={14} color={COLORS.textSecondary} />
-                  <Text style={styles.summaryLinkText}>최근 수련 요약을 선생님께 보내기</Text>
-                  <Ionicons name="chevron-forward" size={12} color={COLORS.textSecondary} />
-                </TouchableOpacity>
-              ) : null}
               <View style={styles.disclaimerRow}>
                 <Ionicons
                   name="information-circle-outline"
@@ -605,13 +590,6 @@ export function AiCounsel() {
         initialValue={renameDraft}
         onCancel={() => setRenamingSession(null)}
         onSubmit={submitRename}
-      />
-      <SendPracticeSummarySheet
-        visible={summaryOpen}
-        onClose={() => setSummaryOpen(false)}
-        onSent={(threadId, studioName) =>
-          navigation.navigate("YogaTalkThread", { threadId, peerName: studioName })
-        }
       />
     </SafeAreaView>
   );
@@ -817,8 +795,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  summaryLink: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: SPACING.md },
-  summaryLinkText: { ...TEXT.captionMed, color: COLORS.textSecondary },
   sidebarBtn: {
     width: 36,
     height: 36,
