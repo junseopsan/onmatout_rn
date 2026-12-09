@@ -14,7 +14,7 @@ import { setTabBarCollapsed } from "../lib/tabBarCollapse";
 import AsanasScreen from "../app/(tabs)/asanas";
 import ProfileScreen from "../app/(tabs)/profile";
 import StudentRoutineListScreen from "../app/student/routine-list";
-import YogaTalkThreadListScreen from "../app/yoga-talk/thread-list";
+import YogaTalkHomeScreen from "../app/yoga-talk/home";
 import { YogaTalkTabIcon } from "../components/YogaTalkTabIcon";
 
 const Tab = createBottomTabNavigator();
@@ -94,7 +94,7 @@ export default function TabNavigator() {
         />
         <Tab.Screen
           name="YogaTalk"
-          component={YogaTalkThreadListScreen}
+          component={YogaTalkHomeScreen}
           options={{
             tabBarLabel: "요가톡",
             tabBarIcon: ({ focused, color, size }: any) => (
