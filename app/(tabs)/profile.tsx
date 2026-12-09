@@ -18,7 +18,6 @@ import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import DatePickerModal from "../../components/DatePickerModal";
 import SimpleRecordCard from "../../components/SimpleRecordCard";
 import StoryShareModal from "../../components/StoryShareModal";
-import { MyStudioCard } from "../../components/student/MyStudioCard";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
 import { FONT } from "../../constants/Typography";
@@ -197,12 +196,11 @@ export default function ProfileScreen() {
               </View>
             )}
           </TouchableOpacity>
-          {/* 사진 옆 세 줄: 닉네임, 연결된 요가원(누르면 전환, ⓘ 는 소개), 수련 기록을 남긴 횟수 */}
+          {/* 사진 옆 두 줄: 닉네임, 수련 기록을 남긴 횟수 */}
           <View style={styles.igHeroBody}>
             <Text style={styles.igDisplayName} numberOfLines={1}>
               {userProfile?.name || "사용자"}
             </Text>
-            <MyStudioCard />
             <View style={styles.igStats}>
               <Text style={styles.igStatLabel}>
                 이번 주 수련 <Text style={styles.igStatNumber}>{getThisWeekCount()}회</Text>
