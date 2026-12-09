@@ -31,10 +31,13 @@ export function WorryBoard({
   topInset = 0,
   bottomInset = 0,
   onScroll,
+  showFab = true,
 }: {
   topInset?: number;
   bottomInset?: number;
   onScroll?: React.ComponentProps<typeof Reanimated.FlatList>["onScroll"];
+  // 고민 나누기 버튼을 화면 머리줄에 둔 곳에서는 false
+  showFab?: boolean;
 } = {}) {
   const navigation = useNavigation<Nav>();
   const [scope, setScope] = useState<"all" | "mine">("all");
@@ -101,7 +104,7 @@ export function WorryBoard({
         keyExtractor={(p) => p.id}
         contentContainerStyle={[
           styles.list,
-          { paddingTop: SPACING.sm + topInset, paddingBottom: 96 + bottomInset },
+          { paddingTop: SPACING.sm + topInset, paddingBottom: (showFab ? 96 : SPACING.xl) + bottomInset },
         ]}
         refreshControl={
           <RefreshControl
@@ -160,11 +163,13 @@ export function WorryBoard({
           </TouchableOpacity>
         )}
       />
-      <FabButton
-        label="고민 나누기"
-        onPress={() => navigation.navigate("WorryWrite")}
-        style={{ position: "absolute", right: SPACING.lg, bottom: SPACING.lg + bottomInset }}
-      />
+      {showFab ? (
+        <FabButton
+          label="고민 나누기"
+          onPress={() => navigation.navigate("WorryWrite")}
+          style={{ position: "absolute", right: SPACING.lg, bottom: SPACING.lg + bottomInset }}
+        />
+      ) : null}
     </View>
   );
 }
