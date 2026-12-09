@@ -11,9 +11,7 @@ import {
   ActivityIndicator,
   Alert,
   Linking,
-  Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -21,7 +19,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { ConnectTeacherSheet } from "../components/student/ConnectTeacherSheet";
 import { AlertDialog } from "../components/ui/AlertDialog";
 import { COLORS } from "../constants/Colors";
 import { useNotification } from "../contexts/NotificationContext";
@@ -29,9 +26,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useRoles } from "../hooks/useRoles";
 import { kbApi } from "../lib/api/kb";
 import { legalAPI } from "../lib/api/legal";
-import { invitesApi } from "../lib/api/invites";
 import { userAPI } from "../lib/api/user";
-import { getCurrentCoords } from "../lib/location";
 import { RootStackParamList } from "../navigation/types";
 import { useAuthStore } from "../stores/authStore";
 import { FONT } from "../constants/Typography";
@@ -51,9 +46,7 @@ export default function SettingsScreen() {
     useState<string>("unknown");
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [teacherInfoOpen, setTeacherInfoOpen] = useState(false);
-  const [connectOpen, setConnectOpen] = useState(false);
-  const [discoverable, setDiscoverable] = useState(false);
+  const [teacherSaving, setTeacherSaving] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   // 탈퇴 안내 문구: legal_documents(account_deletion) 서버 조회, 실패 시 기본값 유지.
   const [deletionMessage, setDeletionMessage] = useState<string>(
@@ -78,55 +71,14 @@ export default function SettingsScreen() {
       .catch(() => undefined);
   }, [user?.id]);
 
-  useEffect(() => {
-    if (!user?.id || !roles.includes("student")) return;
-    invitesApi
-      .getDiscoverable(user.id)
-      .then(setDiscoverable)
-      .catch(() => undefined);
-  }, [user?.id, roles]);
-
-  const toggleDiscoverable = async (on: boolean) => {
-    if (on) {
-      // 위치가 있어야 근처 선생님에게 보일 수 있음 — 권한/위치 먼저 확보
-      const coords = await getCurrentCoords();
-      if (!coords) {
-        // 거절/실패 → 켜지 않음 (토글 off 유지)
-        setDiscoverable(false);
-        await invitesApi.setDiscoverable(false).catch(() => undefined);
-        showSnackbar(
-          "위치 권한을 허용해야 근처 선생님에게 보일 수 있어요.",
-          "warning",
-        );
-        return;
-      }
-      setDiscoverable(true);
-      try {
-        await invitesApi.setDiscoverable(true);
-        await invitesApi.updateLocation(coords.lat, coords.lng);
-      } catch {
-        setDiscoverable(false);
-        showSnackbar("변경하지 못했어요. 다시 시도해 주세요.", "error");
-      }
-    } else {
-      setDiscoverable(false);
-      try {
-        await invitesApi.setDiscoverable(false);
-      } catch {
-        setDiscoverable(true);
-        showSnackbar("변경하지 못했어요. 다시 시도해 주세요.", "error");
-      }
-    }
-  };
-
-  const startTeacherRole = async () => {
-    setTeacherInfoOpen(false);
-    const ok = await addRole("teacher");
-    if (ok) {
-      showSnackbar("선생님 역할이 추가됐어요", "success");
-    } else {
-      showSnackbar("추가하지 못했어요. 다시 시도해 주세요.", "error");
-    }
+  const toggleTeacher = async (on: boolean) => {
+    if (teacherSaving) return;
+    setTeacherSaving(true);
+    // 역할은 하나 이상 있어야 해서, 선생님 역할만 있던 계정은 수련생 역할을 먼저 넣는다
+    if (!on && !roles.includes("student")) await addRole("student");
+    const ok = on ? await addRole("teacher") : await removeRole("teacher");
+    setTeacherSaving(false);
+    if (!ok) showSnackbar("변경하지 못했어요. 다시 시도해 주세요.", "error");
   };
 
   // 알림 권한 상태 확인
@@ -386,142 +338,28 @@ export default function SettingsScreen() {
             <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
           </TouchableOpacity>
 
-          {/* 역할 / 모드 섹션 (Phase 1) */}
+          {/* 요가 선생님 표시: 고민 게시판 댓글에 "요가 선생님"으로 보인다 */}
           {user ? (
             <>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>역할</Text>
+                <Text style={styles.sectionTitle}>요가 선생님</Text>
               </View>
-
-              {/* 선생님 되기 — 아직 선생님 역할이 없을 때만 (모드 전환 없음) */}
-              {!roles.includes("teacher") ? (
-                <TouchableOpacity
-                  style={styles.settingItem}
-                  onPress={() => setTeacherInfoOpen(true)}
-                >
-                  <View style={styles.settingContent}>
-                    <Text style={styles.settingText}>선생님 되기</Text>
-                    <Text style={styles.settingDescription}>
-                      내 요가원을 만들고 수련생을 관리하며 요가톡으로 소통할 수 있어요.
-                    </Text>
-                  </View>
-                  <Text style={styles.arrowText}>+</Text>
-                </TouchableOpacity>
-              ) : null}
-
-              {/* 선생님 역할 해제 (선생님 + 다른 역할이 있을 때만) */}
-              {roles.includes("teacher") && roles.length > 1 ? (
-                <TouchableOpacity
-                  style={styles.settingItem}
-                  onPress={() => {
-                    Alert.alert(
-                      "선생님 역할 해제",
-                      "선생님 역할을 해제하면 수련생 관리 기능을 사용할 수 없어요. 이미 만든 요가원 정보는 보존됩니다. 해제할까요?",
-                      [
-                        { text: "취소", style: "cancel" },
-                        {
-                          text: "해제",
-                          style: "destructive",
-                          onPress: async () => {
-                            const ok = await removeRole("teacher");
-                            if (ok) {
-                              showSnackbar(
-                                "선생님 역할을 해제했어요",
-                                "success",
-                              );
-                            } else {
-                              showSnackbar(
-                                "해제하지 못했어요. 다시 시도해 주세요.",
-                                "error",
-                              );
-                            }
-                          },
-                        },
-                      ],
-                    );
-                  }}
-                >
-                  <View style={styles.settingContent}>
-                    <Text style={styles.settingText}>선생님 역할 해제</Text>
-                    <Text style={styles.settingDescription}>
-                      수련생 역할만 남깁니다. 요가원 정보는 보존돼요.
-                    </Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
-                </TouchableOpacity>
-              ) : null}
-
-              {/* 선생님 연결 진입점 — 모든 계정 (선생님도 다른 요가원의 수련생일 수 있음) */}
-              <>
-                  <TouchableOpacity
-                    style={styles.settingItem}
-                    onPress={() => setConnectOpen(true)}
-                  >
-                    <View style={styles.settingContent}>
-                      <Text style={styles.settingText}>선생님과 연결</Text>
-                      <Text style={styles.settingDescription}>
-                        선생님의 초대 QR을 스캔해 연결하세요. 선생님이 미리
-                        등록했다면 여기서 바로 수락할 수 있어요.
-                      </Text>
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
-                  </TouchableOpacity>
-
-                  <View style={styles.settingItem}>
-                    <View style={styles.settingContent}>
-                      <Text style={styles.settingText}>
-                        근처 선생님에게 보이기
-                      </Text>
-                      <Text style={styles.settingDescription}>
-                        켜면 가까이 있는 선생님이 나를 찾아 바로 초대할 수
-                        있어요.
-                      </Text>
-                    </View>
-                    <Switch
-                      value={discoverable}
-                      onValueChange={toggleDiscoverable}
-                      trackColor={{
-                        false: COLORS.border,
-                        true: COLORS.primary,
-                      }}
-                      thumbColor={COLORS.white}
-                    />
-                  </View>
-              </>
-            </>
-          ) : null}
-
-          {/* 요가원 관리 — 선생님 역할 보유 시에만 노출 */}
-          {user && roles.includes("teacher") ? (
-            <>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>요가원</Text>
-              </View>
-              <TouchableOpacity
-                style={styles.settingItem}
-                onPress={() => navigation.navigate("TeacherStudioHome" as any)}
-              >
+              <View style={styles.settingItem}>
                 <View style={styles.settingContent}>
-                  <Text style={styles.settingText}>수련생 관리</Text>
+                  <Text style={styles.settingText}>요가 선생님으로 표시</Text>
                   <Text style={styles.settingDescription}>
-                    수련생 명단을 보고 초대해요. 요가톡 탭에서도 들어갈 수 있어요.
+                    요가를 가르치는 분이라면 켜 주세요. 고민 게시판에 다는 댓글에
+                    요가 선생님 표시가 붙어요.
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.settingItem}
-                onPress={() => navigation.navigate("TeacherStudioList" as any)}
-              >
-                <View style={styles.settingContent}>
-                  <Text style={styles.settingText}>요가원 정보 관리</Text>
-                  <Text style={styles.settingDescription}>
-                    상호명, 연락처, 운영시간, 홈페이지 등 정보를 추가/수정하고
-                    여러 요가원을 전환하세요.
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
-              </TouchableOpacity>
+                <Switch
+                  value={roles.includes("teacher")}
+                  onValueChange={toggleTeacher}
+                  disabled={teacherSaving}
+                  trackColor={{ false: COLORS.border, true: COLORS.primary }}
+                  thumbColor={COLORS.white}
+                />
+              </View>
             </>
           ) : null}
 
@@ -636,7 +474,7 @@ export default function SettingsScreen() {
           >
             <View style={styles.settingContent}>
               <Text style={[styles.settingText, styles.dangerText]}>
-                수련생 탈퇴
+                회원 탈퇴
               </Text>
               <Text
                 style={[styles.settingDescription, styles.dangerDescription]}
@@ -653,79 +491,6 @@ export default function SettingsScreen() {
         </View>
       </ScrollView>
 
-      <ConnectTeacherSheet
-        visible={connectOpen}
-        onClose={() => setConnectOpen(false)}
-      />
-
-      {/* 선생님 역할 안내 모달 */}
-      <Modal
-        visible={teacherInfoOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setTeacherInfoOpen(false)}
-      >
-        <Pressable
-          style={styles.tInfoBackdrop}
-          onPress={() => setTeacherInfoOpen(false)}
-        >
-          <Pressable
-            style={styles.tInfoCard}
-            onPress={(e) => e.stopPropagation()}
-          >
-            <View style={styles.tInfoIcon}>
-              <Ionicons name="school" size={26} color={COLORS.accent} />
-            </View>
-            <Text style={styles.tInfoTitle}>선생님이 되면</Text>
-            <Text style={styles.tInfoSub}>
-              수련생을 수업 밖에서도 케어할 수 있어요.
-            </Text>
-
-            <View style={styles.tInfoList}>
-              {[
-                {
-                  icon: "people-outline",
-                  text: "수련생 등록과 초대 코드 발급",
-                },
-                {
-                  icon: "chatbubbles-outline",
-                  text: "수련생과 1:1 요가톡, 요가원 단체 대화",
-                },
-                { icon: "albums-outline", text: "복습 시퀀스 만들고 공유하기" },
-              ].map((it) => (
-                <View key={it.text} style={styles.tInfoRow}>
-                  <Ionicons
-                    name={it.icon as any}
-                    size={17}
-                    color={COLORS.accent}
-                  />
-                  <Text style={styles.tInfoRowText}>{it.text}</Text>
-                </View>
-              ))}
-            </View>
-
-            <Text style={styles.tInfoNote}>
-              선생님이 되면 요가원 정보를 등록하고 요가톡 탭에서
-              수련생을 초대할 수 있어요.
-            </Text>
-
-            <View style={styles.tInfoActions}>
-              <TouchableOpacity
-                style={[styles.tInfoBtn, styles.tInfoBtnCancel]}
-                onPress={() => setTeacherInfoOpen(false)}
-              >
-                <Text style={styles.tInfoBtnCancelText}>나중에</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.tInfoBtn, styles.tInfoBtnGo]}
-                onPress={startTeacherRole}
-              >
-                <Text style={styles.tInfoBtnGoText}>선생님 시작하기</Text>
-              </TouchableOpacity>
-            </View>
-          </Pressable>
-        </Pressable>
-      </Modal>
     </View>
   );
 }
@@ -800,103 +565,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT.sansRegular,
     color: COLORS.textSecondary,
     marginTop: 4,
-  },
-  arrowText: {
-    fontSize: 18,
-    color: COLORS.textSecondary,
-    fontFamily: FONT.sansRegular,
-  },
-  tInfoBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-  },
-  tInfoCard: {
-    width: "100%",
-    maxWidth: 360,
-    backgroundColor: COLORS.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: 22,
-    alignItems: "center",
-  },
-  tInfoIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-  },
-  tInfoTitle: {
-    color: COLORS.text,
-    fontSize: 20,
-    fontFamily: FONT.sansBold,
-  },
-  tInfoSub: {
-    color: COLORS.textSecondary,
-    fontSize: 13,
-    fontFamily: FONT.sansRegular,
-    marginTop: 4,
-    textAlign: "center",
-  },
-  tInfoList: {
-    alignSelf: "stretch",
-    gap: 12,
-    marginTop: 18,
-    marginBottom: 14,
-  },
-  tInfoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  tInfoRowText: {
-    flex: 1,
-    color: COLORS.text,
-    fontSize: 14,
-    fontFamily: FONT.sansSemiBold,
-  },
-  tInfoNote: {
-    color: COLORS.textMuted,
-    fontSize: 12,
-    fontFamily: FONT.sansRegular,
-    lineHeight: 17,
-    textAlign: "center",
-    marginBottom: 16,
-  },
-  tInfoActions: {
-    flexDirection: "row",
-    gap: 8,
-    alignSelf: "stretch",
-  },
-  tInfoBtn: {
-    flex: 1,
-    paddingVertical: 13,
-    borderRadius: 12,
-    alignItems: "center",
-  },
-  tInfoBtnCancel: {
-    backgroundColor: COLORS.surfaceDark,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  tInfoBtnCancelText: {
-    color: COLORS.text,
-    fontSize: 14,
-    fontFamily: FONT.sansBold,
-  },
-  tInfoBtnGo: {
-    backgroundColor: COLORS.primary,
-  },
-  tInfoBtnGoText: {
-    color: COLORS.white,
-    fontSize: 14,
-    fontFamily: FONT.sansBold,
   },
   dangerItem: {
     borderWidth: 1,
