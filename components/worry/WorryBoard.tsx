@@ -154,7 +154,12 @@ export function WorryBoard({
                 {item.is_mine ? "내 고민" : "익명의 수련자"}  {timeAgo(item.created_at)}
               </Text>
               <View style={{ flex: 1 }} />
-              {item.has_teacher ? <Text style={styles.badge}>선생님 답변</Text> : null}
+              {item.has_teacher ? (
+                <View style={styles.badge}>
+                  <Ionicons name="school" size={11} color={COLORS.accent} />
+                  <Text style={styles.badgeText}>요가 선생님 댓글</Text>
+                </View>
+              ) : null}
               <Ionicons name="chatbubble-outline" size={13} color={COLORS.textSecondary} />
               <Text style={styles.metaText}>{item.comment_count}</Text>
             </View>
@@ -187,9 +192,15 @@ const styles = StyleSheet.create({
   meta: { flexDirection: "row", alignItems: "center", gap: 4 },
   metaText: { ...TEXT.caption, color: COLORS.textSecondary },
   badge: {
-    fontFamily: FONT.sansBold,
-    fontSize: 11,
-    color: COLORS.accent,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingVertical: 2,
+    paddingHorizontal: 8,
     marginRight: SPACING.sm,
   },
+  badgeText: { fontFamily: FONT.sans, fontSize: 11, color: COLORS.accent },
 });
