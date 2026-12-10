@@ -28,7 +28,6 @@ import type { Routine, RoutineItem } from "../../types/teacher";
 import { SequenceGrid } from "../../components/routine/SequenceGrid";
 import { LoadingDots } from "../../components/ui/LoadingDots";
 
-
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "StudentRoutineDetail">;
 
@@ -58,9 +57,8 @@ export default function StudentRoutineDetailScreen() {
     let mounted = true;
     (async () => {
       try {
-        const { routine: r, items: it } = await studentRoutinesApi.getRoutine(
-          routineId,
-        );
+        const { routine: r, items: it } =
+          await studentRoutinesApi.getRoutine(routineId);
         if (mounted) {
           setRoutine(r);
           setItems(it as ItemWithAsana[]);
@@ -136,7 +134,11 @@ export default function StudentRoutineDetailScreen() {
   if (loading || !routine) {
     return (
       <SafeAreaView style={styles.safe} edges={["top"]}>
-        <DetailHeader onBack={() => navigation.goBack()} title="시퀀스" serif={false} />
+        <DetailHeader
+          onBack={() => navigation.goBack()}
+          title="시퀀스"
+          serif={false}
+        />
         <LoadingDots style={{ marginTop: 80 }} />
       </SafeAreaView>
     );
@@ -150,12 +152,19 @@ export default function StudentRoutineDetailScreen() {
         serif={false}
         trailing={
           isOwner
-            ? { kind: "icon", icon: "ellipsis-horizontal", onPress: openOwnerMenu }
+            ? {
+                kind: "icon",
+                icon: "ellipsis-horizontal",
+                onPress: openOwnerMenu,
+              }
             : undefined
         }
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {routine.description ? (
           <SurfaceCard style={styles.card}>
             <Text style={styles.description}>{routine.description}</Text>
@@ -166,30 +175,33 @@ export default function StudentRoutineDetailScreen() {
           <SectionLabel
             textStyle={styles.seqTitle}
             trailing={
-              !isOwner ? (
-                <TouchableOpacity
-                  style={styles.importBtn}
-                  onPress={cloneToMyRoutines}
-                  disabled={cloning}
-                  activeOpacity={0.8}
-                >
-                  {cloning ? (
-                    <ActivityIndicator size="small" color={COLORS.accent} />
-                  ) : (
-                    <>
-                      <Ionicons
-                        name="duplicate-outline"
-                        size={14}
-                        color={COLORS.accent}
-                      />
-                      <Text style={styles.importBtnText}>내 시퀀스로</Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-              ) : null
+              <View style={styles.seqTrailing}>
+                {!isOwner ? (
+                  <TouchableOpacity
+                    style={styles.importBtn}
+                    onPress={cloneToMyRoutines}
+                    disabled={cloning}
+                    activeOpacity={0.8}
+                  >
+                    {cloning ? (
+                      <ActivityIndicator size="small" color={COLORS.accent} />
+                    ) : (
+                      <>
+                        <Ionicons
+                          name="duplicate-outline"
+                          size={14}
+                          color={COLORS.accent}
+                        />
+                        <Text style={styles.importBtnText}>내 시퀀스로</Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                ) : null}
+                <Text style={styles.seqCount}>{items.length}개</Text>
+              </View>
             }
           >
-            아사나 시퀀스 ({items.length})
+            아사나 시퀀스
           </SectionLabel>
           <SequenceGrid
             items={items}
@@ -222,7 +234,11 @@ export default function StudentRoutineDetailScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  content: { paddingHorizontal: SPACING.gutter, paddingTop: SPACING.sm, paddingBottom: SPACING.xxl },
+  content: {
+    paddingHorizontal: SPACING.gutter,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.xxl,
+  },
   card: { marginBottom: SPACING.md },
   description: { ...TEXT.body, color: COLORS.text, lineHeight: 22 },
   section: { marginTop: SPACING.lg },
@@ -241,6 +257,12 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.07)",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.21)",
+  },
+  seqTrailing: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
+  seqCount: {
+    color: COLORS.textSecondary,
+    fontSize: 14,
+    fontFamily: FONT.sansSemiBold,
   },
   importBtnText: {
     color: COLORS.accent,
