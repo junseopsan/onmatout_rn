@@ -9,15 +9,13 @@ import { SPACING } from "../../constants/Design";
 import { FONT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { dmApi, type DmThreadSummary } from "../../lib/api/dm";
-import { yogaAIApi } from "../../lib/api/yogaAI";
 import { timeAgo } from "../../lib/utils/date";
 import { RootStackParamList } from "../../navigation/types";
 import { Avatar } from "../ui/Avatar";
-import { OmIcon } from "../ui/OmIcon";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-// 요가톡 탭의 대화 칸: 맨 위에 AI 상담이 고정되어 있고, 그 아래 수련자와의 1:1 대화.
+// 요가톡 탭의 대화 칸: 수련자와의 1:1 대화 목록, 맨 아래에 수련자 둘러보기.
 export function DmList({
   topInset = 0,
   bottomInset = 0,
@@ -33,7 +31,6 @@ export function DmList({
   const navigation = useNavigation<Nav>();
   const { user } = useAuth();
   const [threads, setThreads] = useState<DmThreadSummary[]>([]);
-  const [aiLast, setAiLast] = useState<{ question: string; created_at: string } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -44,8 +41,7 @@ export function DmList({
     } catch {
       // 못 읽으면 그대로 둔다 (아래로 당겨 다시 읽기)
     }
-    if (user?.id) yogaAIApi.lastQuestion(user.id).then(setAiLast).catch(() => {});
-  }, [user?.id, onUnread]);
+  }, [onUnread]);
 
   useFocusEffect(
     useCallback(() => {
@@ -78,24 +74,6 @@ export function DmList({
           }}
           tintColor={COLORS.textSecondary}
         />
-      }
-      ListHeaderComponent={
-        <TouchableOpacity
-          style={styles.row}
-          activeOpacity={0.8}
-          onPress={() => navigation.navigate("YogaAiAssistant")}
-        >
-          <View style={styles.aiAvatar}>
-            <OmIcon size={26} color={COLORS.white} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.name}>AI 상담</Text>
-            <Text style={styles.preview} numberOfLines={1}>
-              {aiLast ? `나: ${aiLast.question}` : "요가 고민을 편하게 털어놓으세요"}
-            </Text>
-          </View>
-          {aiLast ? <Text style={styles.time}>{timeAgo(aiLast.created_at)}</Text> : null}
-        </TouchableOpacity>
       }
       ListFooterComponent={
         <TouchableOpacity
@@ -162,14 +140,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: COLORS.border,
-  },
-  aiAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: COLORS.primary,
-    alignItems: "center",
-    justifyContent: "center",
   },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   name: { color: COLORS.text, fontSize: 15, fontFamily: FONT.sansSemiBold },
