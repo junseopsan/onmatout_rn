@@ -3,7 +3,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import React, { useMemo, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SequenceGrid, type SequenceGridItem } from "../../components/routine/SequenceGrid";
 import StoryShareModal from "../../components/StoryShareModal";
@@ -23,6 +23,9 @@ import { useAuthStore } from "../../stores/authStore";
 type RecordDetailRouteProp = RouteProp<RootStackParamList, "RecordDetail">;
 
 const GUTTER = 20;
+const PHOTO_GAP = 6;
+// 사진은 한 줄에 세 장. 너비를 %로 주면 그려지지 않는 경우가 있어 px로 잡는다
+const PHOTO_SIZE = Math.floor((Dimensions.get("window").width - GUTTER * 2 - PHOTO_GAP * 2) / 3);
 
 // 수련 기록 상세: 그날 남긴 글이 먼저, 그다음 사진, 수련한 아사나, AI 한마디.
 // 바탕 상자 없이 구역 사이를 여백과 가는 선으로 나눈다.
@@ -222,10 +225,10 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     fontFamily: FONT.sansRegular,
   },
-  photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: SPACING.lg },
+  photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: PHOTO_GAP, marginTop: SPACING.lg },
   photoTile: {
-    width: "32%",
-    aspectRatio: 1,
+    width: PHOTO_SIZE,
+    height: PHOTO_SIZE,
     borderRadius: 12,
     backgroundColor: COLORS.surface,
   },
