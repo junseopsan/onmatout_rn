@@ -13,8 +13,6 @@ import {
   Text,
   TouchableOpacity,
   View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
 } from "react-native";
 import DraggableFlatList, {
   RenderItemParams,
@@ -43,10 +41,13 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherRoutineCreate">;
 
 const { width: SCREEN_W } = Dimensions.get("window");
-const CARD_W = Math.round(SCREEN_W * 0.62);
-const CARD_H = Math.round(CARD_W * 1.45);
+// 고르는 곳은 3열 그리드
+const GRID_COLS = 3;
+const GRID_PAD = 16;
+const GRID_GAP = 8;
+const CELL_W = Math.floor((SCREEN_W - GRID_PAD * 2 - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS);
+const CELL_H = Math.round(CELL_W * 1.22);
 const SLOT_SIZE = 82;
-const SIDE_PAD = (SCREEN_W - CARD_W) / 2;
 
 type HistoryEntry = { items: Asana[] };
 
@@ -67,14 +68,10 @@ export default function TeacherRoutineCreateScreen() {
     "ALL",
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [centerIndex, setCenterIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftId, setDraftId] = useState<string | null>(editRoutineId);
   const [pasteOpen, setPasteOpen] = useState(false);
-  // 카드 높이는 남는 공간에 맞춘다 (기기마다 위아래 빈 곳이 생기지 않게)
-  const [cardH, setCardH] = useState(CARD_H);
-  // 이름은 저장할 때 묻는다. 무엇을 하려다 물었는지 기억해 둔다.
   const [nameFor, setNameFor] = useState<"save" | "draft" | "rename" | null>(null);
   const [visibility, setVisibility] = useState<"private" | "public">("public");
 
@@ -150,7 +147,6 @@ export default function TeacherRoutineCreateScreen() {
 
   // Reset carousel when filter or search changes
   useEffect(() => {
-    setCenterIndex(0);
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
   }, [activeCategory, searchQuery]);
 
@@ -213,15 +209,6 @@ export default function TeacherRoutineCreateScreen() {
     setHistoryIdx(newIdx);
     setItems(history[newIdx].items);
   }, [history, historyIdx]);
-
-  const handleScroll = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const x = e.nativeEvent.contentOffset.x;
-      const idx = Math.round(x / (CARD_W + 12));
-      if (idx !== centerIndex) setCenterIndex(idx);
-    },
-    [centerIndex],
-  );
 
   const addedCount = useMemo(() => {
     const m = new Map<string, number>();
@@ -440,13 +427,7 @@ export default function TeacherRoutineCreateScreen() {
       </View>
 
       {/* Carousel */}
-      <View
-        style={styles.carouselWrap}
-        onLayout={(e) => {
-          const h = Math.round(e.nativeEvent.layout.height) - 16;
-          if (h > 200 && Math.abs(h - cardH) > 1) setCardH(h);
-        }}
-      >
+      <View style={styles.carouselWrap}>
         {isLoading ? (
           <LoadingDots />
         ) : filtered.length === 0 ? (
@@ -463,20 +444,17 @@ export default function TeacherRoutineCreateScreen() {
             ref={listRef}
             data={filtered}
             keyExtractor={(a) => a.id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={CARD_W + 12}
-            decelerationRate="fast"
-            contentContainerStyle={{ paddingHorizontal: SIDE_PAD }}
-            ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
-            onScroll={handleScroll}
-            scrollEventThrottle={16}
-            renderItem={({ item, index }) => (
-              <AsanaCarouselCard
+            numColumns={GRID_COLS}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.gridContent}
+            columnWrapperStyle={{ gap: GRID_GAP }}
+            initialNumToRender={12}
+            windowSize={7}
+            renderItem={({ item }) => (
+              <AsanaGridCell
                 asana={item}
-                isCenter={index === centerIndex}
                 added={addedCount.get(item.id) ?? 0}
-                height={cardH}
                 onPress={() => addAsana(item)}
               />
             )}
@@ -699,17 +677,13 @@ function SlotImage({ asana }: { asana: Asana }) {
   return <Image source={src} style={styles.slotImg} contentFit="contain" />;
 }
 
-function AsanaCarouselCard({
+function AsanaGridCell({
   asana,
-  isCenter,
   added,
-  height,
   onPress,
 }: {
   asana: Asana;
-  isCenter: boolean;
   added: number;
-  height: number;
   onPress: () => void;
 }) {
   const src = getAsanaThumbnailSource(asana.image_number);
@@ -720,48 +694,28 @@ function AsanaCarouselCard({
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        styles.card,
-        {
-          width: CARD_W,
-          height,
-          transform: [{ scale: isCenter ? 1 : 0.9 }],
-          opacity: isCenter ? 1 : 0.55,
-        },
-      ]}
+      style={({ pressed }) => [styles.cell, pressed && { opacity: 0.7 }]}
     >
-      {cat ? (
-        <View style={[styles.cardBadge, { backgroundColor: cat.color }]}>
-          <Text style={styles.cardBadgeText}>{cat.label}</Text>
-        </View>
-      ) : null}
+      {cat ? <View style={[styles.cellDot, { backgroundColor: cat.color }]} /> : null}
       {added > 0 ? (
-        <View style={styles.cardAdded}>
-          <Ionicons name="checkmark" size={12} color={COLORS.white} />
-          <Text style={styles.cardAddedText}>{added > 1 ? `${added}번 담음` : "담음"}</Text>
+        <View style={styles.cellAdded}>
+          <Text style={styles.cellAddedText}>{added}</Text>
         </View>
-      ) : null}
-      {src ? (
-        <Image source={src} style={styles.cardImg} contentFit="contain" />
       ) : (
-        <View style={styles.cardImg}>
-          <Text style={styles.cardFallbackText}>
-            {asana.sanskrit_name_kr.charAt(0)}
-          </Text>
+        <View style={styles.cellPlus}>
+          <Ionicons name="add" size={14} color="#7B6F65" />
         </View>
       )}
-      <View style={styles.cardFooter}>
-        <Text style={styles.cardName} numberOfLines={1}>
-          {asana.sanskrit_name_kr}
-        </Text>
-        <Text style={styles.cardSub} numberOfLines={1}>
-          {asana.sanskrit_name_en}
-        </Text>
-        <View style={styles.cardAddBtn}>
-          <Ionicons name="add" size={16} color="#F5F0E8" />
-          <Text style={styles.cardAddBtnText}>{added > 0 ? "한 번 더 추가" : "추가"}</Text>
+      {src ? (
+        <Image source={src} style={styles.cellImg} contentFit="contain" />
+      ) : (
+        <View style={[styles.cellImg, { alignItems: "center", justifyContent: "center" }]}>
+          <Text style={styles.slotFallbackText}>{asana.sanskrit_name_kr.charAt(0)}</Text>
         </View>
-      </View>
+      )}
+      <Text style={styles.cellName} numberOfLines={1}>
+        {asana.sanskrit_name_kr}
+      </Text>
     </Pressable>
   );
 }
@@ -937,7 +891,50 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: COLORS.surface,
   },
-  carouselWrap: { flex: 1, justifyContent: "center", paddingVertical: 8 },
+  carouselWrap: { flex: 1, justifyContent: "center", paddingTop: 8 },
+  gridContent: { paddingHorizontal: GRID_PAD, paddingBottom: 12, gap: GRID_GAP },
+  cell: {
+    width: CELL_W,
+    height: CELL_H,
+    borderRadius: 14,
+    backgroundColor: "#F5F0E8",
+    padding: 8,
+    paddingTop: 10,
+  },
+  cellDot: { position: "absolute", top: 9, left: 9, width: 8, height: 8, borderRadius: 4 },
+  cellPlus: {
+    position: "absolute",
+    top: 5,
+    right: 5,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  cellAdded: {
+    position: "absolute",
+    top: 5,
+    right: 5,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: "#2D2421",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  cellAddedText: { color: "#F5F0E8", fontSize: 11, fontFamily: FONT.sansBold },
+  cellImg: { flex: 1, width: "100%" },
+  cellName: {
+    color: "#2D2421",
+    fontSize: 11,
+    fontFamily: FONT.sansSemiBold,
+    textAlign: "center",
+    marginTop: 4,
+  },
   chipsRowWrap: { paddingBottom: 4 },
   noResults: {
     alignItems: "center",
@@ -950,68 +947,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: FONT.sansRegular,
     textAlign: "center",
-  },
-  card: {
-    backgroundColor: "#F5F0E8",  // 따뜻한 베이지 (요가 매트 톤)
-    borderRadius: 24,
-    overflow: "hidden",
-    padding: 16,
-  },
-  cardBadge: {
-    position: "absolute",
-    top: 14,
-    left: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    zIndex: 2,
-  },
-  cardBadgeText: { color: COLORS.white, fontSize: 11, fontFamily: FONT.sansBold },
-  cardImg: { flex: 1, width: "100%" },
-  cardFallbackText: {
-    color: COLORS.text,
-    fontSize: 48,
-    fontFamily: FONT.sansRegular,
-    textAlign: "center",
-    marginTop: 60,
-  },
-  cardAdded: {
-    position: "absolute",
-    top: 14,
-    right: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: "rgba(45, 36, 33, 0.85)",
-    zIndex: 2,
-  },
-  cardAddedText: { color: COLORS.white, fontSize: 11, fontFamily: FONT.sansBold },
-  cardAddBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginTop: 12,
-    paddingHorizontal: 16,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#2D2421",
-  },
-  cardAddBtnText: { color: "#F5F0E8", fontSize: 13, fontFamily: FONT.sansBold },
-  cardFooter: {
-    paddingTop: 12,
-    alignItems: "center",
-  },
-  cardName: { color: "#2D2421", fontSize: 17, fontWeight: "500", fontFamily: "Georgia" },
-  cardSub: {
-    color: "#7B6F65",
-    fontSize: 11,
-    marginTop: 4,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    fontFamily: FONT.sansSemiBold,
   },
   bottomBar: { paddingVertical: 8, paddingBottom: 12 },
   filtersScroll: { paddingHorizontal: 16, gap: 8 },
