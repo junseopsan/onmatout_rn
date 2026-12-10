@@ -15,7 +15,6 @@ import { SPACING } from "../../constants/Design";
 import { FONT } from "../../constants/Typography";
 import { useNotification } from "../../contexts/NotificationContext";
 import { useDeleteRecord } from "../../hooks/useRecords";
-import { yogaAIApi } from "../../lib/api/yogaAI";
 import { formatDate } from "../../lib/utils/dateFormatter";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
@@ -27,7 +26,7 @@ const PHOTO_GAP = 6;
 // 사진은 한 줄에 세 장. 너비를 %로 주면 그려지지 않는 경우가 있어 px로 잡는다
 const PHOTO_SIZE = Math.floor((Dimensions.get("window").width - GUTTER * 2 - PHOTO_GAP * 2) / 3);
 
-// 수련 기록 상세: 그날 남긴 글이 먼저, 그다음 사진, 수련한 아사나, AI 한마디.
+// 수련 기록 상세: 그날 남긴 글이 먼저, 그다음 사진, 수련한 아사나.
 // 바탕 상자 없이 구역 사이를 여백과 가는 선으로 나눈다.
 export default function RecordDetailScreen() {
   const navigation =
@@ -42,28 +41,6 @@ export default function RecordDetailScreen() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [showStoryShareModal, setShowStoryShareModal] = useState(false);
-
-  const [coachComment, setCoachComment] = useState<string | null>(record.ai_comment ?? null);
-  const [coachLoading, setCoachLoading] = useState(false);
-  const [coachFailed, setCoachFailed] = useState(false);
-  const requestCoachComment = async () => {
-    if (coachLoading) return;
-    setCoachLoading(true);
-    setCoachFailed(false);
-    try {
-      const c = await yogaAIApi.recordComment(record.id);
-      if (c) {
-        setCoachComment(c);
-        queryClient.invalidateQueries({ queryKey: ["allRecords"] });
-      } else {
-        setCoachFailed(true);
-      }
-    } catch {
-      setCoachFailed(true);
-    } finally {
-      setCoachLoading(false);
-    }
-  };
 
   // 머리줄 제목은 수련한 날. 올해 기록이면 연도는 뺀다.
   const title = useMemo(() => {
@@ -164,31 +141,6 @@ export default function RecordDetailScreen() {
           </View>
         ) : null}
 
-        {/* AI 한마디: 오늘의 기록에만. 카드로 쓴 글에는 받지 않는다 */}
-        {record.card_asana_id ? null : (
-          <View style={[styles.section, styles.sectionLine]}>
-            <View style={styles.sectionHead}>
-              <Text style={styles.sectionTitle}>AI 한마디</Text>
-            </View>
-            {coachComment ? (
-              <Text style={styles.coach}>{coachComment}</Text>
-            ) : (
-              <Button
-                title={coachFailed ? "다시 받아 보기" : "이 기록에 대한 한마디 받기"}
-                variant="secondary"
-                size="small"
-                loading={coachLoading}
-                onPress={requestCoachComment}
-                style={{ alignSelf: "flex-start" }}
-              />
-            )}
-            {coachFailed && !coachComment ? (
-              <Text style={styles.coachFail}>
-                지금은 한마디를 받지 못했어요. 잠시 후 다시 시도해 주세요.
-              </Text>
-            ) : null}
-          </View>
-        )}
       </ScrollView>
 
       {/* 메뉴: 공유, 수정, 삭제 */}
@@ -242,12 +194,4 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansSemiBold },
   sectionCount: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sans },
-  coach: { color: COLORS.text, fontSize: 15, lineHeight: 24, fontFamily: FONT.sansRegular },
-  coachFail: {
-    color: COLORS.textMuted,
-    fontSize: 12,
-    lineHeight: 18,
-    fontFamily: FONT.sansRegular,
-    marginTop: 8,
-  },
 });
