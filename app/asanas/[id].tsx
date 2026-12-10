@@ -516,8 +516,23 @@ export default function AsanaDetailScreen() {
 
         {/* 내용 영역 */}
         <YStack padding="$6" backgroundColor="transparent">
-          {/* 모은 카드에서 들어왔으면 내가 쓴 글이 먼저 */}
-          {fromCard && asana?.id ? <AsanaMyCard asana={asana as any} light={lightFigure} /> : null}
+          {/* 모은 카드에서 들어왔으면 영문 이름과 분류만 짧게 보이고, 내가 쓴 글이 이어진다 */}
+          {fromCard ? (
+            <>
+              <XStack alignItems="baseline" gap={10} marginBottom="$5">
+                <Text fontSize={17} color={pal.sub} fontStyle="italic" flexShrink={1} numberOfLines={1}>
+                  {asana?.sanskrit_name_en ?? ""}
+                </Text>
+                {asana?.category_key ? (
+                  <Text fontSize={13} color={pal.muted}>
+                    {getCategoryLabel(asana.category_key)}
+                  </Text>
+                ) : null}
+              </XStack>
+              {asana?.id ? <AsanaMyCard asana={asana as any} light={lightFigure} /> : null}
+            </>
+          ) : (
+            <>
           <XStack alignItems="center" justifyContent="space-between" marginBottom="$3">
             <XStack alignItems="center" gap="$1" flex={1}>
               <Ionicons name="copy-outline" size={12} color={pal.muted} />
@@ -650,6 +665,8 @@ export default function AsanaDetailScreen() {
               )}
             </YStack>
           </YStack>
+            </>
+          )}
 
           {/* 내 카드: 이 아사나로 쓴 글, 오늘의 카드로 쓰기 */}
           {!fromCard && asana?.id ? <AsanaMyCard asana={asana as any} light={lightFigure} /> : null}
