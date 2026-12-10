@@ -54,7 +54,7 @@ const TEACHER_WORRIES: string[] = [
 ];
 
 // 진입할 때마다 섞어서 4개 (선생님이면 선생님 고민 하나를 섞는다)
-export function pickSuggestions(isTeacher: boolean): string[] {
+function pickSuggestions(isTeacher: boolean): string[] {
   const shuffle = (a: string[]) => [...a].sort(() => Math.random() - 0.5);
   if (!isTeacher) return shuffle(WORRIES).slice(0, 4);
   return [...shuffle(WORRIES).slice(0, 3), shuffle(TEACHER_WORRIES)[0]];
