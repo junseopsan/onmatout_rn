@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { RouteProp, useNavigation, usePreventRemove, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Image } from "expo-image";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -37,6 +37,7 @@ import { RootStackParamList } from "../../navigation/types";
 import type { AsanaCategory } from "../../types/asana";
 import { FONT } from "../../constants/Typography";
 import { LoadingDots } from "../../components/ui/LoadingDots";
+import { haptics } from "../../lib/haptics";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type R = RouteProp<RootStackParamList, "TeacherRoutineCreate">;
@@ -58,7 +59,7 @@ export default function TeacherRoutineCreateScreen() {
   const { user } = useAuth();
   const { data: asanas = [], isLoading } = useAllAsanasForFeed();
 
-  const [title, setTitle] = useState(editRoutineId ? "" : "새 시퀀스");
+  const [title, setTitle] = useState("");
   const [items, setItems] = useState<Asana[]>([]);
   const [history, setHistory] = useState<HistoryEntry[]>([{ items: [] }]);
   const [historyIdx, setHistoryIdx] = useState(0);
@@ -92,6 +93,11 @@ export default function TeacherRoutineCreateScreen() {
         setItems(loaded);
         setHistory([{ items: loaded }]);
         setHistoryIdx(0);
+        markSaved(
+          routine.title,
+          loaded,
+          (routine as any).visibility === "public" ? "public" : "private",
+        );
       } catch (e) {
         console.warn("[routine-create] load existing failed", e);
       }
@@ -101,22 +107,32 @@ export default function TeacherRoutineCreateScreen() {
     };
   }, [editRoutineId]);
 
+  // 바뀐 내용이 있는지: 처음(또는 마지막으로 저장한) 상태와 비교한다
+  const snapshot = (t: string, list: Asana[], v: string) =>
+    JSON.stringify([t.trim(), list.map((a) => a.id), v]);
+  const savedRef = useRef(snapshot("", [], "public"));
+  const leavingRef = useRef(false);
+  const [savedTick, setSavedTick] = useState(0);
+  const markSaved = (t: string, list: Asana[], v: string) => {
+    savedRef.current = snapshot(t, list, v);
+    setSavedTick((n) => n + 1);
+  };
+
   const listRef = useRef<FlatList<Asana>>(null);
   const slotsRef = useRef<ScrollView>(null);
 
-  // 화면 진입 시점에 한 번 셔플 — 같은 세션에선 순서 고정(스크롤/필터 시 흔들리지 않게)
-  const shuffledAsanas = useMemo(() => {
-    const arr = [...asanas];
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  }, [asanas]);
+  // 카드 번호순으로 고정 (들어올 때마다 순서가 바뀌면 찾기 어렵다)
+  const orderedAsanas = useMemo(
+    () =>
+      [...asanas].sort(
+        (x, y) => Number(x.image_number ?? 9999) - Number(y.image_number ?? 9999),
+      ),
+    [asanas],
+  );
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    let pool = shuffledAsanas;
+    let pool = orderedAsanas;
     if (activeCategory !== "ALL") {
       pool = pool.filter((a) => a.category_key === activeCategory);
     }
@@ -126,7 +142,7 @@ export default function TeacherRoutineCreateScreen() {
       const en = (a.sanskrit_name_en ?? "").toLowerCase();
       return kr.includes(q) || en.includes(q);
     });
-  }, [shuffledAsanas, activeCategory, searchQuery]);
+  }, [orderedAsanas, activeCategory, searchQuery]);
 
   // Reset carousel when filter or search changes
   useEffect(() => {
@@ -146,6 +162,7 @@ export default function TeacherRoutineCreateScreen() {
 
   const addAsana = useCallback(
     (a: Asana) => {
+      haptics.light();
       const next = [...items, a];
       setItems(next);
       pushHistory(next);
@@ -202,6 +219,18 @@ export default function TeacherRoutineCreateScreen() {
     [centerIndex],
   );
 
+  const addedCount = useMemo(() => {
+    const m = new Map<string, number>();
+    items.forEach((a) => m.set(a.id, (m.get(a.id) ?? 0) + 1));
+    return m;
+  }, [items]);
+
+  const dirty = useMemo(
+    () => snapshot(title, items, visibility) !== savedRef.current,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [title, items, visibility, savedTick],
+  );
+
   const canSubmit = title.trim().length > 0 && items.length > 0 && !submitting;
   const canDraft = title.trim().length > 0 && !savingDraft && !submitting;
 
@@ -237,6 +266,7 @@ export default function TeacherRoutineCreateScreen() {
     setSavingDraft(true);
     try {
       await persist(true);
+      markSaved(title, items, visibility);
       Alert.alert("임시저장 완료", "임시저장함에 보관했어요. 목록에는 보이지 않아요.", [
         { text: "계속 편집", style: "cancel" },
         { text: "닫기", onPress: () => navigation.goBack() },
@@ -253,17 +283,60 @@ export default function TeacherRoutineCreateScreen() {
     setSubmitting(true);
     try {
       const id = await persist(false);
+      leavingRef.current = true;
       if (origin === "student") {
         navigation.replace("StudentRoutineDetail", { routineId: id });
       } else {
         navigation.replace("TeacherRoutineDetail", { routineId: id });
       }
     } catch (e: any) {
-      Alert.alert("발행 실패", e?.message ?? "잠시 후 다시 시도해 주세요.");
+      Alert.alert("저장 실패", e?.message ?? "잠시 후 다시 시도해 주세요.");
+      leavingRef.current = false;
     } finally {
       setSubmitting(false);
     }
   };
+
+  // 바뀐 내용이 있으면 나가기 전에 묻는다 (뒤로 버튼, 스와이프 모두)
+  usePreventRemove(dirty, ({ data }) => {
+    // 저장을 마치고 나가는 중이면 묻지 않는다
+    if (leavingRef.current) {
+      navigation.dispatch(data.action);
+      return;
+    }
+    const leave = () => {
+      leavingRef.current = true;
+      navigation.dispatch(data.action);
+    };
+    Alert.alert("저장하지 않고 나갈까요?", "지금까지 담은 내용이 사라져요.", [
+      { text: "계속 만들기", style: "cancel" },
+      ...(title.trim().length > 0
+        ? [
+            {
+              text: "임시저장하고 나가기",
+              onPress: async () => {
+                try {
+                  await persist(true);
+                  leave();
+                } catch (e: any) {
+                  Alert.alert("임시저장 실패", e?.message ?? "잠시 후 다시 시도해 주세요.");
+                }
+              },
+            },
+          ]
+        : []),
+      { text: "나가기", style: "destructive" as const, onPress: leave },
+    ]);
+  });
+
+  const noUndo = historyIdx === 0;
+  const noRedo = historyIdx >= history.length - 1;
+  const saveLabel =
+    items.length === 0
+      ? "아사나를 추가해 주세요"
+      : title.trim().length === 0
+        ? "이름을 적어 주세요"
+        : `${visibility === "public" ? "공개로 저장" : "저장"} (${items.length})`;
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -274,90 +347,47 @@ export default function TeacherRoutineCreateScreen() {
         </TouchableOpacity>
 
         <View style={styles.titlePill}>
+          <Ionicons name="pencil" size={14} color={COLORS.textMuted} />
           <TextInput
             value={title}
             onChangeText={setTitle}
             style={styles.titleInput}
             placeholder="시퀀스 이름"
-            placeholderTextColor={COLORS.textSecondary}
+            placeholderTextColor={COLORS.textMuted}
             maxLength={30}
           />
         </View>
 
-        <View style={styles.iconGroup}>
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={undo}
-            disabled={historyIdx === 0}
-          >
-            <Text
-              style={[
-                styles.iconText,
-                historyIdx === 0 && { opacity: 0.3 },
-              ]}
+        {history.length > 1 ? (
+          <View style={styles.iconGroup}>
+            <TouchableOpacity
+              style={styles.iconBtn}
+              onPress={undo}
+              disabled={noUndo}
+              accessibilityLabel="되돌리기"
             >
-              ↶
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={redo}
-            disabled={historyIdx >= history.length - 1}
-          >
-            <Text
-              style={[
-                styles.iconText,
-                historyIdx >= history.length - 1 && { opacity: 0.3 },
-              ]}
+              <Ionicons
+                name="arrow-undo-outline"
+                size={22}
+                color={COLORS.text}
+                style={noUndo && { opacity: 0.3 }}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.iconBtn}
+              onPress={redo}
+              disabled={noRedo}
+              accessibilityLabel="다시 하기"
             >
-              ↷
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Search */}
-      <View style={[styles.searchWrap, styles.searchRow]}>
-        <View style={{ flex: 1 }}>
-          <SearchBar
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="아사나 이름 검색 (한글/영문)"
-          />
-        </View>
-        <TouchableOpacity
-          style={styles.pasteBtn}
-          onPress={() => setPasteOpen(true)}
-          activeOpacity={0.85}
-        >
-          <Ionicons name="clipboard-outline" size={16} color={COLORS.accent} />
-          <Text style={styles.pasteBtnText}>붙여넣기</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Filter chips */}
-      <View style={styles.chipsRowWrap}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filtersScroll}
-        >
-          <FilterChip
-            label="전체"
-            color={COLORS.textSecondary}
-            active={activeCategory === "ALL"}
-            onPress={() => setActiveCategory("ALL")}
-          />
-          {(Object.keys(CATEGORIES) as AsanaCategory[]).map((cat) => (
-            <FilterChip
-              key={cat}
-              label={CATEGORIES[cat].label}
-              color={CATEGORIES[cat].color}
-              active={activeCategory === cat}
-              onPress={() => setActiveCategory(cat)}
-            />
-          ))}
-        </ScrollView>
+              <Ionicons
+                name="arrow-redo-outline"
+                size={22}
+                color={COLORS.text}
+                style={noRedo && { opacity: 0.3 }}
+              />
+            </TouchableOpacity>
+          </View>
+        ) : null}
       </View>
 
       {/* Sequence slots (drag to reorder, long-press) */}
@@ -395,16 +425,13 @@ export default function TeacherRoutineCreateScreen() {
               </View>
             )}
             ListFooterComponent={
-              <View
-                style={[
-                  styles.slot,
-                  styles.slotEmpty,
-                  items.length > 0 && { marginLeft: 22 },
-                ]}
-              >
-                <Ionicons name="add" size={22} color={COLORS.textMuted} />
-                <Text style={styles.slotEmptyText}>아래에서 추가</Text>
-              </View>
+              items.length === 0 ? (
+                <View style={styles.slotEmpty}>
+                  <Text style={styles.slotEmptyText}>
+                    아래 카드를 누르면 여기에 순서대로 담겨요
+                  </Text>
+                </View>
+              ) : null
             }
             renderItem={({ item, drag, isActive, getIndex }: RenderItemParams<Asana>) => {
               const idx = getIndex() ?? 0;
@@ -457,6 +484,50 @@ export default function TeacherRoutineCreateScreen() {
         </GestureHandlerRootView>
       </View>
 
+      {/* Search */}
+      <View style={[styles.searchWrap, styles.searchRow]}>
+        <View style={{ flex: 1 }}>
+          <SearchBar
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="아사나 이름 검색 (한글/영문)"
+          />
+        </View>
+        <TouchableOpacity
+          style={styles.pasteBtn}
+          onPress={() => setPasteOpen(true)}
+          activeOpacity={0.85}
+          accessibilityLabel="시퀀스 붙여넣기"
+        >
+          <Ionicons name="clipboard-outline" size={20} color={COLORS.textSecondary} />
+        </TouchableOpacity>
+      </View>
+
+      {/* Filter chips */}
+      <View style={styles.chipsRowWrap}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filtersScroll}
+        >
+          <FilterChip
+            label="전체"
+            color={COLORS.textSecondary}
+            active={activeCategory === "ALL"}
+            onPress={() => setActiveCategory("ALL")}
+          />
+          {(Object.keys(CATEGORIES) as AsanaCategory[]).map((cat) => (
+            <FilterChip
+              key={cat}
+              label={CATEGORIES[cat].label}
+              color={CATEGORIES[cat].color}
+              active={activeCategory === cat}
+              onPress={() => setActiveCategory(cat)}
+            />
+          ))}
+        </ScrollView>
+      </View>
+
       {/* Carousel */}
       <View style={styles.carouselWrap}>
         {isLoading ? (
@@ -487,6 +558,7 @@ export default function TeacherRoutineCreateScreen() {
               <AsanaCarouselCard
                 asana={item}
                 isCenter={index === centerIndex}
+                added={addedCount.get(item.id) ?? 0}
                 onPress={() => addAsana(item)}
               />
             )}
@@ -555,7 +627,7 @@ export default function TeacherRoutineCreateScreen() {
           style={{ flex: 1 }}
         />
         <Button
-          title={`발행${items.length > 0 ? ` (${items.length})` : ""}`}
+          title={saveLabel}
           variant="primary"
           size="large"
           onPress={handleSave}
@@ -592,10 +664,12 @@ function SlotImage({ asana }: { asana: Asana }) {
 function AsanaCarouselCard({
   asana,
   isCenter,
+  added,
   onPress,
 }: {
   asana: Asana;
   isCenter: boolean;
+  added: number;
   onPress: () => void;
 }) {
   const src = getAsanaThumbnailSource(asana.image_number);
@@ -621,6 +695,12 @@ function AsanaCarouselCard({
           <Text style={styles.cardBadgeText}>{cat.label}</Text>
         </View>
       ) : null}
+      {added > 0 ? (
+        <View style={styles.cardAdded}>
+          <Ionicons name="checkmark" size={12} color={COLORS.white} />
+          <Text style={styles.cardAddedText}>{added > 1 ? `${added}번 담음` : "담음"}</Text>
+        </View>
+      ) : null}
       {src ? (
         <Image source={src} style={styles.cardImg} contentFit="contain" />
       ) : (
@@ -637,6 +717,10 @@ function AsanaCarouselCard({
         <Text style={styles.cardSub} numberOfLines={1}>
           {asana.sanskrit_name_en}
         </Text>
+        <View style={styles.cardAddBtn}>
+          <Ionicons name="add" size={16} color="#F5F0E8" />
+          <Text style={styles.cardAddBtnText}>{added > 0 ? "한 번 더 추가" : "추가"}</Text>
+        </View>
       </View>
     </Pressable>
   );
@@ -686,7 +770,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  iconText: { color: COLORS.text, fontSize: 20, fontFamily: FONT.sans },
   backGlyph: {
     color: COLORS.text,
     fontSize: 36,
@@ -694,7 +777,7 @@ const styles = StyleSheet.create({
     lineHeight: 36,
     marginTop: -4,
   },
-  iconGroup: { flexDirection: "row", gap: 6 },
+  iconGroup: { flexDirection: "row" },
   titlePill: {
     flex: 1,
     backgroundColor: COLORS.surface,
@@ -702,12 +785,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     paddingHorizontal: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
   titleInput: {
+    flex: 1,
     color: COLORS.text,
     fontSize: 15,
     fontFamily: FONT.sansSemiBold,
-    textAlign: "center",
     paddingVertical: 10,
   },
   slotsWrap: {
@@ -750,15 +836,16 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   slotEmpty: {
+    width: SCREEN_W - 32,
+    height: SLOT_SIZE,
+    borderRadius: 12,
     borderStyle: "dashed",
     borderWidth: 1,
     borderColor: COLORS.border,
-    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
-    gap: 4,
   },
-  slotEmptyText: { color: COLORS.textMuted, fontSize: 10, fontFamily: FONT.sansRegular },
+  slotEmptyText: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sansRegular },
   slotImgWrap: {
     flex: 1,
     width: "100%",
@@ -820,15 +907,12 @@ const styles = StyleSheet.create({
   pasteBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    justifyContent: "center",
+    width: 48,
     height: 48,
-    paddingHorizontal: 12,
     borderRadius: 12,
-    backgroundColor: "rgba(255, 255, 255, 0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.21)",
+    backgroundColor: COLORS.surface,
   },
-  pasteBtnText: { color: COLORS.accent, fontSize: 13, fontFamily: FONT.sansBold },
   carouselWrap: { flex: 1, justifyContent: "center", paddingVertical: 12 },
   chipsRowWrap: { paddingBottom: 4 },
   noResults: {
@@ -867,6 +951,31 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 60,
   },
+  cardAdded: {
+    position: "absolute",
+    top: 14,
+    right: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    backgroundColor: "rgba(45, 36, 33, 0.85)",
+    zIndex: 2,
+  },
+  cardAddedText: { color: COLORS.white, fontSize: 11, fontFamily: FONT.sansBold },
+  cardAddBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 12,
+    paddingHorizontal: 16,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#2D2421",
+  },
+  cardAddBtnText: { color: "#F5F0E8", fontSize: 13, fontFamily: FONT.sansBold },
   cardFooter: {
     paddingTop: 12,
     alignItems: "center",
