@@ -32,7 +32,10 @@ export function WorryBoard({
   bottomInset = 0,
   onScroll,
   showFab = true,
+  top,
 }: {
+  // 목록 맨 위, 모두의 고민과 내 고민 칩보다 먼저 보이는 것 (요가톡 탭의 AI 상담 카드)
+  top?: React.ReactNode;
   topInset?: number;
   bottomInset?: number;
   onScroll?: React.ComponentProps<typeof Reanimated.FlatList>["onScroll"];
@@ -116,9 +119,12 @@ export function WorryBoard({
         onEndReached={loadMore}
         onEndReachedThreshold={0.4}
         ListHeaderComponent={
-          <View style={styles.header}>
-            <FilterChip label="모두의 고민" active={scope === "all"} onPress={() => pick("all")} />
-            <FilterChip label="내 고민" active={scope === "mine"} onPress={() => pick("mine")} />
+          <View>
+            {top}
+            <View style={styles.header}>
+              <FilterChip label="모두의 고민" active={scope === "all"} onPress={() => pick("all")} />
+              <FilterChip label="내 고민" active={scope === "mine"} onPress={() => pick("mine")} />
+            </View>
           </View>
         }
         ListEmptyComponent={
