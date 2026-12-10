@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { RouteProp, useNavigation, usePreventRemove, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQueryClient } from "@tanstack/react-query";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Dimensions,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -18,7 +19,6 @@ import {
 import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsanaSearchModal from "../../components/AsanaSearchModal";
-import { SelectedAsanaList } from "../../components/record/SelectedAsanaList";
 import { AlertDialog } from "../../components/ui/AlertDialog";
 import { Button } from "../../components/ui/Button";
 import { DetailHeader } from "../../components/ui/DetailHeader";
@@ -133,6 +133,30 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   };
 
 
+  // 쓰던 내용이 있으면 나가기 전에 묻는다 (뒤로 버튼, 스와이프 모두). 저장을 마치고 나갈 때는 묻지 않는다.
+  const leavingRef = useRef(false);
+  const dirty = isEdit
+    ? memo !== (editRecord?.memo ?? "") ||
+      JSON.stringify(photos) !== JSON.stringify(Array.isArray(editRecord?.photos) ? editRecord.photos : [])
+    : memo.trim().length > 0 || photos.length > 0 || (isCard ? !!cardAsana : selectedAsanas.length > 0);
+  usePreventRemove(dirty, ({ data }) => {
+    if (leavingRef.current) {
+      navigation.dispatch(data.action);
+      return;
+    }
+    Alert.alert("저장하지 않고 나갈까요?", "쓰던 내용이 사라져요.", [
+      { text: "계속 쓰기", style: "cancel" },
+      {
+        text: "나가기",
+        style: "destructive",
+        onPress: () => {
+          leavingRef.current = true;
+          navigation.dispatch(data.action);
+        },
+      },
+    ]);
+  });
+
   // 닫기 핸들러
   const handleClose = () => {
     if (onClose) {
@@ -169,6 +193,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
       if (result.success) {
         queryClient.invalidateQueries({ queryKey: ["allRecords"] });
         showSnackbar("수련 기록을 저장했어요.", "success");
+        leavingRef.current = true;
         handleClose();
       } else {
         Alert.alert("오류", result.message || "기록 저장에 실패했습니다.");
@@ -204,6 +229,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         queryClient.invalidateQueries({ queryKey: ["allRecords"] });
         queryClient.invalidateQueries({ queryKey: ["recentRecords"] });
         showSnackbar("카드 글을 수정했어요.", "success");
+        leavingRef.current = true;
         navigation.goBack();
       } else {
         Alert.alert("오류", cardErrorMessage(result.message) ?? result.message ?? "저장하지 못했어요.");
@@ -280,6 +306,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         // 카드로 쓴 글에는 AI 한마디를 받지 않는다
 
         // 카드를 모으는 장면을 보여 주고, 장면이 끝나면 화면을 닫는다
+        leavingRef.current = true;
         setCollected({
           nameKr: cardAsana.sanskrit_name_kr,
           nameEn: cardAsana.sanskrit_name_en,
@@ -300,7 +327,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <DetailHeader title={isEdit ? "카드 글 수정" : isCard ? "오늘의 카드" : "오늘의 기록"} serif={false} onBack={handleClose} />
+      <DetailHeader title={isEdit ? "카드 글 수정" : isCard ? "오늘의 카드" : "수련 기록"} serif={false} onBack={handleClose} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -416,36 +443,33 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
             </>
           ) : (
             <>
-              {/* 수련 날짜 */}
+              {/* 수련 날짜: 대부분 오늘이라 작은 한 줄로 */}
               <View style={styles.section}>
-                <SectionLabel>수련 날짜</SectionLabel>
-                <SimpleDatePicker selectedDate={recordDate} onDateChange={setRecordDate} />
+                <SimpleDatePicker selectedDate={recordDate} onDateChange={setRecordDate} compact />
               </View>
 
               {/* 수련한 아사나 (필수) */}
               <View style={styles.section}>
-                <SectionLabel>수련한 아사나</SectionLabel>
-                <Button
-                  title="+ 아사나"
-                  size="medium"
-                  onPress={() => setSearchModalVisible(true)}
-                  style={{ alignSelf: "flex-start" }}
+                <SectionLabel
+                  trailing={
+                    <Text style={styles.asanaCount}>{selectedAsanas.length}/20</Text>
+                  }
+                >
+                  수련한 아사나
+                </SectionLabel>
+                <PickedAsanaGrid
+                  asanas={selectedAsanas}
+                  onRemove={handleAsanaRemove}
+                  onAdd={() => setSearchModalVisible(true)}
+                  canAdd={selectedAsanas.length < 20}
                 />
-                <Text style={styles.asanaCountText}>
-                  수련한 자세를 추가하세요 ({selectedAsanas.length}/20)
-                </Text>
-                {selectedAsanas.length > 0 && (
-                  <View style={styles.selectedAsanas}>
-                    <SelectedAsanaList asanas={selectedAsanas} onRemove={handleAsanaRemove} />
-                  </View>
-                )}
               </View>
 
               {/* 메모 (선택) */}
               <View style={styles.section}>
                 <SectionLabel>메모 (선택)</SectionLabel>
                 <TextInput
-                  style={styles.memoInput}
+                  style={[styles.memoInput, { minHeight: 140 }]}
                   placeholder="오늘 수련에서 느낀 점을 자유롭게 적어 보세요."
                   placeholderTextColor={COLORS.textMuted}
                   value={memo}
@@ -454,7 +478,10 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
                   maxLength={500}
                   textAlignVertical="top"
                 />
-                <Text style={styles.characterCount}>{memo.length}/500</Text>
+                {/* 글자 수는 끝이 가까울 때만 */}
+                {memo.length >= 400 ? (
+                  <Text style={styles.characterCount}>{memo.length}/500</Text>
+                ) : null}
               </View>
             </>
           )}
@@ -503,7 +530,9 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
           <Button
             title={
               !isCard
-                ? "저장"
+                ? selectedAsanas.length === 0
+                  ? "아사나를 골라 주세요"
+                  : "저장"
                 : !cardAsana
                   ? "카드를 골라 주세요"
                   : memoLeft > 0
@@ -549,7 +578,113 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   );
 }
 
+// 고른 아사나: 기록 상세와 같은 3열 작은 카드. 마지막 칸(또는 빈 상태의 넓은 칸)이 더 고르기.
+const PICK_COLS = 3;
+const PICK_GAP = 10;
+const PICK_W = Math.floor(
+  (Dimensions.get("window").width - 40 - PICK_GAP * (PICK_COLS - 1)) / PICK_COLS,
+);
+
+function PickedAsanaGrid({
+  asanas,
+  onRemove,
+  onAdd,
+  canAdd,
+}: {
+  asanas: Asana[];
+  onRemove: (id: string) => void;
+  onAdd: () => void;
+  canAdd: boolean;
+}) {
+  if (asanas.length === 0) {
+    return (
+      <TouchableOpacity style={styles.pickEmpty} onPress={onAdd} activeOpacity={0.8}>
+        <Ionicons name="add" size={20} color={COLORS.textSecondary} />
+        <Text style={styles.pickEmptyText}>수련한 아사나 고르기</Text>
+      </TouchableOpacity>
+    );
+  }
+  return (
+    <View style={styles.pickGrid}>
+      {asanas.map((a) => {
+        const thumb = getAsanaThumbnailSource(a.image_number);
+        return (
+          <View key={a.id} style={[styles.pickCard, { width: PICK_W, height: PICK_W + 22 }]}>
+            <View style={styles.pickImgWrap}>
+              {thumb ? <Image source={thumb} style={styles.pickImg} contentFit="contain" /> : null}
+            </View>
+            <Text style={styles.pickName} numberOfLines={1}>
+              {a.sanskrit_name_kr}
+            </Text>
+            <TouchableOpacity
+              style={styles.pickRemove}
+              onPress={() => onRemove(a.id)}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityLabel={`${a.sanskrit_name_kr} 빼기`}
+            >
+              <Ionicons name="close" size={13} color={COLORS.white} />
+            </TouchableOpacity>
+          </View>
+        );
+      })}
+      {canAdd ? (
+        <TouchableOpacity
+          style={[styles.pickAdd, { width: PICK_W, height: PICK_W + 22 }]}
+          onPress={onAdd}
+          activeOpacity={0.8}
+          accessibilityLabel="아사나 더 고르기"
+        >
+          <Ionicons name="add" size={22} color={COLORS.textSecondary} />
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  asanaCount: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sans },
+  pickEmpty: {
+    height: 88,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: COLORS.borderStrong,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  pickEmptyText: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansSemiBold },
+  pickGrid: { flexDirection: "row", flexWrap: "wrap", gap: PICK_GAP },
+  pickCard: { borderRadius: 12, backgroundColor: "#F5F0E8", padding: 6, overflow: "hidden" },
+  pickImgWrap: { flex: 1, marginTop: 8, alignItems: "center", justifyContent: "center" },
+  pickImg: { width: "100%", height: "100%" },
+  pickName: {
+    color: "#2D2421",
+    fontSize: 11,
+    fontFamily: FONT.sansBold,
+    textAlign: "center",
+    paddingTop: 2,
+  },
+  pickRemove: {
+    position: "absolute",
+    top: 5,
+    right: 5,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pickAdd: {
+    borderRadius: 12,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: COLORS.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   dateChips: { flexDirection: "row", gap: 8, marginBottom: 12 },
   cardPick: {
     flexDirection: "row",

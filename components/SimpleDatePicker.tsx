@@ -13,11 +13,14 @@ import { FONT } from "../constants/Typography";
 interface SimpleDatePickerProps {
   selectedDate: Date;
   onDateChange: (date: Date) => void;
+  /** 상자 없이 글자 한 줄로 보인다 (누르면 달력이 펼쳐지는 건 같다) */
+  compact?: boolean;
 }
 
 export default function SimpleDatePicker({
   selectedDate,
   onDateChange,
+  compact = false,
 }: SimpleDatePickerProps) {
   const [currentMonth, setCurrentMonth] = useState(selectedDate);
   const [isCalendarVisible, setIsCalendarVisible] = useState(false);
@@ -143,12 +146,25 @@ export default function SimpleDatePicker({
   const weekDays = ["일", "월", "화", "수", "목", "금", "토"];
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, compact && { backgroundColor: "transparent", borderWidth: 0, padding: 0, paddingHorizontal: 0, paddingVertical: 0 }]}>
       {/* 날짜 입력 필드 */}
       <TouchableOpacity
         onPress={() => setIsCalendarVisible(!isCalendarVisible)}
         activeOpacity={0.7}
       >
+        {compact ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4 }}>
+            <Ionicons name="calendar-outline" size={15} color={COLORS.textSecondary} />
+            <Text style={{ color: COLORS.text, fontSize: 15, fontFamily: FONT.sansSemiBold }}>
+              {formatDisplayDate(selectedDate)}
+            </Text>
+            <Ionicons
+              name={isCalendarVisible ? "chevron-up" : "chevron-down"}
+              size={14}
+              color={COLORS.textSecondary}
+            />
+          </View>
+        ) : (
         <View style={styles.inputContainer}>
           <TextInput
             style={styles.input}
@@ -163,6 +179,7 @@ export default function SimpleDatePicker({
             style={{ marginLeft: 8 }}
           />
         </View>
+        )}
       </TouchableOpacity>
 
       {/* 달력 (펼쳐진 상태일 때만 표시) */}
