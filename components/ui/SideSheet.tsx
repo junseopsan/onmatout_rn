@@ -19,6 +19,8 @@ interface SideSheetProps {
   title: string;
   actionLabel?: string;
   onActionPress?: () => void;
+  // 패널이 나오는 쪽. 기본은 왼쪽
+  side?: "left" | "right";
   children: React.ReactNode;
 }
 
@@ -28,6 +30,7 @@ export function SideSheet({
   title,
   actionLabel,
   onActionPress,
+  side = "left",
   children,
 }: SideSheetProps) {
   return (
@@ -37,9 +40,18 @@ export function SideSheet({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
-          <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "bottom"]}>
+      <Pressable
+        style={[
+          styles.backdrop,
+          side === "right" && { justifyContent: "flex-end" },
+        ]}
+        onPress={onClose}
+      >
+        <Pressable
+          style={[styles.sheet, side === "right" && styles.sheetRight]}
+          onPress={(e) => e.stopPropagation()}
+        >
+          <SafeAreaView style={{ flex: 1 }} edges={["top", side, "bottom"]}>
             <View style={styles.head}>
               <Text style={styles.title}>{title}</Text>
               {actionLabel && onActionPress ? (
@@ -83,6 +95,16 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.5,
     shadowRadius: 20,
     elevation: 16,
+  },
+  sheetRight: {
+    borderTopRightRadius: 0,
+    borderBottomRightRadius: 0,
+    borderRightWidth: 0,
+    borderTopLeftRadius: 20,
+    borderBottomLeftRadius: 20,
+    borderLeftWidth: 1,
+    borderLeftColor: COLORS.border,
+    shadowOffset: { width: -6, height: 0 },
   },
   head: {
     flexDirection: "row",
