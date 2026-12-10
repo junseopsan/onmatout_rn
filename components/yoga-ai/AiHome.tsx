@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Dimensions, Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import Reanimated from "react-native-reanimated";
 import { COLORS } from "../../constants/Colors";
@@ -12,7 +12,10 @@ import { yogaAIApi } from "../../lib/api/yogaAI";
 import { RootStackParamList } from "../../navigation/types";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
-type Session = { threadId: string; title: string; lastAt: string; count: number };
+type Session = { threadId: string; title: string; firstQuestion: string; lastAt: string; count: number };
+// 방금 보낸 고민: 답이 다 만들어져야 지난 상담으로 기록되므로, 그 전까지는 이 쪽지로 보여 준다
+type Pending = { question: string; at: number };
+const PENDING_MAX_MS = 3 * 60 * 1000;
 
 // 종이 색: 아사나 카드와 같은 계열. 지난 쪽지는 조금씩 다른 종이로 보이게 번갈아 쓴다.
 const PAPER = "#F5F0E8";
@@ -52,18 +55,46 @@ export function AiHome({
     if (!q) return;
     Keyboard.dismiss();
     setQuestion("");
+    setPending({ question: q, at: Date.now() });
     navigation.navigate("YogaAiAssistant", { initialQuestion: q });
   };
 
+  const [pending, setPending] = useState<Pending | null>(null);
+
+  const reload = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      setSessions((await yogaAIApi.listMySessions(user.id)) as Session[]);
+    } catch {
+      // 못 읽으면 그대로 둔다
+    }
+  }, [user?.id]);
+
   useFocusEffect(
     useCallback(() => {
-      if (!user?.id) return;
-      yogaAIApi
-        .listMySessions(user.id)
-        .then((list) => setSessions(list as Session[]))
-        .catch(() => {});
-    }, [user?.id]),
+      reload();
+    }, [reload]),
   );
+
+  // 방금 보낸 고민이 기록으로 들어왔으면 임시 쪽지를 뗀다
+  const arrived =
+    !!pending &&
+    sessions.some(
+      (s) => s.firstQuestion === pending.question && new Date(s.lastAt).getTime() >= pending.at - 60000,
+    );
+  useEffect(() => {
+    if (!pending) return;
+    if (arrived) {
+      setPending(null);
+      return;
+    }
+    // 답이 만들어질 때까지 몇 초마다 다시 읽는다. 너무 오래 걸리면 그만둔다.
+    const t = setInterval(() => {
+      if (Date.now() - pending.at > PENDING_MAX_MS) setPending(null);
+      else reload();
+    }, 4000);
+    return () => clearInterval(t);
+  }, [pending, arrived, reload]);
 
   return (
     <Reanimated.ScrollView
@@ -103,8 +134,16 @@ export function AiHome({
       </View>
 
       {/* 지난 고민: 쪽지로 붙어 있다 */}
-      {sessions.length > 0 ? (
+      {sessions.length > 0 || pending ? (
         <View style={styles.past}>
+          {pending && !arrived ? (
+            <View style={[styles.pastNote, { backgroundColor: PAPER, transform: [{ rotate: "0.8deg" }] }]}>
+              <Text style={styles.pastText} numberOfLines={4}>
+                {pending.question}
+              </Text>
+              <Text style={styles.pastTime}>답을 적는 중이에요</Text>
+            </View>
+          ) : null}
           {sessions.map((s, i) => (
             <TouchableOpacity
               key={s.threadId || "legacy"}
