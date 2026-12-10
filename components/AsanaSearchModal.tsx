@@ -52,6 +52,16 @@ export default function AsanaSearchModal({
   const [, setHasMore] = useState(false);
   const [, setCurrentPage] = useState(1);
 
+  // 이미 고른 아사나의 id. 부모가 매번 새 배열(예: [])을 넘겨도 내용이 같으면 같은 값으로 본다.
+  // (배열 자체에 기대면 부모가 다시 그려질 때마다 목록을 새로 불러와 화면이 깜빡인다)
+  const selectedKey = selectedAsanas.map((a) => a.id).join(",");
+  const selectedIds = React.useMemo(
+    () => new Set(selectedKey ? selectedKey.split(",") : []),
+    [selectedKey]
+  );
+  const selectedIdsRef = React.useRef(selectedIds);
+  selectedIdsRef.current = selectedIds;
+
   // 모든 아사나를 한 번 로드해 로컬 검색(아사나 탭과 동일 정규화)으로 사용
   const loadAllAsanas = React.useCallback(async () => {
     try {
@@ -60,10 +70,7 @@ export default function AsanaSearchModal({
       if (result.success && result.data) {
         const unique = removeDuplicates(result.data);
         setAllAsanas(unique);
-        const initial = unique.filter(
-          (asana) =>
-            !selectedAsanas.find((selected) => selected.id === asana.id)
-        );
+        const initial = unique.filter((asana) => !selectedIdsRef.current.has(asana.id));
         setSearchResults(sortAsanasByCardOrder(initial));
         setHasMore(false);
       } else {
@@ -77,7 +84,7 @@ export default function AsanaSearchModal({
       setSearching(false);
       setLoadingMore(false);
     }
-  }, [selectedAsanas]);
+  }, []);
 
   // 검색 실행
   // 검색 실행 (로컬 전체 데이터 기반)
@@ -94,16 +101,14 @@ export default function AsanaSearchModal({
         ? filterAsanasByQuery(base, query)
         : base;
 
-      const withoutSelected = filteredByQuery.filter(
-        (asana) => !selectedAsanas.find((s) => s.id === asana.id)
-      );
+      const withoutSelected = filteredByQuery.filter((asana) => !selectedIds.has(asana.id));
 
       // 이름으로 찾을 때는 가나다순, 아니면 카드 번호 순서
       const unique = removeDuplicates(withoutSelected);
       setSearchResults(query.trim() ? sortAsanasByName(unique) : sortAsanasByCardOrder(unique));
       setHasMore(false);
     },
-    [allAsanas, selectedAsanas]
+    [allAsanas, selectedIds]
   );
 
   // 모달이 열릴 때 모든 아사나 로드
