@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     paddingBottom: PADDING_BOTTOM,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: COLORS.borderStrong,
+    borderColor: COLORS.border,
     overflow: "hidden",
     position: "absolute",
     left: BAR_SIDE,
