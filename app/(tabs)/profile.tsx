@@ -312,7 +312,7 @@ export default function ProfileScreen() {
             ) : (
               <CardWall
                 cards={cards}
-                onPress={(c) => handleRecordPress(c.records[0])}
+                onPress={(c) => navigation.navigate("AsanaDetail", { id: c.asanaId, fromCard: true })}
               />
             )
           ) : recordsToList.length === 0 ? (

@@ -45,7 +45,8 @@ export type RootStackParamList = {
   Notifications: undefined;
   ProfileInfo: undefined;
   EditNickname: undefined;
-  AsanaDetail: { id: string };
+  // fromCard: 수련 탭의 모은 카드에서 들어옴 (머리줄에 이름, 내가 쓴 글을 위로)
+  AsanaDetail: { id: string; fromCard?: boolean };
   PrivacyPolicy: undefined;
   TermsOfService: undefined;
   CreateSupportRequest: undefined;

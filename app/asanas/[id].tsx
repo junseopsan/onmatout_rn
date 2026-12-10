@@ -116,7 +116,7 @@ export default function AsanaDetailScreen() {
   const route = useRoute<AsanaDetailRouteProp>();
   const navigation = useNavigation<any>();
   const { showSnackbar } = useNotification();
-  const { id } = route.params;
+  const { id, fromCard = false } = route.params;
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const { isAuthenticated } = useAuth();
   // 그림 보기 방식 (어두운 배경 / 밝은 배경). 고른 값은 기기에 기억한다.
@@ -343,6 +343,20 @@ export default function AsanaDetailScreen() {
             <Ionicons name="chevron-back" size={26} color="#111111" />
           </Animated.View>
         </TouchableOpacity>
+        {/* 모은 카드에서 들어왔을 때는 머리줄에 아사나 이름 */}
+        {fromCard ? (
+          <Text
+            flex={1}
+            textAlign="center"
+            numberOfLines={1}
+            fontSize={17}
+            fontWeight="600"
+            color={pal.text}
+            marginHorizontal={8}
+          >
+            {asana?.sanskrit_name_kr ?? ""}
+          </Text>
+        ) : null}
         <FigureThemeSwitch light={switchLight} onToggle={toggleFigure} />
       </View>
       <Animated.View style={{ flex: 1, opacity: contentFade }}>
@@ -502,6 +516,8 @@ export default function AsanaDetailScreen() {
 
         {/* 내용 영역 */}
         <YStack padding="$6" backgroundColor="transparent">
+          {/* 모은 카드에서 들어왔으면 내가 쓴 글이 먼저 */}
+          {fromCard && asana?.id ? <AsanaMyCard asana={asana as any} light={lightFigure} /> : null}
           <XStack alignItems="center" justifyContent="space-between" marginBottom="$3">
             <XStack alignItems="center" gap="$1" flex={1}>
               <Ionicons name="copy-outline" size={12} color={pal.muted} />
@@ -636,7 +652,7 @@ export default function AsanaDetailScreen() {
           </YStack>
 
           {/* 내 카드: 이 아사나로 쓴 글, 오늘의 카드로 쓰기 */}
-          {asana?.id ? <AsanaMyCard asana={asana as any} light={lightFigure} /> : null}
+          {!fromCard && asana?.id ? <AsanaMyCard asana={asana as any} light={lightFigure} /> : null}
 
           {/* 아사나 카드 (인스타그램에 게시된 카드가 있는 아사나만) */}
           {asana?.id ? <AsanaCards asanaId={asana.id} light={lightFigure} /> : null}
