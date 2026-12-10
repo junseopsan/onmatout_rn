@@ -174,6 +174,9 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
     }
   };
 
+  // 카드 글에서 모자란 글자 수
+  const memoLeft = Math.max(0, CARD_MEMO_MIN - memo.trim().length);
+
   // 저장
   const handleSave = async () => {
     // 로그인 체크
@@ -445,11 +448,21 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         {/* 저장 버튼 */}
         <View style={styles.bottomActions}>
           <Button
-            title={isCard ? "카드 모으기" : "저장"}
+            title={
+              !isCard
+                ? "저장"
+                : !cardAsana
+                  ? "카드를 골라 주세요"
+                  : memoLeft > 0
+                    ? `${memoLeft}자 더 적어 주세요`
+                    : "카드 모으기"
+            }
             size="large"
             loading={loading}
-            disabled={selectedAsanas.length === 0}
+            // 카드는 고른 카드와 글 길이로, 기록은 고른 아사나로 켜진다
+            disabled={isCard ? !cardAsana || memoLeft > 0 : selectedAsanas.length === 0}
             onPress={handleSave}
+            style={{ flex: 1 }}
           />
         </View>
       </KeyboardAvoidingView>
