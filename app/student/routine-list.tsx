@@ -27,32 +27,39 @@ import {
 } from "../../lib/api/routines-student";
 import { haptics } from "../../lib/haptics";
 import { RootStackParamList } from "../../navigation/types";
-import { useRoles } from "../../hooks/useRoles";
+import { teacherApi } from "../../lib/api/teacher";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-type Tab = "shared" | "discover";
+type Tab = "shared" | "discover" | "drafts";
 
 export default function StudentRoutineListScreen() {
   const navigation = useNavigation<Nav>();
   const { user } = useAuth();
-  const { isTeacher } = useRoles();
   const [tab, setTab] = useState<Tab>("discover");
   const collapsing = useCollapsingTop(true);
   const [shared, setShared] = useState<RoutineSummary[]>([]);
   const [discover, setDiscover] = useState<RoutineSummary[]>([]);
+  // 만들다 임시저장한 내 시퀀스. 있을 때만 탭이 보인다.
+  const [drafts, setDrafts] = useState<RoutineSummary[]>([]);
   const [loadingShared, setLoadingShared] = useState(true);
   const [loadingDiscover, setLoadingDiscover] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const [s, d] = await Promise.all([
+      const [s, d, mine] = await Promise.all([
         studentRoutinesApi.listSharedRoutines(user?.id),
         studentRoutinesApi.listPublicRoutines(user?.id),
+        user?.id ? teacherApi.listMyRoutines(user.id).catch(() => []) : Promise.resolve([]),
       ]);
       setShared(s);
       setDiscover(d);
+      const myDrafts = (mine as any[])
+        .filter((r) => r.is_draft)
+        .map((r) => ({ ...r, item_count: r.routine_items?.[0]?.count ?? 0 }) as RoutineSummary);
+      setDrafts(myDrafts);
+      if (myDrafts.length === 0) setTab((t) => (t === "drafts" ? "shared" : t));
     } catch (e) {
       console.warn("[StudentRoutineList] failed", e);
     } finally {
@@ -68,7 +75,7 @@ export default function StudentRoutineListScreen() {
   );
 
   const isLoading = tab === "shared" ? loadingShared : loadingDiscover;
-  const data = tab === "shared" ? shared : discover;
+  const data = tab === "shared" ? shared : tab === "drafts" ? drafts : discover;
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -102,18 +109,6 @@ export default function StudentRoutineListScreen() {
         >
           <Ionicons name="add" size={28} color={COLORS.text} />
         </TouchableOpacity>
-        <View style={{ flex: 1 }} />
-        {isTeacher ? (
-          <TouchableOpacity
-            style={styles.manageLink}
-            onPress={() => navigation.navigate("TeacherRoutineList")}
-            activeOpacity={0.7}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Text style={styles.manageText}>공유 관리</Text>
-            <Ionicons name="chevron-forward" size={14} color={COLORS.textSecondary} />
-          </TouchableOpacity>
-        ) : null}
       </View>
       <View style={styles.tabsRow}>
         <SegmentTab
@@ -133,6 +128,17 @@ export default function StudentRoutineListScreen() {
             setTab("shared");
           }}
         />
+        {drafts.length > 0 ? (
+          <SegmentTab
+            label="임시저장"
+            count={drafts.length}
+            active={tab === "drafts"}
+            onPress={() => {
+              haptics.select();
+              setTab("drafts");
+            }}
+          />
+        ) : null}
       </View>
       </CollapsingTop>
 
@@ -186,7 +192,12 @@ export default function StudentRoutineListScreen() {
               creatorFallback="선생님"
               onToggleLike={studentRoutinesApi.toggleRoutineLike}
               onPress={() =>
-                navigation.navigate("StudentRoutineDetail", { routineId: r.id })
+                tab === "drafts"
+                  ? navigation.navigate("TeacherRoutineCreate", {
+                      routineId: r.id,
+                      origin: "student",
+                    })
+                  : navigation.navigate("StudentRoutineDetail", { routineId: r.id })
               }
             />
           ))}
@@ -245,7 +256,5 @@ const styles = StyleSheet.create({
   segmentCount: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sans },
   segmentUnderline: { height: 2, alignSelf: "stretch", borderRadius: 1, backgroundColor: "transparent" },
   segmentUnderlineActive: { backgroundColor: COLORS.text },
-  manageLink: { flexDirection: "row", alignItems: "center", gap: 2 },
-  manageText: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
   list: { paddingHorizontal: SPACING.gutter, paddingBottom: TAB_BAR_HEIGHT + 32 },
 });
