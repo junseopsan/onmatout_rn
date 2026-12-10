@@ -201,7 +201,7 @@ export default function StudentRoutineDetailScreen() {
               </View>
             }
           >
-            아사나 시퀀스
+            {""}
           </SectionLabel>
           <SequenceGrid
             items={items}
