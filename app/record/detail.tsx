@@ -1,36 +1,31 @@
-import { Ionicons } from "@expo/vector-icons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import React, { useState } from "react";
-import {
-  ActionSheetIOS,
-  Alert,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { Button as TButton, Card, YStack } from "tamagui";
+import React, { useMemo, useState } from "react";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { SequenceGrid, type SequenceGridItem } from "../../components/routine/SequenceGrid";
 import StoryShareModal from "../../components/StoryShareModal";
-import { CATEGORIES } from "../../constants/categories";
+import { Button } from "../../components/ui/Button";
+import { DetailHeader } from "../../components/ui/DetailHeader";
+import { Sheet } from "../../components/ui/Sheet";
 import { COLORS } from "../../constants/Colors";
+import { SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 import { useNotification } from "../../contexts/NotificationContext";
 import { useDeleteRecord } from "../../hooks/useRecords";
+import { yogaAIApi } from "../../lib/api/yogaAI";
 import { formatDate } from "../../lib/utils/dateFormatter";
-import { getAsanaThumbnailSource } from "../../lib/asanaImages";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
-import { AsanaCategory } from "../../types/asana";
-import { FONT } from "../../constants/Typography";
-import { Button } from "../../components/ui/Button";
-import { yogaAIApi } from "../../lib/api/yogaAI";
-import { useQueryClient } from "@tanstack/react-query";
 
 type RecordDetailRouteProp = RouteProp<RootStackParamList, "RecordDetail">;
 
+const GUTTER = 20;
+
+// 수련 기록 상세: 그날 남긴 글이 먼저, 그다음 사진, 수련한 아사나, AI 한마디.
+// 바탕 상자 없이 구역 사이를 여백과 가는 선으로 나눈다.
 export default function RecordDetailScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -39,6 +34,12 @@ export default function RecordDetailScreen() {
 
   const deleteRecordMutation = useDeleteRecord();
   const queryClient = useQueryClient();
+  const { showSnackbar } = useNotification();
+  const user = useAuthStore((st) => st.user);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showStoryShareModal, setShowStoryShareModal] = useState(false);
+
   const [coachComment, setCoachComment] = useState<string | null>(record.ai_comment ?? null);
   const [coachLoading, setCoachLoading] = useState(false);
   const [coachFailed, setCoachFailed] = useState(false);
@@ -60,77 +61,47 @@ export default function RecordDetailScreen() {
       setCoachLoading(false);
     }
   };
-  const { showSnackbar } = useNotification();
-  const [showStoryShareModal, setShowStoryShareModal] = useState(false);
-  const user = useAuthStore((st) => st.user);
 
-  // 메뉴 표시
-  const showMenu = () => {
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: ["취소", "공유", "수정", "삭제"],
-          destructiveButtonIndex: 3,
-          cancelButtonIndex: 0,
-          title: "수련 기록",
-        },
-        (buttonIndex) => {
-          if (buttonIndex === 1) {
-            setShowStoryShareModal(true);
-          } else if (buttonIndex === 2) {
-            handleEdit();
-          } else if (buttonIndex === 3) {
-            handleDeleteRecord();
-          }
-        },
-      );
-    } else {
-      Alert.alert("수련 기록", "작업을 선택하세요", [
-        { text: "취소", style: "cancel" },
-        { text: "공유", onPress: () => setShowStoryShareModal(true) },
-        { text: "수정", onPress: handleEdit },
-        { text: "삭제", style: "destructive", onPress: handleDeleteRecord },
-      ]);
-    }
-  };
+  // 머리줄 제목은 수련한 날. 올해 기록이면 연도는 뺀다.
+  const title = useMemo(() => {
+    const full = formatDate(record.practice_date || record.date || record.created_at);
+    const thisYear = `${new Date().getFullYear()}년 `;
+    return full.startsWith(thisYear) ? full.slice(thisYear.length) : full;
+  }, [record.practice_date, record.date, record.created_at]);
 
-  // 수정 처리
+  // 수련한 아사나: 시퀀스 상세와 같은 3열 카드로 보인다
+  const asanaItems: SequenceGridItem[] = useMemo(
+    () =>
+      (Array.isArray(record.asanas) ? record.asanas : [])
+        .filter((a: any) => a && typeof a === "object" && a.id)
+        .map((a: any, i: number) => ({
+          id: `${a.id}-${i}`,
+          asanas: {
+            id: a.id as string,
+            sanskrit_name_kr: (a.sanskrit_name_kr as string) ?? "",
+            image_number: (a.image_number as string | null) ?? null,
+            category_key: (a.category_key as string | null) ?? null,
+          },
+        })),
+    [record.asanas],
+  );
+
+  const photos: string[] = Array.isArray(record.photos) ? record.photos : [];
+
   const handleEdit = () => {
     navigation.navigate("EditRecord", { record });
   };
 
-  // 아사나 이미지: 로컬 썸네일
-  const getAsanaImageSource = (imageNumber: string) =>
-    getAsanaThumbnailSource(imageNumber);
-
-  // 카테고리 정보 가져오기
-  const getCategoryInfo = (categoryName: string) => {
-    const category = CATEGORIES[categoryName as AsanaCategory];
-    if (category) {
-      return {
-        label: category.label,
-        color: category.color,
-      };
-    }
-    return {
-      label: "기타",
-      color: COLORS.textSecondary,
-    };
-  };
-
-  // 기록 삭제
   const handleDeleteRecord = () => {
     Alert.alert("기록 삭제", "이 수련 기록을 삭제하시겠습니까?", [
-      {
-        text: "취소",
-        style: "cancel",
-      },
+      { text: "취소", style: "cancel" },
       {
         text: "삭제",
         style: "destructive",
         onPress: async () => {
           try {
             await deleteRecordMutation.mutateAsync(record.id);
+            queryClient.invalidateQueries({ queryKey: ["allRecords"] });
             showSnackbar("수련 기록이 삭제되었습니다.", "success");
             navigation.goBack();
           } catch (error) {
@@ -142,211 +113,62 @@ export default function RecordDetailScreen() {
     ]);
   };
 
+  // 메뉴를 닫은 뒤에 다음 동작을 한다 (시트가 닫히는 중에 다른 창을 띄우면 겹친다)
+  const afterMenu = (fn: () => void) => {
+    setMenuOpen(false);
+    setTimeout(fn, 250);
+  };
+
   return (
-    <View style={styles.container}>
-      {/* 헤더 */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}
-        >
-          <Ionicons name="arrow-back" size={24} color={COLORS.text} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>수련 기록</Text>
-        <TouchableOpacity onPress={showMenu} style={styles.menuButton}>
-          <Ionicons name="ellipsis-horizontal" size={24} color={COLORS.text} />
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <DetailHeader
+        onBack={() => navigation.goBack()}
+        title={title}
+        serif={false}
+        trailing={{ kind: "icon", icon: "ellipsis-horizontal", onPress: () => setMenuOpen(true) }}
+      />
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* 메인 카드 */}
-        <View style={styles.mainCard}>
-          {/* 제목과 날짜 */}
-          <View style={styles.headerCard}>
-            <View style={styles.dateContainer}>
-              <Ionicons
-                name="calendar-outline"
-                size={16}
-                color={COLORS.accent}
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {/* 그날 남긴 글 */}
+        {record.memo ? <Text style={styles.memo}>{record.memo}</Text> : null}
+
+        {/* 사진 */}
+        {photos.length > 0 ? (
+          <View style={styles.photoGrid}>
+            {photos.map((url, idx) => (
+              <Image
+                key={`${url}-${idx}`}
+                source={{ uri: url }}
+                style={styles.photoTile}
+                contentFit="cover"
               />
-              <Text style={styles.dateText}>
-                {formatDate(
-                  record.practice_date || record.date || record.created_at,
-                )}
-              </Text>
-            </View>
+            ))}
           </View>
+        ) : null}
 
-          {/* 아사나 그리드 */}
-          {record.asanas && record.asanas.length > 0 && (
-            <View style={styles.asanasSection}>
-              <View style={styles.asanasHeader}>
-                <Text style={styles.asanasTitle}>수련한 아사나</Text>
-              </View>
-              <View style={styles.asanasGrid}>
-                {record.asanas.map((asana: any, index: number) => {
-                  const imageSource = getAsanaImageSource(asana.image_number);
-                  const categoryInfo = getCategoryInfo(
-                    asana.category_key || "",
-                  );
-                  return (
-                    <Card
-                      key={index}
-                      backgroundColor="#4A4A4A"
-                      borderRadius="$4"
-                      overflow="hidden"
-                      shadowColor="$shadow"
-                      shadowOffset={{ width: 0, height: 2 }}
-                      shadowOpacity={0.1}
-                      shadowRadius={4}
-                      elevation={3}
-                      width="48%"
-                      pressStyle={{ opacity: 0.8 }}
-                    >
-                      {/* 이미지 영역 */}
-                      <YStack
-                        height={160}
-                        backgroundColor="#9A9A9A"
-                        position="relative"
-                      >
-                        {imageSource ? (
-                          <YStack
-                            flex={1}
-                            justifyContent="center"
-                            alignItems="center"
-                            backgroundColor="#FFFFFF"
-                          >
-                            <Image
-                              source={imageSource}
-                              style={{
-                                width: "80%",
-                                height: "80%",
-                                maxWidth: 120,
-                                maxHeight: 100,
-                              }}
-                              contentFit="contain"
-                              placeholder="이미지 로딩 중..."
-                              placeholderContentFit="contain"
-                              onError={() => {
-                                console.log(
-                                  "아사나 이미지 로딩 실패:",
-                                  asana.image_number,
-                                );
-                              }}
-                            />
-                          </YStack>
-                        ) : (
-                          <YStack
-                            flex={1}
-                            justifyContent="center"
-                            alignItems="center"
-                            backgroundColor="#9A9A9A"
-                          >
-                            <Text
-                              style={{
-                                fontSize: 28,
-                                fontFamily: FONT.sansBold,
-                                color: COLORS.textSecondary,
-                              }}
-                            >
-                              이미지 없음
-                            </Text>
-                          </YStack>
-                        )}
-
-                        {/* 카테고리 배지를 이미지 영역 좌측 상단에 배치 */}
-                        <View
-                          style={{
-                            position: "absolute",
-                            top: 0,
-                            left: 0,
-                            shadowColor: "#000",
-                            shadowOffset: { width: 0, height: 2 },
-                            shadowOpacity: 0.3,
-                            shadowRadius: 4,
-                            elevation: 5,
-                          }}
-                        >
-                          <TButton
-                            backgroundColor={categoryInfo.color}
-                            paddingHorizontal="$2"
-                            paddingVertical="$1"
-                            borderRadius={0}
-                            borderTopLeftRadius={0}
-                            borderTopRightRadius={0}
-                            borderBottomLeftRadius={0}
-                            borderBottomRightRadius={8}
-                            disabled
-                            height="auto"
-                            minHeight={24}
-                          >
-                            <Text
-                              style={{
-                                fontSize: 11,
-                                fontFamily: FONT.sansBold,
-                                color: "white",
-                              }}
-                            >
-                              {categoryInfo.label}
-                            </Text>
-                          </TButton>
-                        </View>
-                      </YStack>
-
-                      {/* 내용 영역 */}
-                      <YStack padding="$3" paddingTop="$1">
-                        {/* 한국어 이름 */}
-                        <Text
-                          style={{
-                            fontSize: 14,
-                            fontFamily: FONT.sansBold,
-                            color: "#FFFFFF",
-                            marginBottom: 4,
-                          }}
-                          numberOfLines={1}
-                        >
-                          {asana.sanskrit_name_kr}
-                        </Text>
-
-                        {/* 영어 이름 */}
-                        <Text
-                          style={{
-                            fontSize: 12,
-                            fontFamily: FONT.sansRegular,
-                            color: "#E0E0E0",
-                            fontStyle: "italic",
-                          }}
-                          numberOfLines={1}
-                        >
-                          {asana.sanskrit_name_en}
-                        </Text>
-                      </YStack>
-                    </Card>
-                  );
-                })}
-              </View>
+        {/* 수련한 아사나 */}
+        {asanaItems.length > 0 ? (
+          <View style={[styles.section, (record.memo || photos.length > 0) && styles.sectionLine]}>
+            <View style={styles.sectionHead}>
+              <Text style={styles.sectionTitle}>수련한 아사나</Text>
+              <Text style={styles.sectionCount}>{asanaItems.length}개</Text>
             </View>
-          )}
+            <SequenceGrid
+              items={asanaItems}
+              horizontalInset={GUTTER * 2}
+              onPressAsana={(asanaId) => navigation.navigate("AsanaDetail", { id: asanaId })}
+            />
+          </View>
+        ) : null}
 
-
-          {/* 메모 섹션 */}
-          {record.memo && (
-            <View style={styles.memoCard}>
-              <View style={styles.memoHeader}>
-                <Text style={styles.memoTitle}>메모</Text>
-              </View>
-              <Text style={styles.memoContent}>{record.memo}</Text>
-            </View>
-          )}
-
-          {/* AI 한마디: 오늘의 기록에만. 카드로 쓴 글에는 받지 않는다 */}
-          {record.card_asana_id ? null : (
-          <View style={styles.memoCard}>
-            <View style={styles.memoHeader}>
-              <Text style={styles.memoTitle}>AI 한마디</Text>
+        {/* AI 한마디: 오늘의 기록에만. 카드로 쓴 글에는 받지 않는다 */}
+        {record.card_asana_id ? null : (
+          <View style={[styles.section, styles.sectionLine]}>
+            <View style={styles.sectionHead}>
+              <Text style={styles.sectionTitle}>AI 한마디</Text>
             </View>
             {coachComment ? (
-              <Text style={styles.memoContent}>{coachComment}</Text>
+              <Text style={styles.coach}>{coachComment}</Text>
             ) : (
               <Button
                 title={coachFailed ? "다시 받아 보기" : "이 기록에 대한 한마디 받기"}
@@ -358,46 +180,26 @@ export default function RecordDetailScreen() {
               />
             )}
             {coachFailed && !coachComment ? (
-              <Text style={[styles.memoContent, { color: COLORS.textMuted, fontSize: 12, marginTop: 8 }]}>
+              <Text style={styles.coachFail}>
                 지금은 한마디를 받지 못했어요. 잠시 후 다시 시도해 주세요.
               </Text>
             ) : null}
           </View>
-          )}
-
-          {/* 사진 섹션 */}
-          {Array.isArray(record.photos) && record.photos.length > 0 ? (
-            <View style={styles.photoGrid}>
-              {(record.photos as string[]).map((url, idx) => (
-                <Image
-                  key={`${url}-${idx}`}
-                  source={{ uri: url }}
-                  style={styles.photoTile}
-                  contentFit="cover"
-                />
-              ))}
-            </View>
-          ) : null}
-
-          {/* 공유 */}
-          <View style={styles.actionsContainer}>
-            <TouchableOpacity
-              style={styles.actionButton}
-              onPress={() => setShowStoryShareModal(true)}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name="share-outline"
-                size={16}
-                color={COLORS.textSecondary}
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* 하단 여백 */}
-        <View style={styles.bottomSpacer} />
+        )}
       </ScrollView>
+
+      {/* 메뉴: 공유, 수정, 삭제 */}
+      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)}>
+        <View style={{ gap: SPACING.sm }}>
+          <Button
+            title="공유"
+            variant="secondary"
+            onPress={() => afterMenu(() => setShowStoryShareModal(true))}
+          />
+          <Button title="수정" variant="secondary" onPress={() => afterMenu(handleEdit)} />
+          <Button title="삭제" variant="destructive" onPress={() => afterMenu(handleDeleteRecord)} />
+        </View>
+      </Sheet>
 
       {/* 스토리 공유: 이미지 작게, 글 다 보이게 재배치된 카드 */}
       <StoryShareModal
@@ -407,189 +209,42 @@ export default function RecordDetailScreen() {
         record={record}
         userName={user?.profile?.name}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: 60,
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.surface,
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontFamily: FONT.sansSemiBold,
+  container: { flex: 1, backgroundColor: COLORS.background },
+  content: { paddingHorizontal: GUTTER, paddingTop: SPACING.md, paddingBottom: 48 },
+  memo: {
     color: COLORS.text,
-  },
-  menuButton: {
-    padding: 8,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-  },
-  mainCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 20,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  headerCard: {
-    marginBottom: 24,
-  },
-  recordTitle: {
-    fontSize: 24,
-    fontFamily: FONT.sansBold,
-    color: COLORS.text,
-    marginBottom: 12,
-    lineHeight: 32,
-  },
-  dateContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  dateText: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    fontFamily: FONT.sans,
-  },
-  timeText: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    fontFamily: FONT.sans,
-  },
-  asanasSection: {
-    marginBottom: 24,
-  },
-  asanasHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 16,
-    gap: 8,
-  },
-  asanasTitle: {
-    fontSize: 18,
-    fontFamily: FONT.sansSemiBold,
-    color: COLORS.text,
-    flex: 1,
-  },
-  asanaCount: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  asanaCountText: {
-    fontSize: 12,
-    fontFamily: FONT.sansBold,
-    color: "white",
-  },
-  asanasGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  statesSection: {
-    marginBottom: 12,
-  },
-  statesHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 16,
-    gap: 8,
-  },
-  statesTitle: {
-    fontSize: 18,
-    fontFamily: FONT.sansSemiBold,
-    color: COLORS.text,
-  },
-  statesContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  stateChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  stateText: {
-    fontSize: 14,
-    fontFamily: FONT.sans,
-  },
-  memoCard: {
-    marginTop: 12,
-  },
-  memoHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 12,
-    gap: 8,
-  },
-  memoTitle: {
-    // 수련한 아사나 / 수련 상태 섹션 타이틀과 동일한 스타일
-    fontSize: 18,
-    fontFamily: FONT.sansSemiBold,
-    color: COLORS.text,
-  },
-  memoContent: {
-    fontSize: 15,
+    fontSize: 16,
+    lineHeight: 26,
     fontFamily: FONT.sansRegular,
-    color: COLORS.text,
-    lineHeight: 22,
   },
-  photoGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
-    marginTop: 12,
-    marginBottom: 12,
-  },
+  photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: SPACING.lg },
   photoTile: {
     width: "32%",
     aspectRatio: 1,
     borderRadius: 12,
     backgroundColor: COLORS.surface,
   },
-  bottomSpacer: {
-    height: 40,
-  },
-  actionsContainer: {
+  section: { paddingTop: SPACING.xl, marginTop: SPACING.xl },
+  sectionLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: COLORS.border },
+  sectionHead: {
     flexDirection: "row",
-    gap: 8,
-    marginTop: 12,
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    marginBottom: SPACING.md,
   },
-  actionButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 4,
-    paddingHorizontal: 6,
-    backgroundColor: "rgba(0, 0, 0, 0.1)",
-    borderRadius: 12,
+  sectionTitle: { color: COLORS.textSecondary, fontSize: 14, fontFamily: FONT.sansSemiBold },
+  sectionCount: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT.sans },
+  coach: { color: COLORS.text, fontSize: 15, lineHeight: 24, fontFamily: FONT.sansRegular },
+  coachFail: {
+    color: COLORS.textMuted,
+    fontSize: 12,
+    lineHeight: 18,
+    fontFamily: FONT.sansRegular,
+    marginTop: 8,
   },
 });
