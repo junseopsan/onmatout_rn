@@ -30,7 +30,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { COLORS } from "../../constants/Colors";
 import { CATEGORIES } from "../../constants/categories";
 import { useNotification } from "../../contexts/NotificationContext";
-import { useAsanaDetail } from "../../hooks/useAsanas";
+import { useAsanaCardImages, useAsanaDetail } from "../../hooks/useAsanas";
 import { haptics } from "../../lib/haptics";
 import { RootStackParamList } from "../../navigation/types";
 import { getAsanaFullImageSource, getAsanaThumbnailSource } from "../../lib/asanaImages";
@@ -214,10 +214,13 @@ export default function AsanaDetailScreen() {
   }, [asana?.image_number]);
 
   const hasImages = imageSources.length > 0;
+  // 확인을 마친 카드 뒷면(점, 화살표)은 그림 슬라이드 뒤에 붙인다
+  const { data: cardImages = [] } = useAsanaCardImages(asana?.id);
+  const slideCount = imageSources.length + cardImages.length;
 
   const goToImage = useCallback(
     (index: number) => {
-      if (index >= 0 && index < imageSources.length && scrollRef.current) {
+      if (index >= 0 && index < slideCount && scrollRef.current) {
         scrollRef.current.scrollTo({
           x: index * screenWidth,
           animated: true,
@@ -225,7 +228,7 @@ export default function AsanaDetailScreen() {
         setCurrentImageIndex(index);
       }
     },
-    [imageSources.length]
+    [slideCount]
   );
 
   const getLevelText = (level: string) => {
@@ -367,10 +370,34 @@ export default function AsanaDetailScreen() {
                     />
                   </YStack>
                 ))}
+                {cardImages.map((url) => (
+                  <YStack
+                    key={url}
+                    width={screenWidth}
+                    height={imageHeight}
+                    justifyContent="center"
+                    alignItems="center"
+                    backgroundColor={figureBg}
+                  >
+                    {/* 카드 이미지는 4:5, 어두운 바탕이 들어 있어 색을 덧칠하지 않는다 */}
+                    <Image
+                      source={{ uri: url }}
+                      style={{
+                        height: imageHeight - 56,
+                        aspectRatio: 4 / 5,
+                        borderRadius: 12,
+                        marginBottom: 24,
+                      }}
+                      contentFit="cover"
+                      cachePolicy="memory-disk"
+                      transition={150}
+                    />
+                  </YStack>
+                ))}
               </RNScrollView>
 
               {/* 슬라이드 인디케이터 */}
-              {imageSources.length > 1 && (
+              {slideCount > 1 && (
                 <XStack
                   position="absolute"
                   bottom={20}
@@ -381,7 +408,7 @@ export default function AsanaDetailScreen() {
                   paddingHorizontal="$5"
                 >
                   <XStack gap="$2">
-                    {imageSources.map((_, index: number) => (
+                    {Array.from({ length: slideCount }).map((_, index: number) => (
                       <TouchableOpacity
                         key={index}
                         onPress={() => goToImage(index)}

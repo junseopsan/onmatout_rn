@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Asana, asanasAPI } from "../lib/api/asanas";
+import { supabase } from "../lib/supabase";
 
 type AsanasPage = {
   data: Asana[];
@@ -166,5 +167,23 @@ export const useAsanaSearch = (query: string) => {
     staleTime: 2 * 60 * 1000, // 2분
     gcTime: 5 * 60 * 1000, // 5분
     retry: 2,
+  });
+};
+
+// 확인을 마친 아사나 카드의 뒷면 이미지(점, 화살표가 들어간 인스타 게시용) 주소.
+// 상세 화면 슬라이드 끝에 붙인다. 못 불러오면 빈 배열(그림 슬라이드만 보인다).
+export const useAsanaCardImages = (asanaId?: string) => {
+  return useQuery({
+    queryKey: ["asanaCardImages", asanaId],
+    queryFn: async (): Promise<string[]> => {
+      const { data, error } = await supabase.rpc("asana_confirmed_card_images", {
+        p_asana_id: asanaId,
+      });
+      if (error) return [];
+      return ((data ?? []) as { image_url: string }[]).map((r) => r.image_url).filter(Boolean);
+    },
+    enabled: !!asanaId,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
   });
 };
