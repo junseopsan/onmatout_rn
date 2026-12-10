@@ -59,11 +59,16 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   //  - record: 오늘의 기록. 수련한 아사나 여러 개와 메모. 날짜는 자유롭고 카드로 세지 않는다.
   const mode: "card" | "record" = route.params?.mode ?? "card";
   const isCard = mode === "card";
-  // 이미 쓴 카드 글 고치기: 카드(아사나)와 날짜는 그대로 두고 글과 사진만 고친다
-  const editRecord = isCard ? (route.params?.editRecord ?? null) : null;
+  // 이미 쓴 것 고치기.
+  //  - 카드: 카드(아사나)와 날짜는 그대로 두고 글과 사진만 고친다
+  //  - 기록: 날짜, 아사나, 글, 사진 모두 고칠 수 있다
+  const editRecord = route.params?.editRecord ?? null;
   const isEdit = !!editRecord;
   const editDay = String(editRecord?.practice_date || editRecord?.date || "").slice(0, 10);
-  const [recordDate, setRecordDate] = useState(new Date());
+  const [recordDate, setRecordDate] = useState(
+    // 한낮으로 잡아 시간대 때문에 날짜가 하루 밀리지 않게 한다
+    !isCard && editDay ? new Date(`${editDay}T12:00:00`) : new Date(),
+  );
   const { showSnackbar } = useNotification();
   const [cardAsana, setCardAsana] = useState<Asana | null>(
     (editRecord?.card_asana as Asana | undefined) ?? null,
@@ -83,7 +88,15 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   }, [openDates, dateChoice, isEdit]);
   const today = kstToday();
   // 함께 수련한 다른 아사나 (선택)
-  const [selectedAsanas, setSelectedAsanas] = useState<Asana[]>([]);
+  // 기록을 고칠 때는 그 기록의 아사나로 시작한다
+  const editAsanas: Asana[] = useMemo(
+    () =>
+      !isCard && Array.isArray(editRecord?.asanas)
+        ? editRecord.asanas.filter((a: any) => a && typeof a === "object" && a.id)
+        : [],
+    [isCard, editRecord],
+  );
+  const [selectedAsanas, setSelectedAsanas] = useState<Asana[]>(editAsanas);
   const [memo, setMemo] = useState<string>(editRecord?.memo ?? "");
   const [searchModalVisible, setSearchModalVisible] = useState(false);
   const [photos, setPhotos] = useState<string[]>(
@@ -137,7 +150,10 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   const leavingRef = useRef(false);
   const dirty = isEdit
     ? memo !== (editRecord?.memo ?? "") ||
-      JSON.stringify(photos) !== JSON.stringify(Array.isArray(editRecord?.photos) ? editRecord.photos : [])
+      JSON.stringify(photos) !== JSON.stringify(Array.isArray(editRecord?.photos) ? editRecord.photos : []) ||
+      (!isCard &&
+        (pickedDateString(recordDate) !== editDay ||
+          selectedAsanas.map((a) => a.id).join() !== editAsanas.map((a) => a.id).join()))
     : memo.trim().length > 0 || photos.length > 0 || (isCard ? !!cardAsana : selectedAsanas.length > 0);
   usePreventRemove(dirty, ({ data }) => {
     if (leavingRef.current) {
@@ -180,16 +196,38 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         selectedAsanas.length === 1
           ? selectedAsanas[0].sanskrit_name_kr
           : `${selectedAsanas[0].sanskrit_name_kr} 외 ${selectedAsanas.length - 1}개`;
-      const result = await recordsAPI.createRecord(
-        {
-          title: memo.trim() || fallbackTitle,
-          asanas: selectedAsanas.map((a) => a.id),
-          memo: memo.trim(),
-          photos,
-          date: pickedDateString(recordDate),
-        },
-        user?.id,
-      );
+      const form = {
+        title: memo.trim() || fallbackTitle,
+        asanas: selectedAsanas.map((a) => a.id),
+        memo: memo.trim(),
+        photos,
+        date: pickedDateString(recordDate),
+      };
+      if (isEdit && editRecord) {
+        const updated = await recordsAPI.updateRecord(editRecord.id, form, user?.id);
+        if (!updated.success) {
+          Alert.alert("오류", updated.message || "기록을 수정하지 못했어요.");
+          return;
+        }
+        queryClient.invalidateQueries({ queryKey: ["allRecords"] });
+        queryClient.invalidateQueries({ queryKey: ["recentRecords"] });
+        showSnackbar("수련 기록을 수정했어요.", "success");
+        leavingRef.current = true;
+        // 상세 화면으로 돌아가면서 고친 내용을 넘긴다
+        navigation.popTo("RecordDetail", {
+          record: {
+            ...editRecord,
+            ...((updated.data as object | undefined) ?? {}),
+            memo: form.memo,
+            photos,
+            date: form.date,
+            practice_date: form.date,
+            asanas: selectedAsanas,
+          },
+        });
+        return;
+      }
+      const result = await recordsAPI.createRecord(form, user?.id);
       if (result.success) {
         queryClient.invalidateQueries({ queryKey: ["allRecords"] });
         showSnackbar("수련 기록을 저장했어요.", "success");
@@ -327,7 +365,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <DetailHeader title={isEdit ? "카드 글 수정" : isCard ? "오늘의 카드" : "수련 기록"} serif={false} onBack={handleClose} />
+      <DetailHeader title={isEdit ? (isCard ? "카드 글 수정" : "기록 수정") : isCard ? "오늘의 카드" : "수련 기록"} serif={false} onBack={handleClose} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}

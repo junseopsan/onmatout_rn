@@ -42,10 +42,9 @@ export type RootStackParamList = {
   StudentRoutineDetail: { routineId: string };
   Asanas: undefined;
   // mode: "card" 는 오늘의 카드(하루 한 장, 그 아사나에 대한 생각), "record" 는 오늘의 기록(여러 아사나, 날짜 자유)
-  // editRecord: 이미 쓴 카드 글을 고칠 때 (카드 모드에서만). 글과 사진만 고친다.
+  // editRecord: 이미 쓴 것을 고칠 때. 카드는 글과 사진만, 기록은 날짜와 아사나까지 고친다.
   NewRecord: { mode?: "card" | "record"; editRecord?: any } | undefined;
   RecordDetail: { record: any };
-  EditRecord: { record: any };
   Settings: undefined;
   Notifications: undefined;
   ProfileInfo: undefined;

@@ -89,7 +89,7 @@ export default function RecordDetailScreen() {
   const photos: string[] = Array.isArray(record.photos) ? record.photos : [];
 
   const handleEdit = () => {
-    navigation.navigate("EditRecord", { record });
+    navigation.navigate("NewRecord", { mode: "record", editRecord: record });
   };
 
   const handleDeleteRecord = () => {
