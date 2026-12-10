@@ -11,7 +11,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
   type NativeScrollEvent,
@@ -25,6 +24,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PasteSequenceSheet } from "../../components/routine/PasteSequenceSheet";
 import { Button } from "../../components/ui/Button";
+import { RenameDialog } from "../../components/ui/RenameDialog";
 import { SearchBar } from "../../components/ui/SearchBar";
 import { COLORS } from "../../constants/Colors";
 import { CATEGORIES } from "../../constants/categories";
@@ -72,6 +72,8 @@ export default function TeacherRoutineCreateScreen() {
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftId, setDraftId] = useState<string | null>(editRoutineId);
   const [pasteOpen, setPasteOpen] = useState(false);
+  // 이름은 저장할 때 묻는다. 무엇을 하려다 물었는지 기억해 둔다.
+  const [nameFor, setNameFor] = useState<"save" | "draft" | "rename" | null>(null);
   const [visibility, setVisibility] = useState<"private" | "public">("public");
 
   // 편집 모드: 기존 시퀀스 로드해서 초기값으로 설정
@@ -231,16 +233,16 @@ export default function TeacherRoutineCreateScreen() {
     [title, items, visibility, savedTick],
   );
 
-  const canSubmit = title.trim().length > 0 && items.length > 0 && !submitting;
-  const canDraft = title.trim().length > 0 && !savingDraft && !submitting;
+  const canSubmit = items.length > 0 && !submitting;
+  const canDraft = items.length > 0 && !savingDraft && !submitting;
 
   // isDraft=true → 임시저장(목록 숨김), false → 발행(목록 노출)
-  const persist = async (isDraft: boolean) => {
+  const persist = async (isDraft: boolean, name: string = title) => {
     if (!user?.id) throw new Error("로그인이 필요해요");
     const itemRows = items.map((a) => ({ asana_id: a.id }));
     if (draftId) {
       await teacherApi.updateRoutine(draftId, {
-        title: title.trim(),
+        title: name.trim(),
         visibility,
         is_draft: isDraft,
       });
@@ -250,7 +252,7 @@ export default function TeacherRoutineCreateScreen() {
     const created = await teacherApi.createRoutine(
       {
         teacher_id: user.id,
-        title: title.trim(),
+        title: name.trim(),
         description: null,
         visibility,
         is_draft: isDraft,
@@ -261,12 +263,16 @@ export default function TeacherRoutineCreateScreen() {
     return created.id;
   };
 
-  const handleSaveDraft = async () => {
+  const handleSaveDraft = async (name: string = title) => {
     if (!canDraft) return;
+    if (name.trim().length === 0) {
+      setNameFor("draft");
+      return;
+    }
     setSavingDraft(true);
     try {
-      await persist(true);
-      markSaved(title, items, visibility);
+      await persist(true, name);
+      markSaved(name, items, visibility);
       Alert.alert("임시저장 완료", "임시저장함에 보관했어요. 목록에는 보이지 않아요.", [
         { text: "계속 편집", style: "cancel" },
         { text: "닫기", onPress: () => navigation.goBack() },
@@ -278,11 +284,11 @@ export default function TeacherRoutineCreateScreen() {
     }
   };
 
-  const handleSave = async () => {
+  const handleSave = async (name: string) => {
     if (!canSubmit) return;
     setSubmitting(true);
     try {
-      const id = await persist(false);
+      const id = await persist(false, name);
       leavingRef.current = true;
       if (origin === "student") {
         navigation.replace("StudentRoutineDetail", { routineId: id });
@@ -310,13 +316,13 @@ export default function TeacherRoutineCreateScreen() {
     };
     Alert.alert("저장하지 않고 나갈까요?", "지금까지 담은 내용이 사라져요.", [
       { text: "계속 만들기", style: "cancel" },
-      ...(title.trim().length > 0
+      ...(items.length > 0
         ? [
             {
               text: "임시저장하고 나가기",
               onPress: async () => {
                 try {
-                  await persist(true);
+                  await persist(true, title.trim() || "이름 없는 시퀀스");
                   leave();
                 } catch (e: any) {
                   Alert.alert("임시저장 실패", e?.message ?? "잠시 후 다시 시도해 주세요.");
@@ -334,9 +340,7 @@ export default function TeacherRoutineCreateScreen() {
   const saveLabel =
     items.length === 0
       ? "아사나를 추가해 주세요"
-      : title.trim().length === 0
-        ? "이름을 적어 주세요"
-        : `${visibility === "public" ? "공개로 저장" : "저장"} (${items.length})`;
+      : `${visibility === "public" ? "공개로 저장" : "저장"} (${items.length})`;
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -346,16 +350,16 @@ export default function TeacherRoutineCreateScreen() {
           <Ionicons name="chevron-back" size={26} color={COLORS.text} />
         </TouchableOpacity>
 
-        <View style={styles.titlePill}>
-          <TextInput
-            value={title}
-            onChangeText={setTitle}
-            style={styles.titleInput}
-            placeholder="시퀀스 이름"
-            placeholderTextColor={COLORS.textMuted}
-            maxLength={30}
-          />
-        </View>
+        {/* 이름은 저장할 때 묻는다. 여기서는 보여 주기만 하고, 누르면 바꿀 수 있다 */}
+        <TouchableOpacity
+          style={styles.titleWrap}
+          onPress={() => setNameFor("rename")}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.titleText} numberOfLines={1}>
+            {title.trim() || (editRoutineId ? "시퀀스" : "새 시퀀스")}
+          </Text>
+        </TouchableOpacity>
 
         {history.length > 1 ? (
           <View style={styles.iconGroup}>
@@ -620,7 +624,7 @@ export default function TeacherRoutineCreateScreen() {
           title="임시저장"
           variant="secondary"
           size="large"
-          onPress={handleSaveDraft}
+          onPress={() => handleSaveDraft()}
           disabled={!canDraft}
           loading={savingDraft}
           style={{ flex: 1 }}
@@ -629,12 +633,31 @@ export default function TeacherRoutineCreateScreen() {
           title={saveLabel}
           variant="primary"
           size="large"
-          onPress={handleSave}
+          onPress={() => setNameFor("save")}
           disabled={!canSubmit}
           loading={submitting}
           style={{ flex: 1.4 }}
         />
       </View>
+
+      <RenameDialog
+        visible={nameFor !== null}
+        title="시퀀스 이름"
+        placeholder="예: 아침 20분 수리야나마스카라"
+        initialValue={title}
+        maxLength={30}
+        saveLabel={nameFor === "rename" ? "확인" : nameFor === "draft" ? "임시저장" : "저장"}
+        onCancel={() => setNameFor(null)}
+        onSubmit={(value) => {
+          const name = value.trim();
+          if (name.length === 0) return;
+          const action = nameFor;
+          setNameFor(null);
+          setTitle(name);
+          if (action === "save") handleSave(name);
+          else if (action === "draft") handleSaveDraft(name);
+        }}
+      />
 
       <PasteSequenceSheet
         visible={pasteOpen}
@@ -777,24 +800,8 @@ const styles = StyleSheet.create({
     marginTop: -4,
   },
   iconGroup: { flexDirection: "row" },
-  titlePill: {
-    flex: 1,
-    backgroundColor: COLORS.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingHorizontal: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  titleInput: {
-    flex: 1,
-    color: COLORS.text,
-    fontSize: 15,
-    fontFamily: FONT.sansSemiBold,
-    paddingVertical: 10,
-  },
+  titleWrap: { flex: 1, height: 44, justifyContent: "center" },
+  titleText: { color: COLORS.text, fontSize: 17, fontFamily: FONT.sansSemiBold },
   slotsWrap: {
     paddingTop: 8,
     paddingBottom: 12,
