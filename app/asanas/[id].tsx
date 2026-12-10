@@ -41,11 +41,9 @@ import { LoadingDots } from "../../components/ui/LoadingDots";
 const { width: screenWidth } = Dimensions.get("window");
 const imageHeight = screenWidth * 0.85; // 화면 너비의 85% 높이로 증가
 
-// 카드 뒷면 이미지(1080x1350)에서 보일 부분: 분류와 번호 아래, 동작 문구 위의 그림 영역
-const CARD_CROP = { x: 60, y: 300, w: 960, h: 740 };
-const CARD_CROP_W = Math.round(screenWidth * 0.86);
-const CARD_CROP_SCALE = CARD_CROP_W / CARD_CROP.w;
-const CARD_CROP_H = Math.round(CARD_CROP.h * CARD_CROP_SCALE);
+// 앱용 카드 이미지(960x880): 카드 뒷면에서 그림과 점, 화살표만 잘라 바탕을 앱 바탕색으로 맞춘 것
+const CARD_IMG_H = imageHeight - 44;
+const CARD_IMG_W = Math.round((CARD_IMG_H * 960) / 880);
 
 // 공개 전 카드에 붙는 문구. 날짜가 없거나 이미 지났으면 "곧 공개"
 const openDateLabel = (d: string | null) => {
@@ -402,26 +400,19 @@ export default function AsanaDetailScreen() {
                     alignItems="center"
                     backgroundColor={figureBg}
                   >
-                    {/* 카드 이미지(1080x1350)에서 그림과 점, 화살표가 있는 가운데만 잘라 보인다 */}
+                    {/* 바탕이 어두운 이미지라 색을 덧칠하지 않는다 */}
                     <View
                       style={{
-                        width: CARD_CROP_W,
-                        height: CARD_CROP_H,
-                        borderRadius: 16,
-                        marginBottom: 24,
+                        width: CARD_IMG_W,
+                        height: CARD_IMG_H,
+                        marginBottom: 28,
                         overflow: "hidden",
                       }}
                     >
                       <Image
                         source={{ uri: card.url }}
-                        style={{
-                          position: "absolute",
-                          left: -CARD_CROP.x * CARD_CROP_SCALE,
-                          top: -CARD_CROP.y * CARD_CROP_SCALE,
-                          width: 1080 * CARD_CROP_SCALE,
-                          height: 1350 * CARD_CROP_SCALE,
-                        }}
-                        contentFit="fill"
+                        style={{ width: "100%", height: "100%" }}
+                        contentFit="contain"
                         blurRadius={card.locked ? 14 : 0}
                         cachePolicy="memory-disk"
                         transition={150}
