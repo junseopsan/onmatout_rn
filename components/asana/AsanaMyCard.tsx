@@ -48,7 +48,7 @@ export function AsanaMyCard({ asana, light = false, showTitle = true }: Props) {
 
   const openMenu = (r: PracticeRecord) => {
     Alert.alert("내가 쓴 글", undefined, [
-      { text: "고치기", onPress: () => navigation.navigate("EditRecord", { record: r }) },
+      { text: "고치기", onPress: () => navigation.navigate("NewRecord", { mode: "card", editRecord: r }) },
       {
         text: "지우기",
         style: "destructive",

@@ -31,14 +31,14 @@ import { storageAPI } from "../../lib/api/storage";
 import { RootStackParamList } from "../../navigation/types";
 import { useAuthStore } from "../../stores/authStore";
 import { RecordFormData } from "../../types/record";
-import { kstToday, pickedDateString } from "../../lib/utils/date";
+import { kstToday, pickedDateString, shortDate } from "../../lib/utils/date";
 import SimpleDatePicker from "../../components/SimpleDatePicker";
 import { useNotification } from "../../contexts/NotificationContext";
 import { CardCollectOverlay, type CollectedInfo } from "../../components/record/CardCollectOverlay";
 import { Chip } from "../../components/ui/Chip";
 import { useAllRecords } from "../../hooks/useDashboard";
 import { getAsanaThumbnailSource } from "../../lib/asanaImages";
-import { CARD_MEMO_MIN, collectCards, openCardDates } from "../../lib/cards";
+import { CARD_MEMO_MIN, cardErrorMessage, collectCards, openCardDates } from "../../lib/cards";
 import { FONT } from "../../constants/Typography";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -59,9 +59,15 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   //  - record: 오늘의 기록. 수련한 아사나 여러 개와 메모. 날짜는 자유롭고 카드로 세지 않는다.
   const mode: "card" | "record" = route.params?.mode ?? "card";
   const isCard = mode === "card";
+  // 이미 쓴 카드 글 고치기: 카드(아사나)와 날짜는 그대로 두고 글과 사진만 고친다
+  const editRecord = isCard ? (route.params?.editRecord ?? null) : null;
+  const isEdit = !!editRecord;
+  const editDay = String(editRecord?.practice_date || editRecord?.date || "").slice(0, 10);
   const [recordDate, setRecordDate] = useState(new Date());
   const { showSnackbar } = useNotification();
-  const [cardAsana, setCardAsana] = useState<Asana | null>(null);
+  const [cardAsana, setCardAsana] = useState<Asana | null>(
+    (editRecord?.card_asana as Asana | undefined) ?? null,
+  );
   const [cardPickerVisible, setCardPickerVisible] = useState(false);
   const [collected, setCollected] = useState<CollectedInfo | null>(null);
   // 카드를 쓸 수 있는 날은 오늘과 어제 중 아직 비어 있는 날
@@ -69,17 +75,20 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   const openDates = useMemo(() => openCardDates(myRecords ?? []), [myRecords]);
   const myCards = useMemo(() => collectCards(myRecords ?? []), [myRecords]);
   const collectedIds = useMemo(() => new Set(myCards.map((c) => c.asanaId)), [myCards]);
-  const [dateChoice, setDateChoice] = useState<string | null>(null);
+  const [dateChoice, setDateChoice] = useState<string | null>(isEdit ? editDay : null);
   useEffect(() => {
+    if (isEdit) return;
     // 고른 날짜가 없거나 더는 쓸 수 없는 날이면 쓸 수 있는 첫 날로
     if (!dateChoice || !openDates.includes(dateChoice)) setDateChoice(openDates[0] ?? null);
-  }, [openDates, dateChoice]);
+  }, [openDates, dateChoice, isEdit]);
   const today = kstToday();
   // 함께 수련한 다른 아사나 (선택)
   const [selectedAsanas, setSelectedAsanas] = useState<Asana[]>([]);
-  const [memo, setMemo] = useState("");
+  const [memo, setMemo] = useState<string>(editRecord?.memo ?? "");
   const [searchModalVisible, setSearchModalVisible] = useState(false);
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<string[]>(
+    Array.isArray(editRecord?.photos) ? editRecord.photos : [],
+  );
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const MAX_PHOTOS = 6;
@@ -171,6 +180,41 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
     }
   };
 
+  // 카드 글 고치기 저장: 카드와 날짜는 건드리지 않는다
+  const saveCardEdit = async () => {
+    if (!editRecord || !cardAsana) return;
+    if (memo.trim().length < CARD_MEMO_MIN) {
+      Alert.alert("알림", `이 아사나에 대한 생각을 ${CARD_MEMO_MIN}자 이상 써 주세요.`);
+      return;
+    }
+    try {
+      setLoading(true);
+      const result = await recordsAPI.updateRecord(
+        editRecord.id,
+        {
+          title: memo.trim() || cardAsana.sanskrit_name_kr,
+          asanas: [cardAsana.id],
+          memo: memo.trim(),
+          photos,
+          date: editDay,
+        },
+        user?.id,
+      );
+      if (result.success) {
+        queryClient.invalidateQueries({ queryKey: ["allRecords"] });
+        queryClient.invalidateQueries({ queryKey: ["recentRecords"] });
+        showSnackbar("카드 글을 고쳤어요.", "success");
+        navigation.goBack();
+      } else {
+        Alert.alert("오류", cardErrorMessage(result.message) ?? result.message ?? "저장하지 못했어요.");
+      }
+    } catch {
+      Alert.alert("오류", "저장 중 오류가 발생했습니다.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // 카드 글에서 모자란 글자 수
   const memoLeft = Math.max(0, CARD_MEMO_MIN - memo.trim().length);
 
@@ -187,6 +231,11 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
 
     if (!isCard) {
       await saveRecordOnly();
+      return;
+    }
+
+    if (isEdit) {
+      await saveCardEdit();
       return;
     }
 
@@ -251,7 +300,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <DetailHeader title={isCard ? "오늘의 카드" : "오늘의 기록"} serif={false} onBack={handleClose} />
+      <DetailHeader title={isEdit ? "카드 글 고치기" : isCard ? "오늘의 카드" : "오늘의 기록"} serif={false} onBack={handleClose} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -262,8 +311,24 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
             <>
           {/* 오늘의 카드 (필수): 하루에 한 장 */}
         <View style={styles.section}>
-          <SectionLabel>오늘의 카드</SectionLabel>
-          {openDates.length === 0 ? (
+          <SectionLabel>{isEdit ? `${shortDate(editDay)}의 카드` : "오늘의 카드"}</SectionLabel>
+          {isEdit && cardAsana ? (
+            <View style={styles.cardPick}>
+              <View style={styles.cardThumb}>
+                {getAsanaThumbnailSource(cardAsana.image_number) ? (
+                  <Image
+                    source={getAsanaThumbnailSource(cardAsana.image_number)}
+                    style={styles.cardThumbImg}
+                    contentFit="contain"
+                  />
+                ) : null}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cardName}>{cardAsana.sanskrit_name_kr}</Text>
+                <Text style={styles.cardSub}>카드와 날짜는 그대로 두고 글과 사진만 고쳐요.</Text>
+              </View>
+            </View>
+          ) : openDates.length === 0 ? (
             <Text style={styles.cardNotice}>
               오늘과 어제의 카드를 이미 모았어요. 내일 새 카드를 모을 수 있어요.
             </Text>
@@ -443,7 +508,9 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
                   ? "카드를 골라 주세요"
                   : memoLeft > 0
                     ? `${memoLeft}자 더 적어 주세요`
-                    : "카드 모으기"
+                    : isEdit
+                      ? "저장"
+                      : "카드 모으기"
             }
             size="large"
             loading={loading}
