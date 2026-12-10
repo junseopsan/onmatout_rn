@@ -15,7 +15,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { RoutineCommentsPreview } from "../../components/routine/RoutineCommentsPreview";
 import { RoutineCommentsSheet } from "../../components/routine/RoutineCommentsSheet";
 import { DetailHeader } from "../../components/ui/DetailHeader";
-import { SectionLabel } from "../../components/ui/SectionLabel";
 import { SurfaceCard } from "../../components/ui/SurfaceCard";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
@@ -149,6 +148,8 @@ export default function StudentRoutineDetailScreen() {
       <DetailHeader
         onBack={() => navigation.goBack()}
         title={routine.title}
+        // 동작 수는 제목 옆에 — 본문 위에 따로 한 줄을 두면 헤더와 동작 사이가 비어 보인다
+        titleChip={items.length > 0 ? `${items.length}개` : undefined}
         serif={false}
         trailing={
           isOwner
@@ -171,38 +172,31 @@ export default function StudentRoutineDetailScreen() {
           </SurfaceCard>
         ) : null}
 
-        <View style={styles.section}>
-          <SectionLabel
-            textStyle={styles.seqTitle}
-            trailing={
-              <View style={styles.seqTrailing}>
-                {!isOwner ? (
-                  <TouchableOpacity
-                    style={styles.importBtn}
-                    onPress={cloneToMyRoutines}
-                    disabled={cloning}
-                    activeOpacity={0.8}
-                  >
-                    {cloning ? (
-                      <ActivityIndicator size="small" color={COLORS.accent} />
-                    ) : (
-                      <>
-                        <Ionicons
-                          name="duplicate-outline"
-                          size={14}
-                          color={COLORS.accent}
-                        />
-                        <Text style={styles.importBtnText}>내 시퀀스로</Text>
-                      </>
-                    )}
-                  </TouchableOpacity>
-                ) : null}
-                <Text style={styles.seqCount}>{items.length}개</Text>
-              </View>
-            }
-          >
-            {""}
-          </SectionLabel>
+        <View style={routine.description ? styles.section : null}>
+          {/* 남의 시퀀스일 때만 — 내 시퀀스로 가져오기 */}
+          {!isOwner ? (
+            <View style={styles.seqTrailing}>
+              <TouchableOpacity
+                style={styles.importBtn}
+                onPress={cloneToMyRoutines}
+                disabled={cloning}
+                activeOpacity={0.8}
+              >
+                {cloning ? (
+                  <ActivityIndicator size="small" color={COLORS.accent} />
+                ) : (
+                  <>
+                    <Ionicons
+                      name="duplicate-outline"
+                      size={14}
+                      color={COLORS.accent}
+                    />
+                    <Text style={styles.importBtnText}>내 시퀀스로</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </View>
+          ) : null}
           <SequenceGrid
             items={items}
             onPressAsana={(id) => navigation.navigate("AsanaDetail", { id })}
@@ -242,11 +236,6 @@ const styles = StyleSheet.create({
   card: { marginBottom: SPACING.md },
   description: { ...TEXT.body, color: COLORS.text, lineHeight: 22 },
   section: { marginTop: SPACING.lg },
-  seqTitle: {
-    fontSize: 15,
-    fontFamily: FONT.sansBold,
-    color: COLORS.text,
-  },
   importBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -258,11 +247,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.21)",
   },
-  seqTrailing: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
-  seqCount: {
-    color: COLORS.textSecondary,
-    fontSize: 14,
-    fontFamily: FONT.sansSemiBold,
+  seqTrailing: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    marginBottom: SPACING.md,
   },
   importBtnText: {
     color: COLORS.accent,
