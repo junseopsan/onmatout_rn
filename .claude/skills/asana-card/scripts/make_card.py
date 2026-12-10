@@ -160,7 +160,12 @@ def arrows_layer(arrows):
             if L < MIN_ARROW:
                 x0, y0 = x1 - (x1 - x0) * MIN_ARROW / L, y1 - (y1 - y0) * MIN_ARROW / L; L = MIN_ARROW
             k = min(1.15, max(0.8, L / 18.33))            # 굵기는 길이에 따라 조금만 변하게
-            im = st_c.resize((px(L), px(5.44 * k)), Image.LANCZOS)
+            # 길어져도 머리(<)는 늘이지 않고 몸통만 늘린다. 머리 너비는 원래 비율까지만 (BO cardRender.ts 와 같은 계산)
+            Lp, Hh = px(L), px(5.44 * k); hs = round(st.width * 0.74)
+            hw = min(round(Lp * 0.26), round((st.width - hs) * Hh / st.height))
+            im = Image.new("RGBA", (Lp, Hh), (0, 0, 0, 0))
+            im.alpha_composite(st_c.crop((0, 0, hs, st.height)).resize((max(1, Lp - hw), Hh), Image.LANCZOS), (0, 0))
+            im.alpha_composite(st_c.crop((hs, 0, st.width, st.height)).resize((max(1, hw), Hh), Image.LANCZOS), (Lp - hw, 0))
             im = im.rotate(-math.degrees(math.atan2(y1 - y0, x1 - x0)), expand=True, resample=Image.BICUBIC)
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         out.alpha_composite(im, (px(cx) - im.width // 2, px(cy) - im.height // 2))
