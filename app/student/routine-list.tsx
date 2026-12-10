@@ -189,7 +189,7 @@ export default function StudentRoutineListScreen() {
               itemCount={r.item_count}
               currentUserId={user?.id}
               shared={tab === "shared" && r.teacher_id !== user?.id}
-              creatorFallback="선생님"
+              creatorFallback="수련자"
               onToggleLike={studentRoutinesApi.toggleRoutineLike}
               onPress={() =>
                 tab === "drafts"

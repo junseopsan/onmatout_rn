@@ -140,7 +140,7 @@ export function RoutineCard({
         <View style={styles.creatorRow}>
           <Ionicons name="person-circle" size={16} color={COLORS.accent} />
           <Text style={styles.creatorText} numberOfLines={1}>
-            {routine.teacher_studio_name ?? routine.creator_name ?? creatorFallback}
+            {routine.creator_name ?? creatorFallback}
           </Text>
         </View>
         <View style={styles.titleRow}>

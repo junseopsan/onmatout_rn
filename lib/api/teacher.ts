@@ -115,11 +115,19 @@ export const teacherApi = {
     ]);
     if (error) throw error;
     const studioName = profile?.name ?? null;
+    // 카드에는 올린 사람의 닉네임을 보인다
+    const { data: me } = await supabase
+      .from("public_profiles")
+      .select("name")
+      .eq("user_id", teacherId)
+      .maybeSingle();
+    const creatorName = me?.name ?? null;
     return (data ?? []).map((r: any) => {
       const likes: { user_id: string }[] = r.routine_likes ?? [];
       return {
         ...r,
         teacher_studio_name: studioName,
+        creator_name: creatorName,
         like_count: likes.length,
         liked_by_me: likes.some((l) => l.user_id === teacherId),
         comment_count: r.routine_comments?.[0]?.count ?? 0,
