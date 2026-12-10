@@ -11,8 +11,6 @@ import { useAuth } from "../../hooks/useAuth";
 import { aiLimitMessage, yogaAIApi } from "../../lib/api/yogaAI";
 import { useNotification } from "../../contexts/NotificationContext";
 import { RootStackParamList } from "../../navigation/types";
-import { Button } from "../ui/Button";
-import { Sheet } from "../ui/Sheet";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Session = { threadId: string; title: string; firstQuestion: string; lastAt: string; count: number };
@@ -53,8 +51,6 @@ export function AiHome({
   const [sessions, setSessions] = useState<Session[]>([]);
   const [question, setQuestion] = useState("");
   const { showSnackbar } = useNotification();
-  // 길게 눌러 고른 쪽지 (메뉴: 삭제)
-  const [menuFor, setMenuFor] = useState<Session | null>(null);
 
   const confirmDelete = (s: Session) =>
     Alert.alert("쪽지 삭제", "이 상담의 질문과 답이 모두 지워져요. 되돌릴 수 없어요.", [
@@ -189,10 +185,17 @@ export function AiHome({
               ]}
               activeOpacity={0.85}
               onPress={() => navigation.navigate("YogaAiAssistant", { threadId: s.threadId })}
-              onLongPress={() => setMenuFor(s)}
-              delayLongPress={350}
             >
-              <Text style={styles.pastText} numberOfLines={4}>
+              {/* 구석의 작은 x: 이 쪽지를 지운다 */}
+              <TouchableOpacity
+                style={styles.pastX}
+                onPress={() => confirmDelete(s)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel="쪽지 삭제"
+              >
+                <Ionicons name="close" size={14} color={INK_SOFT} />
+              </TouchableOpacity>
+              <Text style={[styles.pastText, { paddingRight: 14 }]} numberOfLines={4}>
                 {s.title}
               </Text>
               <Text style={styles.pastTime}>{noteDate(s.lastAt)}</Text>
@@ -204,18 +207,6 @@ export function AiHome({
       <Text style={styles.disclaimer}>
         AI 답변은 의료 상담이 아니에요.{"\n"}통증이나 부상은 선생님, 의료진과 상의해 주세요.
       </Text>
-      {/* 쪽지를 길게 누르면 나오는 메뉴 */}
-      <Sheet visible={!!menuFor} onClose={() => setMenuFor(null)}>
-        <Button
-          title="삭제"
-          variant="destructive"
-          onPress={() => {
-            const s = menuFor;
-            setMenuFor(null);
-            if (s) setTimeout(() => confirmDelete(s), 250);
-          }}
-        />
-      </Sheet>
     </Reanimated.ScrollView>
   );
 }
@@ -265,6 +256,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 4,
   },
+  pastX: { position: "absolute", top: 6, right: 6, zIndex: 1, padding: 2 },
   pastText: { color: INK, fontSize: 14, lineHeight: 21, fontFamily: FONT.sansRegular },
   pastTime: { color: INK_SOFT, fontSize: 11, fontFamily: FONT.sansRegular },
   disclaimer: {
