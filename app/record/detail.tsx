@@ -329,7 +329,18 @@ export default function RecordDetailScreen() {
           )}
 
 
-          {/* AI 한마디 */}
+          {/* 메모 섹션 */}
+          {record.memo && (
+            <View style={styles.memoCard}>
+              <View style={styles.memoHeader}>
+                <Text style={styles.memoTitle}>메모</Text>
+              </View>
+              <Text style={styles.memoContent}>{record.memo}</Text>
+            </View>
+          )}
+
+          {/* AI 한마디: 오늘의 기록에만. 카드로 쓴 글에는 받지 않는다 */}
+          {record.card_asana_id ? null : (
           <View style={styles.memoCard}>
             <View style={styles.memoHeader}>
               <Text style={styles.memoTitle}>AI 한마디</Text>
@@ -352,15 +363,6 @@ export default function RecordDetailScreen() {
               </Text>
             ) : null}
           </View>
-
-          {/* 메모 섹션 */}
-          {record.memo && (
-            <View style={styles.memoCard}>
-              <View style={styles.memoHeader}>
-                <Text style={styles.memoTitle}>메모</Text>
-              </View>
-              <Text style={styles.memoContent}>{record.memo}</Text>
-            </View>
           )}
 
           {/* 사진 섹션 */}

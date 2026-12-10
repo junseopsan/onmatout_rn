@@ -40,7 +40,6 @@ import { useAllRecords } from "../../hooks/useDashboard";
 import { getAsanaThumbnailSource } from "../../lib/asanaImages";
 import { CARD_MEMO_MIN, collectCards, openCardDates } from "../../lib/cards";
 import { FONT } from "../../constants/Typography";
-import { yogaAIApi } from "../../lib/api/yogaAI";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -232,16 +231,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         queryClient.invalidateQueries({ queryKey: ["recentRecords"] });
         queryClient.invalidateQueries({ queryKey: ["allRecords"] });
 
-        // AI 한마디는 저장을 기다리게 하지 않고 뒤에서 받는다. 도착하면 목록을 새로 읽는다.
-        const newId = (result.data as { id?: string } | undefined)?.id;
-        if (newId) {
-          yogaAIApi
-            .recordComment(newId)
-            .then((c) => {
-              if (c) queryClient.invalidateQueries({ queryKey: ["allRecords"] });
-            })
-            .catch(() => undefined);
-        }
+        // 카드로 쓴 글에는 AI 한마디를 받지 않는다
 
         // 카드를 모으는 장면을 보여 주고, 장면이 끝나면 화면을 닫는다
         setCollected({
@@ -276,7 +266,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
         <View style={styles.section}>
           <SectionLabel>오늘의 카드</SectionLabel>
           {openDates.length === 0 ? (
-            <Text style={styles.asanaCountText}>
+            <Text style={styles.cardNotice}>
               오늘과 어제의 카드를 이미 모았어요. 내일 새 카드를 모을 수 있어요.
             </Text>
           ) : (
@@ -294,7 +284,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
                   ))}
                 </View>
               ) : dateChoice && dateChoice !== today ? (
-                <Text style={styles.asanaCountText}>
+                <Text style={styles.cardNotice}>
                   오늘 카드는 이미 모았어요. 어제 날짜로 한 장 더 쓸 수 있어요.
                 </Text>
               ) : null}
@@ -575,6 +565,15 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginBottom: 16,
     lineHeight: 20,
+  },
+  // 오늘의 카드 칸의 안내 문구: 제목과 왼쪽을 맞추고, 아래 버튼과 간격을 둔다
+  cardNotice: {
+    fontFamily: FONT.sansRegular,
+    fontSize: 13,
+    lineHeight: 19,
+    color: COLORS.textSecondary,
+    marginLeft: 4,
+    marginBottom: 12,
   },
   asanaCountText: {
     fontSize: 12,
