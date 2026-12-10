@@ -235,14 +235,6 @@ export default function ProfileScreen() {
           >
             <Text style={styles.igActionText}>프로필 수정</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.igActionBtn}
-            onPress={() => navigation.navigate("TabNavigator" as any, { screen: "YogaTalk" })}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="sparkles-outline" size={13} color={COLORS.accent} />
-            <Text style={styles.igActionText}>고민 상담소</Text>
-          </TouchableOpacity>
         </View>
 
         {/* 수련 기록 리스트 섹션 */}
