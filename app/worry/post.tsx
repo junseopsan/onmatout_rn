@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { RouteProp, useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -77,9 +77,12 @@ export default function WorryPostScreen() {
     }
   }, [postId]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  // 글을 고치고 돌아왔을 때도 새로 불러온다
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
 
   const send = async () => {
     const body = draft.trim();
@@ -389,6 +392,18 @@ export default function WorryPostScreen() {
       {/* 글, 댓글 메뉴 */}
       <Sheet visible={!!menu} onClose={() => setMenu(null)}>
         {menu?.mine ? (
+          <View style={{ gap: SPACING.sm }}>
+          {menu.type === "worry_post" && !post?.is_hidden ? (
+            <Button
+              title="고민 고치기"
+              variant="secondary"
+              onPress={() => {
+                const t = menu;
+                setMenu(null);
+                navigation.navigate("WorryWrite", { postId: t.id });
+              }}
+            />
+          ) : null}
           <Button
             title={menu.type === "worry_post" ? "고민 삭제" : "댓글 삭제"}
             variant="destructive"
@@ -398,6 +413,7 @@ export default function WorryPostScreen() {
               doDelete(t);
             }}
           />
+          </View>
         ) : (
           <View style={{ gap: SPACING.sm }}>
             <Button

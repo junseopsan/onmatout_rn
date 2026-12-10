@@ -1,6 +1,6 @@
-import { useNavigation } from "@react-navigation/native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Image,
@@ -28,14 +28,45 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 const MAX = 2000;
 const MAX_PHOTOS = 4;
 
-// 함께 나누기: 익명으로 고민 올리기
+// 함께 나누기: 익명으로 고민 올리기. postId 가 오면 내 글 고치기.
 export default function WorryWriteScreen() {
   const navigation = useNavigation<Nav>();
+  const route = useRoute<RouteProp<RootStackParamList, "WorryWrite">>();
+  const editId = route.params?.postId ?? null;
   const { showSnackbar } = useNotification();
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [loadingPost, setLoadingPost] = useState(!!editId);
+
+  // 고치기: 지금 글과 사진을 채워 넣는다
+  useEffect(() => {
+    if (!editId) return;
+    let alive = true;
+    worryApi
+      .getPost(editId)
+      .then((p) => {
+        if (!alive) return;
+        if (!p || !p.is_mine) {
+          showSnackbar("지금은 고칠 수 없는 글이에요.", "error");
+          navigation.goBack();
+          return;
+        }
+        setBody(p.body);
+        setPhotos(p.photos ?? []);
+        setLoadingPost(false);
+      })
+      .catch(() => {
+        if (!alive) return;
+        showSnackbar("글을 불러오지 못했어요.", "error");
+        navigation.goBack();
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editId]);
 
   const addPhotos = async () => {
     if (uploading) return;
@@ -51,12 +82,18 @@ export default function WorryWriteScreen() {
     }
   };
   const trimmed = body.trim();
-  const canSave = trimmed.length >= 5 && !saving && !uploading;
+  const canSave = trimmed.length >= 5 && !saving && !uploading && !loadingPost;
 
   const save = async () => {
     if (!canSave) return;
     setSaving(true);
     try {
+      if (editId) {
+        await worryApi.updatePost(editId, trimmed, photos);
+        showSnackbar("고민을 고쳤어요.", "success");
+        navigation.goBack();
+        return;
+      }
       const id = await worryApi.createPost(trimmed, photos);
       showSnackbar("고민을 올렸어요.", "success");
       navigation.replace("WorryPost", { postId: id });
@@ -68,7 +105,7 @@ export default function WorryWriteScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
-      <DetailHeader onBack={() => navigation.goBack()} title="고민 나누기" serif={false} />
+      <DetailHeader onBack={() => navigation.goBack()} title={editId ? "고민 고치기" : "고민 나누기"} serif={false} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -80,7 +117,7 @@ export default function WorryWriteScreen() {
             onChangeText={setBody}
             multiline
             maxLength={MAX}
-            autoFocus
+            autoFocus={!editId}
           />
           <Text style={styles.count}>
             {body.length}/{MAX}
@@ -124,7 +161,7 @@ export default function WorryWriteScreen() {
           </View>
         </ScrollView>
         <View style={styles.submitWrap}>
-          <Button title="올리기" onPress={save} loading={saving} disabled={!canSave} />
+          <Button title={editId ? "저장" : "올리기"} onPress={save} loading={saving} disabled={!canSave} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

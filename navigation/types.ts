@@ -32,7 +32,7 @@ export type RootStackParamList = {
   ChatGroupCreate: { studioId: string };
   KbReview: undefined;
   YogaAiAssistant: { initialQuestion?: string; threadId?: string } | undefined;
-  WorryWrite: undefined;
+  WorryWrite: { postId?: string } | undefined;
   WorryPost: { postId: string };
   StudentRoutineList: undefined;
   StudentRoutineDetail: { routineId: string };

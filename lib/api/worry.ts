@@ -137,6 +137,15 @@ export const worryApi = {
     return data as string;
   },
 
+  async updatePost(postId: string, body: string, photos: string[] = []) {
+    const { error } = await supabase.rpc("worry_update_post", {
+      p_post_id: postId,
+      p_body: body,
+      p_photos: photos,
+    });
+    if (error) throw error;
+  },
+
   async createComment(postId: string, body: string) {
     const { data, error } = await supabase.rpc("worry_create_comment", {
       p_post_id: postId,
