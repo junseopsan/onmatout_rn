@@ -2,16 +2,16 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useState } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DmList } from "../../components/dm/DmList";
 import { AiHome } from "../../components/yoga-ai/AiHome";
 import { TAB_BAR_HEIGHT } from "../../components/navigation/OnmatoutTabBar";
 import { CollapsingTop } from "../../components/ui/CollapsingTop";
-import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { WorryBoard } from "../../components/worry/WorryBoard";
 import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
+import { FONT } from "../../constants/Typography";
 import { useCollapsingTop } from "../../hooks/useCollapsingTop";
 import { RootStackParamList } from "../../navigation/types";
 
@@ -53,19 +53,33 @@ export default function YogaTalkHomeScreen() {
           >
             <Ionicons name="add" size={28} color={COLORS.text} />
           </TouchableOpacity>
-          <SegmentedControl<Pane>
-            style={{ flex: 1 }}
-            options={[
-              { value: "worry", label: "고민 상담소" },
-              { value: "talk", label: "대화", badge: unread },
-              { value: "ai", label: "AI 상담" },
-            ]}
-            value={pane}
-            onChange={(v) => {
-              setOpened((prev) => (prev.has(v) ? prev : new Set(prev).add(v)));
-              setPane(v);
-            }}
-          />
+          {/* 칸 고르기: 수련 탭의 카드/기록과 같은 밑줄 탭. 아래 칩(모두의 고민, 내 고민)과 모양이 겹치지 않게 */}
+          <View style={styles.tabs}>
+            {(
+              [
+                { key: "worry", label: "고민 상담소" },
+                { key: "talk", label: "대화" },
+                { key: "ai", label: "AI 상담" },
+              ] as const
+            ).map((t) => (
+              <TouchableOpacity
+                key={t.key}
+                style={styles.tab}
+                activeOpacity={0.7}
+                hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                onPress={() => {
+                  setOpened((prev) => (prev.has(t.key) ? prev : new Set(prev).add(t.key)));
+                  setPane(t.key);
+                }}
+              >
+                <View style={styles.tabLabelRow}>
+                  <Text style={[styles.tabText, pane === t.key && styles.tabTextActive]}>{t.label}</Text>
+                  {t.key === "talk" && unread > 0 ? <View style={styles.tabDot} /> : null}
+                </View>
+                <View style={[styles.tabLine, pane === t.key && styles.tabLineActive]} />
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
       </CollapsingTop>
       <View style={pane === "worry" ? styles.pane : styles.paneHidden}>
@@ -112,6 +126,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginLeft: -4,
   },
+  tabs: { flex: 1, flexDirection: "row", alignItems: "flex-end", gap: SPACING.xl },
+  tab: { alignItems: "center" },
+  tabLabelRow: { flexDirection: "row", alignItems: "center", gap: 5, paddingBottom: 8 },
+  tabText: { color: COLORS.textMuted, fontSize: 17, fontFamily: FONT.sans },
+  tabTextActive: { color: COLORS.text, fontFamily: FONT.sansBold },
+  tabDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.primary },
+  tabLine: { height: 2, alignSelf: "stretch", borderRadius: 1, backgroundColor: "transparent" },
+  tabLineActive: { backgroundColor: COLORS.text },
   pane: { flex: 1 },
   paneHidden: { display: "none" },
 });
