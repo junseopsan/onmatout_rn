@@ -211,10 +211,15 @@ export default function TeacherRoutineCreateScreen() {
     setItems(history[newIdx].items);
   }, [history, historyIdx]);
 
-  const addedCount = useMemo(() => {
-    const m = new Map<string, number>();
-    items.forEach((a) => m.set(a.id, (m.get(a.id) ?? 0) + 1));
-    return m;
+  // 아사나마다 시퀀스에서 몇 번째인지 (여러 번 담았으면 "1, 5")
+  const orderLabel = useMemo(() => {
+    const m = new Map<string, number[]>();
+    items.forEach((a, i) => m.set(a.id, [...(m.get(a.id) ?? []), i + 1]));
+    const out = new Map<string, string>();
+    m.forEach((pos, id) =>
+      out.set(id, pos.length > 3 ? `${pos.slice(0, 3).join(", ")} 외` : pos.join(", ")),
+    );
+    return out;
   }, [items]);
 
   const dirty = useMemo(
@@ -455,7 +460,7 @@ export default function TeacherRoutineCreateScreen() {
             renderItem={({ item }) => (
               <AsanaGridCell
                 asana={item}
-                added={addedCount.get(item.id) ?? 0}
+                order={orderLabel.get(item.id) ?? ""}
                 onPress={() => addAsana(item)}
               />
             )}
@@ -680,11 +685,12 @@ function SlotImage({ asana }: { asana: Asana }) {
 
 function AsanaGridCell({
   asana,
-  added,
+  order,
   onPress,
 }: {
   asana: Asana;
-  added: number;
+  // 시퀀스에서의 순서 번호. 담지 않았으면 빈 글자
+  order: string;
   onPress: () => void;
 }) {
   const src = getAsanaThumbnailSource(asana.image_number);
@@ -704,9 +710,9 @@ function AsanaGridCell({
           </Text>
         </View>
       ) : null}
-      {added > 0 ? (
+      {order ? (
         <View style={styles.cellAdded}>
-          <Text style={styles.cellAddedText}>{added}</Text>
+          <Text style={styles.cellAddedText}>{order}</Text>
         </View>
       ) : (
         <View style={styles.cellPlus}>
