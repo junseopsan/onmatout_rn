@@ -1,481 +1,387 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
+import { Image } from "expo-image";
+import React, { useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   Dimensions,
   FlatList,
   Modal,
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS } from "../constants/Colors";
 import { CATEGORIES, CATEGORY_ORDER } from "../constants/categories";
-import { sortAsanasByCardOrder, sortAsanasByName } from "../lib/asanaOrder";
-import { filterAsanasByQuery } from "../hooks/useAsanas";
-import { Asana, asanasAPI } from "../lib/api/asanas";
-import { AsanaCategory } from "../types/asana";
-import { AsanaCard } from "./AsanaCard";
-import { TamaguiInputComponent } from "./ui/TamaguiInput";
 import { FONT } from "../constants/Typography";
+import { filterAsanasByQuery, useAllAsanasForFeed } from "../hooks/useAsanas";
+import { Asana } from "../lib/api/asanas";
+import { getAsanaThumbnailSource } from "../lib/asanaImages";
+import { sortAsanasByCardOrder, sortAsanasByName } from "../lib/asanaOrder";
+import { haptics } from "../lib/haptics";
+import { AsanaCategory } from "../types/asana";
+import { Button } from "./ui/Button";
+import { LoadingDots } from "./ui/LoadingDots";
+import { SearchBar } from "./ui/SearchBar";
 
 interface AsanaSearchModalProps {
   visible: boolean;
   onClose: () => void;
   onSelect: (asanas: Asana[]) => void;
+  /** 이미 담아 둔 아사나. 목록에 "담음"으로 보이고 다시 고를 수는 없다 */
   selectedAsanas: Asana[];
   /** true 면 한 장만 고른다. 누르는 즉시 선택되고 닫힌다 (오늘의 카드 고르기) */
   single?: boolean;
+  /** 담을 수 있는 전체 개수 (이미 담은 것 포함) */
+  max?: number;
 }
 
-const { width: screenWidth } = Dimensions.get("window");
-// 컨테이너 패딩(24*2)과 카드 간격(12) 감안한 카드 너비
-const cardWidth = (screenWidth - 50 - 12) / 2;
+const COLS = 3;
+const PAD = 16;
+const GAP = 8;
+const CELL_W = Math.floor((Dimensions.get("window").width - PAD * 2 - GAP * (COLS - 1)) / COLS);
+const CELL_H = Math.round(CELL_W * 1.32);
 
+// 아사나 고르기 창: 3열 그리드에서 눌러 고른다 (새 시퀀스 화면과 같은 방식).
+// 여러 개를 고를 때는 아래 버튼으로 한꺼번에 담고, single 이면 누르는 즉시 닫힌다.
 export default function AsanaSearchModal({
   visible,
   onClose,
   onSelect,
   selectedAsanas,
   single = false,
+  max = 20,
 }: AsanaSearchModalProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [allAsanas, setAllAsanas] = useState<Asana[]>([]);
-  const [searchResults, setSearchResults] = useState<Asana[]>([]);
-  const [selectedCategories, setSelectedCategories] = useState<AsanaCategory[]>(
-    []
-  );
-  const [tempSelectedAsanas, setTempSelectedAsanas] = useState<Asana[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [, setHasMore] = useState(false);
-  const [, setCurrentPage] = useState(1);
+  const insets = useSafeAreaInsets();
+  // 앱이 이미 받아 둔 아사나 목록을 쓴다 (열 때마다 새로 받지 않는다)
+  const { data: allAsanas = [], isLoading } = useAllAsanasForFeed();
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<AsanaCategory | "ALL">("ALL");
+  const [picked, setPicked] = useState<Asana[]>([]);
+  const [limitHit, setLimitHit] = useState(false);
 
-  // 이미 고른 아사나의 id. 부모가 매번 새 배열(예: [])을 넘겨도 내용이 같으면 같은 값으로 본다.
-  // (배열 자체에 기대면 부모가 다시 그려질 때마다 목록을 새로 불러와 화면이 깜빡인다)
-  const selectedKey = selectedAsanas.map((a) => a.id).join(",");
-  const selectedIds = React.useMemo(
-    () => new Set(selectedKey ? selectedKey.split(",") : []),
-    [selectedKey]
-  );
-  const selectedIdsRef = React.useRef(selectedIds);
-  selectedIdsRef.current = selectedIds;
-
-  // 모든 아사나를 한 번 로드해 로컬 검색(아사나 탭과 동일 정규화)으로 사용
-  const loadAllAsanas = React.useCallback(async () => {
-    try {
-      setSearching(true);
-      const result = await asanasAPI.getAllAsanas();
-      if (result.success && result.data) {
-        const unique = removeDuplicates(result.data);
-        setAllAsanas(unique);
-        const initial = unique.filter((asana) => !selectedIdsRef.current.has(asana.id));
-        setSearchResults(sortAsanasByCardOrder(initial));
-        setHasMore(false);
-      } else {
-        setSearchResults([]);
-        setHasMore(false);
-      }
-    } catch {
-      setSearchResults([]);
-      setHasMore(false);
-    } finally {
-      setSearching(false);
-      setLoadingMore(false);
-    }
-  }, []);
-
-  // 검색 실행
-  // 검색 실행 (로컬 전체 데이터 기반)
-  const searchAsanas = React.useCallback(
-    async (query: string, categories: AsanaCategory[]) => {
-      const base =
-        categories.length > 0
-          ? allAsanas.filter((asana) =>
-              categories.includes(asana.category_key as AsanaCategory)
-            )
-          : allAsanas;
-
-      const filteredByQuery = query.trim()
-        ? filterAsanasByQuery(base, query)
-        : base;
-
-      const withoutSelected = filteredByQuery.filter((asana) => !selectedIds.has(asana.id));
-
-      // 이름으로 찾을 때는 가나다순, 아니면 카드 번호 순서
-      const unique = removeDuplicates(withoutSelected);
-      setSearchResults(query.trim() ? sortAsanasByName(unique) : sortAsanasByCardOrder(unique));
-      setHasMore(false);
-    },
-    [allAsanas, selectedIds]
-  );
-
-  // 모달이 열릴 때 모든 아사나 로드
+  // 창을 열 때마다 처음 상태로
   useEffect(() => {
     if (visible) {
-      setCurrentPage(1);
-      setHasMore(false);
-      loadAllAsanas();
+      setQuery("");
+      setCategory("ALL");
+      setPicked([]);
+      setLimitHit(false);
     }
-  }, [visible, loadAllAsanas]);
+  }, [visible]);
 
-  // 검색어/카테고리 변경 시 검색 실행 (아사나 목록 로드된 뒤에만 실행해 빈 목록으로 덮어쓰지 않음)
-  useEffect(() => {
-    if (allAsanas.length === 0) return;
-    const timeoutId = setTimeout(() => {
-      searchAsanas(searchQuery, selectedCategories);
-    }, 200);
+  // 이미 담은 아사나의 id (부모가 매번 새 배열을 넘겨도 내용이 같으면 같은 값)
+  const ownedKey = selectedAsanas.map((a) => a.id).join(",");
+  const owned = useMemo(() => new Set(ownedKey ? ownedKey.split(",") : []), [ownedKey]);
 
-    return () => clearTimeout(timeoutId);
-  }, [searchQuery, selectedCategories, searchAsanas, allAsanas.length]);
+  const list = useMemo(() => {
+    const seen = new Set<string>();
+    const unique = (allAsanas as Asana[]).filter((a) => (seen.has(a.id) ? false : (seen.add(a.id), true)));
+    const byCat = category === "ALL" ? unique : unique.filter((a) => a.category_key === category);
+    const q = query.trim();
+    // 이름으로 찾을 때는 가나다순, 아니면 카드 번호 순서
+    return q ? sortAsanasByName(filterAsanasByQuery(byCat, q)) : sortAsanasByCardOrder(byCat);
+  }, [allAsanas, category, query]);
 
-  // 카테고리 토글
-  const toggleCategory = (category: AsanaCategory) => {
-    setSelectedCategories((prev) => {
-      const isSelected = prev.includes(category);
-      if (isSelected) {
-        return prev.filter((c) => c !== category);
-      } else {
-        return [...prev, category];
-      }
-    });
-  };
+  const total = owned.size + picked.length;
+  const order = useMemo(() => new Map(picked.map((a, i) => [a.id, i + 1])), [picked]);
 
-  // 아사나 선택/해제
-  const toggleAsanaSelection = (asana: Asana) => {
+  const toggle = (asana: Asana) => {
     if (single) {
+      haptics.light();
       onSelect([asana]);
-      setTempSelectedAsanas([]);
-      setSearchQuery("");
-      setSelectedCategories([]);
       onClose();
       return;
     }
-    setTempSelectedAsanas((prev) => {
-      const isSelected = prev.find((item) => item.id === asana.id);
-      if (isSelected) {
-        return prev.filter((item) => item.id !== asana.id);
-      } else {
-        // 최대 선택 개수 제한
-        if (prev.length >= 20) {
-          Alert.alert("알림", "최대 20개의 아사나만 선택할 수 있습니다.");
-          return prev;
-        }
-        return [...prev, asana];
-      }
-    });
+    if (owned.has(asana.id)) return;
+    if (order.has(asana.id)) {
+      setPicked((prev) => prev.filter((a) => a.id !== asana.id));
+      setLimitHit(false);
+      return;
+    }
+    if (total >= max) {
+      setLimitHit(true);
+      return;
+    }
+    haptics.light();
+    setPicked((prev) => [...prev, asana]);
   };
 
-  // 무한스크롤을 위한 추가 데이터 로드 (로컬 검색이므로 없음)
-  const loadMoreAsanas = () => {};
-
-  // 중복 제거 함수
-  const removeDuplicates = (asanas: Asana[]) => {
-    const seen = new Set();
-    return asanas.filter((asana) => {
-      const duplicate = seen.has(asana.id);
-      seen.add(asana.id);
-      return !duplicate;
-    });
-  };
-
-  // 선택 완료
-  const handleComplete = () => {
-    onSelect(tempSelectedAsanas);
-    setTempSelectedAsanas([]);
-    setSearchQuery("");
-    setSelectedCategories([]);
-    setSearchResults([]);
+  const confirm = () => {
+    if (picked.length === 0) return;
+    onSelect(picked);
     onClose();
   };
 
-  // 카테고리 버튼 렌더링
-  const renderCategoryButton = (category: AsanaCategory) => {
-    const categoryInfo = CATEGORIES[category];
-    const isSelected = selectedCategories.includes(category);
-    const unifiedColor = "#EF4444"; // 후굴 색상으로 통일
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <View style={styles.container}>
+        {/* 머리줄: 취소, 제목, 담은 수 */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+            <Text style={styles.cancel}>취소</Text>
+          </TouchableOpacity>
+          <Text style={styles.title}>{single ? "카드 고르기" : "아사나 고르기"}</Text>
+          <Text style={[styles.count, limitHit && { color: COLORS.error }]}>
+            {single ? "" : `${total}/${max}`}
+          </Text>
+        </View>
 
-    return (
-      <TouchableOpacity
-        key={category}
-        style={[
-          styles.categoryButton,
-          {
-            backgroundColor: COLORS.surface, // 항상 동일한 배경색
-            borderColor: isSelected ? unifiedColor : "#666666", // 선택 시 빨간색, 미선택 시 회색
-            borderWidth: isSelected ? 2 : 1, // 선택 시 더 굵은 테두리
-            // 테두리 두께 변화로 인한 크기 변화 방지
-            marginHorizontal: isSelected ? -0.5 : 0, // 선택 시 테두리가 1px 두꺼워지므로 마진으로 보정
-          },
-        ]}
-        onPress={() => toggleCategory(category)}
-        activeOpacity={0.7} // 터치 시 투명도 효과로 깜빡임 감소
-      >
-        <Text
-          style={[
-            styles.categoryText,
-            { color: COLORS.text }, // 항상 동일한 텍스트 색상
-          ]}
-        >
-          {categoryInfo.label}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
+        <View style={styles.search}>
+          <SearchBar value={query} onChangeText={setQuery} placeholder="아사나 이름 검색 (한글/영문)" />
+        </View>
 
-  // 아사나 카드 렌더링 - 아사나 탭과 동일한 카드 디자인 사용
-  const renderAsanaCard = ({ item }: { item: Asana }) => {
-    const isSelected = tempSelectedAsanas.find((asana) => asana.id === item.id);
+        {/* 분류: 하나만 고른다. 새 시퀀스 화면과 같은 칩 */}
+        <View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            <Chip label="전체" color={COLORS.textSecondary} active={category === "ALL"} onPress={() => setCategory("ALL")} />
+            {CATEGORY_ORDER.map((c) => (
+              <Chip
+                key={c}
+                label={CATEGORIES[c].label}
+                color={CATEGORIES[c].color}
+                active={category === c}
+                onPress={() => setCategory(c)}
+              />
+            ))}
+          </ScrollView>
+        </View>
 
-    return (
-      <View style={styles.asanaCardWrapper}>
-        <AsanaCard
-          asana={item}
-          // 모달에서는 상세로 이동하지 않고 선택 토글만 수행
-          onPress={(asana) => toggleAsanaSelection(asana)}
-          // 즐겨찾기 UI는 숨김
-          showFavoriteIndicator={false}
-        />
-        {isSelected && (
-          <View style={styles.asanaCheckmark}>
-            <Ionicons name="checkmark" size={10} color="white" />
+        {limitHit ? (
+          <Text style={styles.limit}>한 번에 {max}개까지 담을 수 있어요.</Text>
+        ) : null}
+
+        <View style={styles.results}>
+          {isLoading ? (
+            <View style={styles.center}>
+              <LoadingDots />
+            </View>
+          ) : list.length === 0 ? (
+            <View style={styles.center}>
+              <Ionicons name="search" size={26} color={COLORS.textMuted} />
+              <Text style={styles.emptyText}>
+                {query.trim() ? `"${query.trim()}"에 맞는 아사나가 없어요` : "이 분류에는 아사나가 없어요"}
+              </Text>
+            </View>
+          ) : (
+            <FlatList
+              data={list}
+              keyExtractor={(a) => a.id}
+              numColumns={COLS}
+              columnWrapperStyle={{ gap: GAP }}
+              contentContainerStyle={styles.grid}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              initialNumToRender={15}
+              windowSize={7}
+              renderItem={({ item }) => (
+                <Cell
+                  asana={item}
+                  owned={owned.has(item.id)}
+                  order={order.get(item.id) ?? 0}
+                  onPress={() => toggle(item)}
+                />
+              )}
+            />
+          )}
+        </View>
+
+        {/* 여러 개 고를 때만: 아래에 고정된 담기 버튼 */}
+        {single ? null : (
+          <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, 12) + 4 }]}>
+            <Button
+              title={picked.length > 0 ? `${picked.length}개 담기` : "아사나를 골라 주세요"}
+              size="large"
+              disabled={picked.length === 0}
+              onPress={confirm}
+              style={{ flex: 1 }}
+            />
           </View>
         )}
-      </View>
-    );
-  };
-
-  return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}
-    >
-      <View style={styles.container}>
-        {/* 헤더 */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-            <Text style={styles.closeButtonText}>취소</Text>
-          </TouchableOpacity>
-          {single ? null : (
-            <TouchableOpacity
-              style={[
-                styles.completeButton,
-                {
-                  opacity:
-                    selectedAsanas.length + tempSelectedAsanas.length > 0
-                      ? 1
-                      : 0.5,
-                },
-              ]}
-              onPress={handleComplete}
-              disabled={
-                selectedAsanas.length + tempSelectedAsanas.length === 0
-              }
-            >
-              <Text style={styles.completeButtonText}>
-                선택 완료 (
-                {selectedAsanas.length + tempSelectedAsanas.length})
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        {/* 검색창 */}
-        <View style={styles.searchContainer}>
-          <TamaguiInputComponent
-            placeholder="아사나 이름을 검색하세요"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-        </View>
-
-        {/* 카테고리 필터 */}
-        <View style={styles.categoryContainer}>
-          <FlatList
-            data={CATEGORY_ORDER}
-            renderItem={({ item }) => renderCategoryButton(item)}
-            keyExtractor={(item) => item}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoryScrollView}
-          />
-        </View>
-
-        {/* 검색 결과 */}
-        <View style={styles.resultsContainer}>
-          {searching ? (
-            <View style={styles.loadingContainer}>
-              <Text style={styles.loadingText}>검색 중...</Text>
-            </View>
-          ) : searchResults.length > 0 ? (
-            <FlatList
-              data={searchResults}
-              renderItem={renderAsanaCard}
-              keyExtractor={(item, index) => `${item.id}-${index}`}
-              numColumns={2}
-              columnWrapperStyle={styles.asanaRow}
-              contentContainerStyle={styles.asanaList}
-              showsVerticalScrollIndicator={false}
-              onEndReached={loadMoreAsanas}
-              onEndReachedThreshold={0.1}
-              ListFooterComponent={
-                loadingMore ? (
-                  <View style={styles.loadingMoreContainer}>
-                    <Text style={styles.loadingMoreText}>
-                      더 불러오는 중...
-                    </Text>
-                  </View>
-                ) : null
-              }
-            />
-          ) : (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>
-                {searchQuery || selectedCategories.length > 0
-                  ? "검색 결과가 없습니다."
-                  : "아사나 목록을 불러오는 중..."}
-              </Text>
-            </View>
-          )}
-        </View>
       </View>
     </Modal>
   );
 }
 
+function Chip({
+  label,
+  color,
+  active,
+  onPress,
+}: {
+  label: string;
+  color: string;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <TouchableOpacity
+      style={[styles.chip, active && { backgroundColor: color, borderColor: color }]}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
+      <Text style={[styles.chipText, active && { color: COLORS.white, fontFamily: FONT.sansBold }]}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+function Cell({
+  asana,
+  owned,
+  order,
+  onPress,
+}: {
+  asana: Asana;
+  /** 이미 담아 둔 아사나 */
+  owned: boolean;
+  /** 이번에 고른 순서. 고르지 않았으면 0 */
+  order: number;
+  onPress: () => void;
+}) {
+  const src = getAsanaThumbnailSource(asana.image_number);
+  const cat = asana.category_key ? CATEGORIES[asana.category_key as AsanaCategory] : null;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={owned}
+      style={({ pressed }) => [
+        styles.cell,
+        order > 0 && styles.cellOn,
+        owned && { opacity: 0.45 },
+        pressed && { opacity: 0.7 },
+      ]}
+    >
+      {cat ? (
+        <View style={[styles.cellCat, { backgroundColor: cat.color }]}>
+          <Text style={styles.cellCatText} numberOfLines={1}>
+            {cat.label}
+          </Text>
+        </View>
+      ) : null}
+      {owned ? (
+        <View style={styles.cellBadge}>
+          <Ionicons name="checkmark" size={12} color="#F5F0E8" />
+        </View>
+      ) : order > 0 ? (
+        <View style={styles.cellBadge}>
+          <Text style={styles.cellBadgeText}>{order}</Text>
+        </View>
+      ) : null}
+      {src ? (
+        <Image source={src} style={styles.cellImg} contentFit="contain" />
+      ) : (
+        <View style={[styles.cellImg, styles.center]}>
+          <Text style={styles.cellFallback}>{asana.sanskrit_name_kr.charAt(0)}</Text>
+        </View>
+      )}
+      <Text style={styles.cellName} numberOfLines={1}>
+        {asana.sanskrit_name_kr}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
+  container: { flex: 1, backgroundColor: COLORS.background },
   header: {
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: 60,
-    paddingHorizontal: 24,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.surfaceDark,
+    paddingHorizontal: PAD,
+    paddingTop: 18,
+    paddingBottom: 12,
   },
-  closeButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
-  closeButtonText: {
-    fontSize: 16,
-    fontFamily: FONT.sansRegular,
+  cancel: { color: COLORS.textSecondary, fontSize: 15, fontFamily: FONT.sans, minWidth: 52 },
+  title: { color: COLORS.text, fontSize: 17, fontFamily: FONT.sansSemiBold },
+  count: {
     color: COLORS.textSecondary,
-  },
-  title: {
-    fontSize: 18,
-    fontFamily: FONT.sansBold,
-    color: COLORS.text,
-  },
-  completeButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    backgroundColor: COLORS.primary,
-    borderRadius: 6,
-  },
-  completeButtonText: {
     fontSize: 14,
     fontFamily: FONT.sansSemiBold,
-    color: "white",
+    minWidth: 52,
+    textAlign: "right",
   },
-  searchContainer: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-  },
-  categoryContainer: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-  },
-  categoryScrollView: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  categoryButton: {
-    alignItems: "center",
-    paddingHorizontal: 12,
+  search: { paddingHorizontal: PAD, paddingBottom: 8 },
+  chips: { paddingHorizontal: PAD, paddingBottom: 4 },
+  chip: {
+    paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 18,
     borderWidth: 1,
-    minWidth: 80,
-    minHeight: 36, // 고정 높이 설정
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+    marginRight: 8,
   },
-  categoryText: {
-    fontSize: 14,
+  chipText: { color: COLORS.text, fontSize: 13, fontFamily: FONT.sansRegular },
+  limit: {
+    color: COLORS.error,
+    fontSize: 12,
+    fontFamily: FONT.sansRegular,
+    paddingHorizontal: PAD,
+    paddingTop: 6,
+  },
+  results: { flex: 1, paddingTop: 8 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
+  emptyText: {
+    color: COLORS.textSecondary,
+    fontSize: 13,
+    fontFamily: FONT.sansRegular,
+    textAlign: "center",
+    paddingHorizontal: 32,
+  },
+  grid: { paddingHorizontal: PAD, paddingBottom: 16, gap: GAP },
+  cell: {
+    width: CELL_W,
+    height: CELL_H,
+    borderRadius: 14,
+    backgroundColor: "#F5F0E8",
+    padding: 8,
+    paddingTop: 28,
+    // 골랐을 때 테두리가 생겨도 크기가 변하지 않게 늘 같은 굵기로 둔다
+    borderWidth: 2,
+    borderColor: "transparent",
+  },
+  cellOn: { borderColor: COLORS.primary },
+  cellCat: {
+    position: "absolute",
+    top: 6,
+    left: 6,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    borderRadius: 6,
+    zIndex: 2,
+  },
+  cellCatText: { color: COLORS.white, fontSize: 9, fontFamily: FONT.sansBold },
+  cellBadge: {
+    position: "absolute",
+    top: 5,
+    right: 5,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: "#2D2421",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  cellBadgeText: { color: "#F5F0E8", fontSize: 11, fontFamily: FONT.sansBold },
+  cellImg: { flex: 1, width: "100%" },
+  cellFallback: { color: "#2D2421", fontSize: 24, fontFamily: FONT.sansSemiBold },
+  cellName: {
+    color: "#2D2421",
+    fontSize: 11,
     fontFamily: FONT.sansSemiBold,
     textAlign: "center",
-    lineHeight: 18,
+    marginTop: 4,
   },
-  resultsContainer: {
-    flex: 1,
-    paddingHorizontal: 24,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  loadingText: {
-    fontSize: 16,
-    fontFamily: FONT.sansRegular,
-    color: COLORS.textSecondary,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  emptyText: {
-    fontSize: 16,
-    fontFamily: FONT.sansRegular,
-    color: COLORS.textSecondary,
-    textAlign: "center",
-  },
-  asanaList: {
-    paddingVertical: 24,
-    paddingHorizontal: 0,
-  },
-  asanaRow: {
+  bottom: {
     flexDirection: "row",
-    justifyContent: "flex-start",
-    marginBottom: 10,
-    gap: 12, // 카드 사이 간격
-  },
-  asanaCardWrapper: {
-    width: cardWidth,
-    marginBottom: 10,
-  },
-  asanaCheckmark: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: COLORS.primary,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1,
-  },
-  asanaCheckmarkText: {
-    color: "white",
-    fontSize: 10,
-    fontFamily: FONT.sansBold,
-  },
-  loadingMoreContainer: {
-    paddingVertical: 20,
-    alignItems: "center",
-  },
-  loadingMoreText: {
-    fontSize: 14,
-    fontFamily: FONT.sansRegular,
-    color: COLORS.textSecondary,
+    paddingHorizontal: PAD,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: COLORS.border,
+    backgroundColor: COLORS.background,
   },
 });
