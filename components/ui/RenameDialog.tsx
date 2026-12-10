@@ -21,6 +21,8 @@ interface RenameDialogProps {
   cancelLabel?: string;
   maxLength?: number;
   multiline?: boolean;
+  // 입력칸과 버튼 사이에 넣을 추가 항목 (예: 공개 범위)
+  children?: React.ReactNode;
   onCancel: () => void;
   onSubmit: (value: string) => void;
 }
@@ -34,6 +36,7 @@ export function RenameDialog({
   cancelLabel = "취소",
   maxLength = 60,
   multiline = false,
+  children,
   onCancel,
   onSubmit,
 }: RenameDialogProps) {
@@ -64,6 +67,7 @@ export function RenameDialog({
             multiline={multiline}
             textAlignVertical={multiline ? "top" : "center"}
           />
+          {children}
           <View style={styles.actions}>
             <TouchableOpacity
               onPress={onCancel}

@@ -340,7 +340,7 @@ export default function TeacherRoutineCreateScreen() {
   const saveLabel =
     items.length === 0
       ? "아사나를 추가해 주세요"
-      : `${visibility === "public" ? "공개로 저장" : "저장"} (${items.length})`;
+      : `저장 (${items.length})`;
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -391,100 +391,6 @@ export default function TeacherRoutineCreateScreen() {
             </TouchableOpacity>
           </View>
         ) : null}
-      </View>
-
-      {/* Sequence slots (drag to reorder, long-press) */}
-      <View style={styles.slotsWrap}>
-        <View style={styles.slotsHeader}>
-          <Text style={styles.slotsLabel}>
-            시퀀스{items.length > 0 ? ` ${items.length}` : ""}
-          </Text>
-          {items.length > 1 ? (
-            <Text style={styles.slotsHint}>꾹 눌러서 순서 바꾸기</Text>
-          ) : null}
-        </View>
-        <GestureHandlerRootView style={{ height: SLOT_SIZE + 24 }}>
-          <DraggableFlatList
-            ref={slotsRef as any}
-            data={items}
-            horizontal
-            keyExtractor={(a, idx) => `${a.id}-${idx}`}
-            contentContainerStyle={styles.slotsContent}
-            showsHorizontalScrollIndicator={false}
-            onDragBegin={() => {
-              // 햅틱은 라이브러리가 자체 제공하지 않아서 여기서
-            }}
-            onDragEnd={({ data }) => {
-              setItems(data);
-              pushHistory(data);
-            }}
-            ItemSeparatorComponent={() => (
-              <View style={styles.slotArrowWrap}>
-                <Ionicons
-                  name="chevron-forward"
-                  size={18}
-                  color={COLORS.text}
-                />
-              </View>
-            )}
-            ListFooterComponent={
-              items.length === 0 ? (
-                <View style={styles.slotEmpty}>
-                  <Text style={styles.slotEmptyText}>
-                    아래 카드를 누르면 여기에 순서대로 담겨요
-                  </Text>
-                </View>
-              ) : null
-            }
-            renderItem={({ item, drag, isActive, getIndex }: RenderItemParams<Asana>) => {
-              const idx = getIndex() ?? 0;
-              const cat = item.category_key
-                ? CATEGORIES[item.category_key as AsanaCategory]
-                : null;
-              return (
-                <ScaleDecorator>
-                  <Pressable
-                    onLongPress={drag}
-                    delayLongPress={150}
-                    disabled={isActive}
-                    style={[styles.slot, isActive && { opacity: 0.85 }]}
-                  >
-                    {cat ? (
-                      <View
-                        style={[
-                          styles.slotCatBadge,
-                          { backgroundColor: cat.color },
-                        ]}
-                      >
-                        <Text
-                          style={styles.slotCatBadgeText}
-                          numberOfLines={1}
-                        >
-                          {cat.label}
-                        </Text>
-                      </View>
-                    ) : null}
-                    <View style={styles.slotImgWrap}>
-                      <SlotImage asana={item} />
-                    </View>
-                    <View style={styles.slotFooter}>
-                      <Text style={styles.slotName} numberOfLines={1}>
-                        {item.sanskrit_name_kr}
-                      </Text>
-                    </View>
-                    <TouchableOpacity
-                      onPress={() => removeAt(idx)}
-                      style={styles.slotDelete}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                      <Ionicons name="close" size={14} color={COLORS.white} />
-                    </TouchableOpacity>
-                  </Pressable>
-                </ScaleDecorator>
-              );
-            }}
-          />
-        </GestureHandlerRootView>
       </View>
 
       {/* Search */}
@@ -569,53 +475,98 @@ export default function TeacherRoutineCreateScreen() {
         )}
       </View>
 
-      {/* 공개 범위 */}
-      <View style={styles.visRow}>
-        <Text style={styles.visLabel}>공개 범위</Text>
-        <View style={styles.segmented}>
-          <TouchableOpacity
-            style={[styles.segBtn, visibility === "private" && styles.segBtnOn]}
-            onPress={() => setVisibility("private")}
-            activeOpacity={0.85}
-          >
-            <Ionicons
-              name="lock-closed"
-              size={13}
-              color={
-                visibility === "private" ? COLORS.accent : COLORS.textSecondary
-              }
-            />
-            <Text
-              style={[
-                styles.segText,
-                visibility === "private" && styles.segTextOn,
-              ]}
-            >
-              비공개
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.segBtn, visibility === "public" && styles.segBtnOn]}
-            onPress={() => setVisibility("public")}
-            activeOpacity={0.85}
-          >
-            <Ionicons
-              name="earth"
-              size={13}
-              color={
-                visibility === "public" ? COLORS.accent : COLORS.textSecondary
-              }
-            />
-            <Text
-              style={[
-                styles.segText,
-                visibility === "public" && styles.segTextOn,
-              ]}
-            >
-              공개
-            </Text>
-          </TouchableOpacity>
+      {/* Sequence slots (drag to reorder, long-press) */}
+      <View style={styles.slotsWrap}>
+        <View style={styles.slotsHeader}>
+          <Text style={styles.slotsLabel}>
+            시퀀스{items.length > 0 ? ` ${items.length}` : ""}
+          </Text>
+          {items.length > 1 ? (
+            <Text style={styles.slotsHint}>꾹 눌러서 순서 바꾸기</Text>
+          ) : null}
         </View>
+        <GestureHandlerRootView style={{ height: SLOT_SIZE + 24 }}>
+          <DraggableFlatList
+            ref={slotsRef as any}
+            data={items}
+            horizontal
+            keyExtractor={(a, idx) => `${a.id}-${idx}`}
+            contentContainerStyle={styles.slotsContent}
+            showsHorizontalScrollIndicator={false}
+            onDragBegin={() => {
+              // 햅틱은 라이브러리가 자체 제공하지 않아서 여기서
+            }}
+            onDragEnd={({ data }) => {
+              setItems(data);
+              pushHistory(data);
+            }}
+            ItemSeparatorComponent={() => (
+              <View style={styles.slotArrowWrap}>
+                <Ionicons
+                  name="chevron-forward"
+                  size={18}
+                  color={COLORS.text}
+                />
+              </View>
+            )}
+            ListFooterComponent={
+              items.length === 0 ? (
+                <View style={styles.slotEmpty}>
+                  <Text style={styles.slotEmptyText}>
+                    위 카드를 누르면 여기에 순서대로 담겨요
+                  </Text>
+                </View>
+              ) : null
+            }
+            renderItem={({ item, drag, isActive, getIndex }: RenderItemParams<Asana>) => {
+              const idx = getIndex() ?? 0;
+              const cat = item.category_key
+                ? CATEGORIES[item.category_key as AsanaCategory]
+                : null;
+              return (
+                <ScaleDecorator>
+                  <Pressable
+                    onLongPress={drag}
+                    delayLongPress={150}
+                    disabled={isActive}
+                    style={[styles.slot, isActive && { opacity: 0.85 }]}
+                  >
+                    {cat ? (
+                      <View
+                        style={[
+                          styles.slotCatBadge,
+                          { backgroundColor: cat.color },
+                        ]}
+                      >
+                        <Text
+                          style={styles.slotCatBadgeText}
+                          numberOfLines={1}
+                        >
+                          {cat.label}
+                        </Text>
+                      </View>
+                    ) : null}
+                    <View style={styles.slotImgWrap}>
+                      <SlotImage asana={item} />
+                    </View>
+                    <View style={styles.slotFooter}>
+                      <Text style={styles.slotName} numberOfLines={1}>
+                        {item.sanskrit_name_kr}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => removeAt(idx)}
+                      style={styles.slotDelete}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <Ionicons name="close" size={14} color={COLORS.white} />
+                    </TouchableOpacity>
+                  </Pressable>
+                </ScaleDecorator>
+              );
+            }}
+          />
+        </GestureHandlerRootView>
       </View>
 
       {/* Bottom action buttons */}
@@ -646,7 +597,15 @@ export default function TeacherRoutineCreateScreen() {
         placeholder="예: 아침 20분 수리야나마스카라"
         initialValue={title}
         maxLength={30}
-        saveLabel={nameFor === "rename" ? "확인" : nameFor === "draft" ? "임시저장" : "저장"}
+        saveLabel={
+          nameFor === "rename"
+            ? "확인"
+            : nameFor === "draft"
+              ? "임시저장"
+              : visibility === "public"
+                ? "공개로 저장"
+                : "저장"
+        }
         onCancel={() => setNameFor(null)}
         onSubmit={(value) => {
           const name = value.trim();
@@ -657,7 +616,55 @@ export default function TeacherRoutineCreateScreen() {
           if (action === "save") handleSave(name);
           else if (action === "draft") handleSaveDraft(name);
         }}
-      />
+      >
+        <View style={styles.visRow}>
+          <Text style={styles.visLabel}>공개 범위</Text>
+          <View style={styles.segmented}>
+            <TouchableOpacity
+              style={[styles.segBtn, visibility === "private" && styles.segBtnOn]}
+              onPress={() => setVisibility("private")}
+              activeOpacity={0.85}
+            >
+              <Ionicons
+                name="lock-closed"
+                size={13}
+                color={
+                  visibility === "private" ? COLORS.accent : COLORS.textSecondary
+                }
+              />
+              <Text
+                style={[
+                  styles.segText,
+                  visibility === "private" && styles.segTextOn,
+                ]}
+              >
+                비공개
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.segBtn, visibility === "public" && styles.segBtnOn]}
+              onPress={() => setVisibility("public")}
+              activeOpacity={0.85}
+            >
+              <Ionicons
+                name="earth"
+                size={13}
+                color={
+                  visibility === "public" ? COLORS.accent : COLORS.textSecondary
+                }
+              />
+              <Text
+                style={[
+                  styles.segText,
+                  visibility === "public" && styles.segTextOn,
+                ]}
+              >
+                공개
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </RenameDialog>
 
       <PasteSequenceSheet
         visible={pasteOpen}
@@ -803,8 +810,8 @@ const styles = StyleSheet.create({
   titleWrap: { flex: 1, height: 44, justifyContent: "center" },
   titleText: { color: COLORS.text, fontSize: 17, fontFamily: FONT.sansSemiBold },
   slotsWrap: {
-    paddingTop: 8,
-    paddingBottom: 12,
+    paddingTop: 4,
+    paddingBottom: 0,
   },
   slotsHeader: {
     flexDirection: "row",
@@ -1011,8 +1018,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingTop: 10,
+    paddingTop: 14,
+    paddingBottom: 14,
   },
   visLabel: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sansSemiBold },
   segmented: {
@@ -1038,7 +1045,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
     paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingTop: 12,
     paddingBottom: 14,
   },
 });
