@@ -154,7 +154,10 @@ function SessionEffects() {
     const data = pendingPush;
     setPendingPush(null);
     try {
-      if (data.thread_id) {
+      if (data.dm_thread_id) {
+        // 수련자와의 1:1 대화 새 메시지
+        navigationRef.navigate("DmThread", { threadId: data.dm_thread_id });
+      } else if (data.thread_id) {
         navigationRef.navigate("YogaTalkThread", { threadId: data.thread_id });
       } else if (data.room_id) {
         // 요가원 전체방, 그룹방의 새 메시지 알림

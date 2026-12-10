@@ -34,6 +34,10 @@ export type RootStackParamList = {
   YogaAiAssistant: { initialQuestion?: string; threadId?: string } | undefined;
   WorryWrite: { postId?: string } | undefined;
   WorryPost: { postId: string };
+  // 수련자 둘러보기, 다른 수련자의 프로필, 수련자끼리의 1:1 대화
+  PractitionerList: undefined;
+  PractitionerProfile: { userId: string };
+  DmThread: { threadId: string; peerId?: string; peerName?: string };
   StudentRoutineList: undefined;
   StudentRoutineDetail: { routineId: string };
   Asanas: undefined;

@@ -330,6 +330,21 @@ export default function AppNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name="PractitionerList"
+        component={pageList.find((p) => p.name === "PractitionerList")?.component!}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="PractitionerProfile"
+        component={pageList.find((p) => p.name === "PractitionerProfile")?.component!}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="DmThread"
+        component={pageList.find((p) => p.name === "DmThread")?.component!}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name="WorryPost"
         component={pageList.find((p) => p.name === "WorryPost")?.component!}
         options={{ headerShown: false }}

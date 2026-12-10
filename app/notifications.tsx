@@ -94,7 +94,9 @@ export default function NotificationsScreen() {
       notificationsApi.markRead(n.id).catch(() => undefined);
     }
     // 딥링크 / 액션
-    if (n.type === "yoga_talk" && n.data?.thread_id) {
+    if (n.data?.dm_thread_id) {
+      navigation.navigate("DmThread", { threadId: n.data.dm_thread_id });
+    } else if (n.type === "yoga_talk" && n.data?.thread_id) {
       navigation.navigate("YogaTalkThread", { threadId: n.data.thread_id });
     } else if (n.data?.room_id) {
       // 요가원 전체방, 그룹방의 새 메시지

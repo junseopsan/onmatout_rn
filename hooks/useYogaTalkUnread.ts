@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { chatApi } from "../lib/api/chat";
+import { dmApi } from "../lib/api/dm";
 import { yogaTalkApi } from "../lib/api/yogaTalk";
 import { useYogaTalkBadgeStore } from "../stores/yogaTalkBadgeStore";
 import { usePivotStudios } from "./usePivotStudios";
@@ -29,11 +30,12 @@ export function useYogaTalkUnread() {
   const refresh = useCallback(async () => {
     try {
       const ids = studioKey ? studioKey.split(",") : [];
-      const [threads, rooms] = await Promise.all([
+      const [threads, rooms, dms] = await Promise.all([
         yogaTalkApi.unreadCount().catch(() => 0),
         chatApi.unreadCount(ids).catch(() => 0),
+        dmApi.unreadCount().catch(() => 0),
       ]);
-      setUnread(threads + rooms);
+      setUnread(threads + rooms + dms);
     } catch {
       // ignore
     }

@@ -18,6 +18,9 @@ import TeacherStudioFormScreen from "../app/teacher/studio-form";
 import TeacherStudioHomeScreen from "../app/teacher/studio-home";
 import TeacherStudioListScreen from "../app/teacher/studio-list";
 import YogaAiAssistantScreen from "../app/yoga-talk/ai-assistant";
+import DmThreadScreen from "../app/dm/thread";
+import PractitionerListScreen from "../app/practitioner/list";
+import PractitionerProfileScreen from "../app/practitioner/profile";
 import WorryPostScreen from "../app/worry/post";
 import WorryWriteScreen from "../app/worry/write";
 import YogaTalkThreadListScreen from "../app/yoga-talk/thread-list";
@@ -308,6 +311,21 @@ export const pageList: PageConfig[] = [
   {
     name: "WorryPost",
     component: WorryPostScreen,
+    options: { headerShown: false },
+  },
+  {
+    name: "PractitionerList",
+    component: PractitionerListScreen,
+    options: { headerShown: false },
+  },
+  {
+    name: "PractitionerProfile",
+    component: PractitionerProfileScreen,
+    options: { headerShown: false },
+  },
+  {
+    name: "DmThread",
+    component: DmThreadScreen,
     options: { headerShown: false },
   },
   {
