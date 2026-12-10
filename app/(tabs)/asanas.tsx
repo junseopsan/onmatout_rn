@@ -34,8 +34,6 @@ import { useFavoriteAsanasDetail } from "../../hooks/useDashboard";
 import { RootStackParamList } from "../../navigation/types";
 import { AsanaCategory } from "../../types/asana";
 import { FONT } from "../../constants/Typography";
-import { useAllRecords } from "../../hooks/useDashboard";
-import { collectCards } from "../../lib/cards";
 
 const { width: screenWidth } = Dimensions.get("window");
 // 아사나 고르기 창과 같은 3열 그리드
@@ -290,13 +288,6 @@ export default function AsanasScreen() {
     );
   };
 
-  // 내가 모은 카드 (수련 기록에 카드로 붙인 아사나)
-  const { data: myRecords } = useAllRecords(user?.id);
-  const collectedIds = useMemo(
-    () => new Set(collectCards((myRecords as any) ?? []).map((c) => c.asanaId)),
-    [myRecords],
-  );
-
   const renderAsanaCard = useCallback(
     ({ item }: { item: any }) => {
       // 즐겨찾기 상태 확인 (로그인된 사용자만)
@@ -311,7 +302,6 @@ export default function AsanasScreen() {
             asana={item}
             onPress={handleAsanaPress}
             isFavorite={isFavorite}
-            collected={collectedIds.has(item.id)}
             compact
             onFavoriteToggle={
               isAuthenticated ? handleFavoriteToggle : undefined
@@ -327,7 +317,6 @@ export default function AsanasScreen() {
       handleAsanaPress,
       handleFavoriteToggle,
       user?.id,
-      collectedIds,
     ]
   );
 
