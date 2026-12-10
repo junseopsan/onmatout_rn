@@ -3,12 +3,14 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "../../constants/Colors";
 import { RADIUS, SPACING } from "../../constants/Design";
 import { FONT } from "../../constants/Typography";
 import { useNotification } from "../../contexts/NotificationContext";
+import { Button } from "../ui/Button";
+import { Sheet } from "../ui/Sheet";
 import { useAuth } from "../../hooks/useAuth";
 import { useAllRecords } from "../../hooks/useDashboard";
 import { useDeleteRecord } from "../../hooks/useRecords";
@@ -35,6 +37,7 @@ export function AsanaMyCard({ asana, light = false, showTitle = true }: Props) {
   const { user } = useAuth();
   const { data: records } = useAllRecords(user?.id);
   const deleteRecord = useDeleteRecord();
+  const [menuFor, setMenuFor] = useState<PracticeRecord | null>(null);
 
   const notes = useMemo(
     () =>
@@ -46,33 +49,28 @@ export function AsanaMyCard({ asana, light = false, showTitle = true }: Props) {
 
   if (!user?.id || notes.length === 0) return null;
 
-  const openMenu = (r: PracticeRecord) => {
-    Alert.alert("내가 쓴 글", undefined, [
-      { text: "고치기", onPress: () => navigation.navigate("NewRecord", { mode: "card", editRecord: r }) },
-      {
-        text: "지우기",
-        style: "destructive",
-        onPress: () =>
-          Alert.alert("글 지우기", "이 글을 지울까요? 이 글로 모은 카드도 함께 사라질 수 있어요.", [
-            { text: "취소", style: "cancel" },
-            {
-              text: "지우기",
-              style: "destructive",
-              onPress: async () => {
-                try {
-                  await deleteRecord.mutateAsync(r.id);
-                  queryClient.invalidateQueries({ queryKey: ["allRecords"] });
-                  showSnackbar("글을 지웠어요.", "success");
-                } catch {
-                  showSnackbar("지우지 못했어요. 잠시 뒤 다시 해 주세요.", "error");
-                }
-              },
-            },
-          ]),
-      },
-      { text: "취소", style: "cancel" },
-    ]);
+  // 메뉴는 수련 기록 상세와 같은, 아래에서 올라오는 시트
+  const closeThen = (fn: () => void) => {
+    setMenuFor(null);
+    setTimeout(fn, 250);
   };
+  const confirmDelete = (r: PracticeRecord) =>
+    Alert.alert("카드 글 삭제", "이 글을 삭제할까요? 이 글로 모은 카드도 함께 사라져요.", [
+      { text: "취소", style: "cancel" },
+      {
+        text: "삭제",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await deleteRecord.mutateAsync(r.id);
+            queryClient.invalidateQueries({ queryKey: ["allRecords"] });
+            showSnackbar("카드 글을 삭제했어요.", "success");
+          } catch {
+            showSnackbar("삭제하지 못했어요. 잠시 뒤 다시 해 주세요.", "error");
+          }
+        },
+      },
+    ]);
 
   const line = light ? "#E8E8E8" : COLORS.border;
 
@@ -93,9 +91,9 @@ export function AsanaMyCard({ asana, light = false, showTitle = true }: Props) {
                 {shortDate(String(r.practice_date || r.date))}
               </Text>
               <TouchableOpacity
-                onPress={() => openMenu(r)}
+                onPress={() => setMenuFor(r)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                accessibilityLabel="글 고치기, 지우기"
+                accessibilityLabel="글 수정, 삭제"
               >
                 <Ionicons
                   name="ellipsis-horizontal"
@@ -115,6 +113,26 @@ export function AsanaMyCard({ asana, light = false, showTitle = true }: Props) {
           </View>
         );
       })}
+      <Sheet visible={!!menuFor} onClose={() => setMenuFor(null)}>
+        <View style={{ gap: SPACING.sm }}>
+          <Button
+            title="수정"
+            variant="secondary"
+            onPress={() => {
+              const r = menuFor;
+              if (r) closeThen(() => navigation.navigate("NewRecord", { mode: "card", editRecord: r }));
+            }}
+          />
+          <Button
+            title="삭제"
+            variant="destructive"
+            onPress={() => {
+              const r = menuFor;
+              if (r) closeThen(() => confirmDelete(r));
+            }}
+          />
+        </View>
+      </Sheet>
     </View>
   );
 }

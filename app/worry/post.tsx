@@ -395,7 +395,7 @@ export default function WorryPostScreen() {
           <View style={{ gap: SPACING.sm }}>
           {menu.type === "worry_post" && !post?.is_hidden ? (
             <Button
-              title="고민 고치기"
+              title="고민 수정"
               variant="secondary"
               onPress={() => {
                 const t = menu;

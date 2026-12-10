@@ -203,7 +203,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
       if (result.success) {
         queryClient.invalidateQueries({ queryKey: ["allRecords"] });
         queryClient.invalidateQueries({ queryKey: ["recentRecords"] });
-        showSnackbar("카드 글을 고쳤어요.", "success");
+        showSnackbar("카드 글을 수정했어요.", "success");
         navigation.goBack();
       } else {
         Alert.alert("오류", cardErrorMessage(result.message) ?? result.message ?? "저장하지 못했어요.");
@@ -300,7 +300,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <DetailHeader title={isEdit ? "카드 글 고치기" : isCard ? "오늘의 카드" : "오늘의 기록"} serif={false} onBack={handleClose} />
+      <DetailHeader title={isEdit ? "카드 글 수정" : isCard ? "오늘의 카드" : "오늘의 기록"} serif={false} onBack={handleClose} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -325,7 +325,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardName}>{cardAsana.sanskrit_name_kr}</Text>
-                <Text style={styles.cardSub}>카드와 날짜는 그대로 두고 글과 사진만 고쳐요.</Text>
+                <Text style={styles.cardSub}>카드와 날짜는 그대로 두고 글과 사진만 수정해요.</Text>
               </View>
             </View>
           ) : openDates.length === 0 ? (

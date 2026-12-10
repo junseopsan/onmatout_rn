@@ -49,7 +49,7 @@ export default function WorryWriteScreen() {
       .then((p) => {
         if (!alive) return;
         if (!p || !p.is_mine) {
-          showSnackbar("지금은 고칠 수 없는 글이에요.", "error");
+          showSnackbar("지금은 수정할 수 없는 글이에요.", "error");
           navigation.goBack();
           return;
         }
@@ -90,7 +90,7 @@ export default function WorryWriteScreen() {
     try {
       if (editId) {
         await worryApi.updatePost(editId, trimmed, photos);
-        showSnackbar("고민을 고쳤어요.", "success");
+        showSnackbar("고민을 수정했어요.", "success");
         navigation.goBack();
         return;
       }
@@ -105,7 +105,7 @@ export default function WorryWriteScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
-      <DetailHeader onBack={() => navigation.goBack()} title={editId ? "고민 고치기" : "고민 나누기"} serif={false} />
+      <DetailHeader onBack={() => navigation.goBack()} title={editId ? "고민 수정" : "고민 나누기"} serif={false} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
