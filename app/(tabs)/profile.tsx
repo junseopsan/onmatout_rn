@@ -60,7 +60,13 @@ export default function ProfileScreen() {
   const practiceDay = (r: { date?: string; practice_date?: string; created_at: string }) =>
     (r.practice_date || r.date || kstDateString(r.created_at)).slice(0, 10);
 
-  const sortedAllRecords = [...(allRecords || [])].sort((x, y) => {
+  // 카드로 쓴 글(card_asana_id 가 있는 것)은 카드 탭에만, 기록 목록에는 오늘의 기록만 보인다
+  const plainRecords = useMemo(
+    () => (allRecords || []).filter((r: any) => !r.card_asana_id),
+    [allRecords],
+  );
+
+  const sortedAllRecords = [...plainRecords].sort((x, y) => {
     const dx = practiceDay(x);
     const dy = practiceDay(y);
     if (dx !== dy) return dx < dy ? 1 : -1;
@@ -246,7 +252,7 @@ export default function ProfileScreen() {
             {(
               [
                 { key: "cards", label: "카드", count: cards.length },
-                { key: "list", label: "기록", count: allRecords?.length || 0 },
+                { key: "list", label: "기록", count: plainRecords.length },
               ] as const
             ).map((t) => (
               <TouchableOpacity
@@ -296,14 +302,6 @@ export default function ProfileScreen() {
             <View style={styles.emptyRecordsContainer}>
               <LoadingDots />
             </View>
-          ) : recordsToList.length === 0 ? (
-            <View style={styles.emptyRecordsContainer}>
-              <Text style={styles.emptyRecordsText}>
-                {viewMode === "all"
-                  ? "아직 수련 기록이 없습니다."
-                  : `${selectedYear}년 ${selectedMonth}월에는 수련 기록이 없습니다.`}
-              </Text>
-            </View>
           ) : wallMode === "cards" ? (
             cards.length === 0 ? (
               <View style={styles.emptyRecordsContainer}>
@@ -317,6 +315,14 @@ export default function ProfileScreen() {
                 onPress={(c) => handleRecordPress(c.records[0])}
               />
             )
+          ) : recordsToList.length === 0 ? (
+            <View style={styles.emptyRecordsContainer}>
+              <Text style={styles.emptyRecordsText}>
+                {viewMode === "all"
+                  ? "아직 수련 기록이 없습니다."
+                  : `${selectedYear}년 ${selectedMonth}월에는 수련 기록이 없습니다.`}
+              </Text>
+            </View>
           ) : (
             <View style={styles.recordsList}>
               {recordsToList.map((record) => (
