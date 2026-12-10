@@ -701,7 +701,11 @@ function AsanaGridCell({
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.cell, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [
+        styles.cell,
+        order ? styles.cellOn : null,
+        pressed && { opacity: 0.7 },
+      ]}
     >
       {cat ? (
         <View style={[styles.cellCat, { backgroundColor: cat.color }]}>
@@ -913,7 +917,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#F5F0E8",
     padding: 8,
     paddingTop: 28,
+    // 담았을 때 테두리가 생겨도 크기가 변하지 않게 늘 같은 굵기로 둔다
+    borderWidth: 2,
+    borderColor: "transparent",
   },
+  cellOn: { borderColor: COLORS.primary },
   cellCat: {
     position: "absolute",
     top: 6,
