@@ -9,7 +9,7 @@ interface Props {
   count: number;
 }
 
-// 모은 카드 진행 막대: 서로 다른 카드 100장이 목표. 7, 30, 50, 100 에 눈금을 둔다.
+// 모은 카드 진행 막대: 카드 100장이 목표. 7, 30, 50, 100 에 눈금을 둔다.
 export function CardProgress({ count }: Props) {
   const ratio = Math.min(count / CARD_GOAL, 1);
   const next = CARD_MILESTONES.find((m) => m > count);

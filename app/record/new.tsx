@@ -67,10 +67,8 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
   // 카드를 쓸 수 있는 날은 오늘과 어제 중 아직 비어 있는 날
   const { data: myRecords } = useAllRecords(user?.id);
   const openDates = useMemo(() => openCardDates(myRecords ?? []), [myRecords]);
-  const collectedIds = useMemo(
-    () => new Set(collectCards(myRecords ?? []).map((c) => c.asanaId)),
-    [myRecords],
-  );
+  const myCards = useMemo(() => collectCards(myRecords ?? []), [myRecords]);
+  const collectedIds = useMemo(() => new Set(myCards.map((c) => c.asanaId)), [myCards]);
   const [dateChoice, setDateChoice] = useState<string | null>(null);
   useEffect(() => {
     // 고른 날짜가 없거나 더는 쓸 수 없는 날이면 쓸 수 있는 첫 날로
@@ -209,7 +207,6 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
       setLoading(true);
 
       const fallbackTitle = cardAsana.sanskrit_name_kr;
-      const isNewCard = !collectedIds.has(cardAsana.id);
 
       const recordData: RecordFormData = {
         title: memo.trim() || fallbackTitle,
@@ -238,8 +235,9 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
           nameKr: cardAsana.sanskrit_name_kr,
           nameEn: cardAsana.sanskrit_name_en,
           imageNumber: cardAsana.image_number,
-          count: collectedIds.size + (isNewCard ? 1 : 0),
-          isNew: isNewCard,
+          // 글 한 편이 카드 한 장: 같은 아사나로 또 써도 장수가 는다
+          count: myCards.length + 1,
+          isNew: true,
         });
       } else {
         Alert.alert("오류", result.message || "기록 저장에 실패했습니다.");
@@ -308,7 +306,7 @@ export default function NewRecordScreen({ onClose }: NewRecordScreenProps) {
                     <Text style={styles.cardName}>{cardAsana.sanskrit_name_kr}</Text>
                     <Text style={styles.cardSub}>
                       {collectedIds.has(cardAsana.id)
-                        ? "이미 모은 카드예요. 글만 한 편 더 쌓여요."
+                        ? "전에도 모은 아사나예요. 한 장 더 모여요."
                         : "새 카드예요."}
                     </Text>
                   </View>

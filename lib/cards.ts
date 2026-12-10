@@ -1,9 +1,9 @@
 import type { Record as PracticeRecord } from "../types/record";
 import { addDays, kstToday } from "./utils/date";
 
-// 하루 한 장 카드 모으기: 수련 기록에 붙은 "그날의 카드"를 모아 서로 다른 카드 100장을 채운다.
+// 하루 한 장 카드 모으기: 하루에 한 장씩 써서 100장을 채운다. 같은 아사나로 여러 번 써도 쓸 때마다 한 장이다.
 
-/** 모아야 하는 서로 다른 카드 수 */
+/** 모아야 하는 카드 수 */
 export const CARD_GOAL = 100;
 /** 카드를 붙이려면 글이 이만큼은 있어야 한다 (서버 규칙과 같은 값) */
 export const CARD_MEMO_MIN = 20;
@@ -11,40 +11,34 @@ export const CARD_MEMO_MIN = 20;
 export const CARD_MILESTONES = [7, 30, 50, CARD_GOAL];
 
 export type CollectedCard = {
+  /** 카드 한 장의 고유 키 (그 글의 id) */
+  key: string;
   asanaId: string;
   asana: NonNullable<PracticeRecord["card_asana"]>;
-  /** 이 카드로 쓴 기록들 (최근 순) */
-  records: PracticeRecord[];
-  /** 처음 모은 날 */
-  firstDate: string;
-  /** 마지막으로 쓴 날 */
-  lastDate: string;
+  /** 이 카드의 글 */
+  record: PracticeRecord;
+  /** 모은 날 */
+  date: string;
 };
 
 const dayOf = (r: PracticeRecord) => String(r.practice_date || r.date || "").slice(0, 10);
 
-/** 기록에서 모은 카드를 뽑는다. 같은 아사나는 한 장으로 치고, 최근에 쓴 순서로 돌려준다. */
+/** 기록에서 모은 카드를 뽑는다. 글 한 편이 카드 한 장이다 (같은 아사나로 또 쓰면 한 장 더). 최근에 쓴 순서. */
 export function collectCards(records: PracticeRecord[]): CollectedCard[] {
-  const map = new Map<string, CollectedCard>();
-  const sorted = [...records].sort((a, b) => dayOf(b).localeCompare(dayOf(a)));
-  for (const r of sorted) {
-    if (!r.card_asana_id || !r.card_asana) continue;
-    const day = dayOf(r);
-    const cur = map.get(r.card_asana_id);
-    if (cur) {
-      cur.records.push(r);
-      if (day < cur.firstDate) cur.firstDate = day;
-    } else {
-      map.set(r.card_asana_id, {
-        asanaId: r.card_asana_id,
-        asana: r.card_asana,
-        records: [r],
-        firstDate: day,
-        lastDate: day,
-      });
-    }
-  }
-  return Array.from(map.values()).sort((a, b) => b.lastDate.localeCompare(a.lastDate));
+  return records
+    .filter((r) => r.card_asana_id && r.card_asana)
+    .map((r) => ({
+      key: r.id,
+      asanaId: r.card_asana_id as string,
+      asana: r.card_asana as NonNullable<PracticeRecord["card_asana"]>,
+      record: r,
+      date: dayOf(r),
+    }))
+    .sort(
+      (a, b) =>
+        b.date.localeCompare(a.date) ||
+        String(b.record.created_at ?? "").localeCompare(String(a.record.created_at ?? "")),
+    );
 }
 
 /** 오늘과 어제 중 아직 카드를 쓰지 않은 날 (오늘이 먼저) */

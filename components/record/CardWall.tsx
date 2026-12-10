@@ -6,6 +6,12 @@ import { FONT } from "../../constants/Typography";
 import { getAsanaThumbnailSource } from "../../lib/asanaImages";
 import type { CollectedCard } from "../../lib/cards";
 
+// "2026-12-10" 을 "12.10" 으로
+const monthDay = (d: string) => {
+  const [, m, day] = d.split("-").map(Number);
+  return m && day ? `${m}.${day}` : "";
+};
+
 const COLS = 3;
 const GAP = 10;
 
@@ -14,7 +20,7 @@ interface Props {
   onPress: (card: CollectedCard) => void;
 }
 
-// 모은 카드 벽: 최근에 쓴 카드부터. 같은 카드로 여러 번 썼으면 오른쪽 위에 횟수가 붙는다.
+// 모은 카드 벽: 최근에 쓴 카드부터. 글 한 편이 한 장이라 같은 아사나가 여러 장일 수 있어, 오른쪽 위에 모은 날을 적는다.
 export function CardWall({ cards, onPress }: Props) {
   const w = Math.floor((Dimensions.get("window").width - SPACING.gutter * 2 - GAP * (COLS - 1)) / COLS);
   return (
@@ -23,12 +29,12 @@ export function CardWall({ cards, onPress }: Props) {
         const thumb = getAsanaThumbnailSource(c.asana.image_number ?? null);
         return (
           <TouchableOpacity
-            key={c.asanaId}
+            key={c.key}
             style={[styles.card, { width: w, height: Math.round(w * 1.3) }]}
             onPress={() => onPress(c)}
             activeOpacity={0.85}
           >
-            {c.records.length > 1 ? <Text style={styles.times}>{c.records.length}</Text> : null}
+            <Text style={styles.times}>{monthDay(c.date)}</Text>
             <View style={styles.imgWrap}>
               {thumb ? <Image source={thumb} style={styles.img} contentFit="contain" /> : null}
             </View>
@@ -50,7 +56,7 @@ const styles = StyleSheet.create({
     top: 6,
     right: 8,
     color: "#8A7F74",
-    fontSize: 11,
+    fontSize: 10,
     fontFamily: FONT.sansBold,
     zIndex: 1,
   },

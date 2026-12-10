@@ -74,7 +74,7 @@ export default function ProfileScreen() {
   });
 
   const monthKey = `${selectedYear}-${String(selectedMonth).padStart(2, "0")}`;
-  // 모은 카드 (서로 다른 아사나, 최근 순)와 오늘이나 어제 카드를 더 쓸 수 있는지
+  // 모은 카드 (글 한 편이 한 장, 최근 순)와 오늘이나 어제 카드를 더 쓸 수 있는지
   const cards = useMemo(() => collectCards((allRecords as any) || []), [allRecords]);
   const canWriteCard = useMemo(() => openCardDates((allRecords as any) || []).length > 0, [allRecords]);
 

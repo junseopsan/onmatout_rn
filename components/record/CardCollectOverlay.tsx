@@ -12,7 +12,7 @@ export type CollectedInfo = {
   nameKr: string;
   nameEn?: string | null;
   imageNumber?: string | null;
-  /** 이 카드까지 포함해 모은 서로 다른 카드 수 */
+  /** 이 카드까지 포함해 모은 카드 수 */
   count: number;
   /** 처음 모은 카드인지 (아니면 글만 한 편 더 쌓인 것) */
   isNew: boolean;
