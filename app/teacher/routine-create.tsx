@@ -46,8 +46,9 @@ const GRID_COLS = 3;
 const GRID_PAD = 16;
 const GRID_GAP = 8;
 const CELL_W = Math.floor((SCREEN_W - GRID_PAD * 2 - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS);
-const CELL_H = Math.round(CELL_W * 1.22);
-const SLOT_SIZE = 82;
+const CELL_H = Math.round(CELL_W * 1.32);
+const SLOT_SIZE = 90; // 담은 칸 너비
+const SLOT_H = 108;
 
 type HistoryEntry = { items: Asana[] };
 
@@ -472,7 +473,7 @@ export default function TeacherRoutineCreateScreen() {
             <Text style={styles.slotsHint}>꾹 눌러서 순서 바꾸기</Text>
           ) : null}
         </View>
-        <GestureHandlerRootView style={{ height: SLOT_SIZE + 24 }}>
+        <GestureHandlerRootView style={{ height: SLOT_H + 24 }}>
           <DraggableFlatList
             ref={slotsRef as any}
             data={items}
@@ -696,7 +697,13 @@ function AsanaGridCell({
       onPress={onPress}
       style={({ pressed }) => [styles.cell, pressed && { opacity: 0.7 }]}
     >
-      {cat ? <View style={[styles.cellDot, { backgroundColor: cat.color }]} /> : null}
+      {cat ? (
+        <View style={[styles.cellCat, { backgroundColor: cat.color }]}>
+          <Text style={styles.cellCatText} numberOfLines={1}>
+            {cat.label}
+          </Text>
+        </View>
+      ) : null}
       {added > 0 ? (
         <View style={styles.cellAdded}>
           <Text style={styles.cellAddedText}>{added}</Text>
@@ -806,7 +813,7 @@ const styles = StyleSheet.create({
   },
   slot: {
     width: SLOT_SIZE,
-    height: SLOT_SIZE,
+    height: SLOT_H,
     borderRadius: 12,
     backgroundColor: "#F5F0E8",
     position: "relative",
@@ -815,7 +822,7 @@ const styles = StyleSheet.create({
   },
   slotEmpty: {
     width: SCREEN_W - 32,
-    height: SLOT_SIZE,
+    height: SLOT_H,
     borderRadius: 12,
     borderStyle: "dashed",
     borderWidth: 1,
@@ -827,7 +834,7 @@ const styles = StyleSheet.create({
   slotImgWrap: {
     flex: 1,
     width: "100%",
-    marginTop: 12,
+    marginTop: 22,
   },
   slotImg: {
     width: "100%",
@@ -852,12 +859,12 @@ const styles = StyleSheet.create({
   },
   slotCatBadge: {
     position: "absolute",
-    top: 4,
-    left: 4,
-    paddingHorizontal: 6,
+    top: 6,
+    left: 6,
+    paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 6,
-    maxWidth: 56,
+    maxWidth: 52,
     zIndex: 2,
   },
   slotCatBadgeText: {
@@ -899,9 +906,18 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: "#F5F0E8",
     padding: 8,
-    paddingTop: 10,
+    paddingTop: 28,
   },
-  cellDot: { position: "absolute", top: 9, left: 9, width: 8, height: 8, borderRadius: 4 },
+  cellCat: {
+    position: "absolute",
+    top: 6,
+    left: 6,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    borderRadius: 6,
+    zIndex: 2,
+  },
+  cellCatText: { color: COLORS.white, fontSize: 9, fontFamily: FONT.sansBold },
   cellPlus: {
     position: "absolute",
     top: 5,
