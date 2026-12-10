@@ -8,7 +8,7 @@ import { COLORS } from "../../constants/Colors";
 import { SPACING } from "../../constants/Design";
 import { FONT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
-import { yogaAIApi } from "../../lib/api/yogaAI";
+import { aiLimitMessage, yogaAIApi } from "../../lib/api/yogaAI";
 import { RootStackParamList } from "../../navigation/types";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -52,7 +52,7 @@ export function AiHome({
 
   const send = () => {
     const q = question.trim();
-    if (!q) return;
+    if (!q || limited) return;
     Keyboard.dismiss();
     setQuestion("");
     setPending({ question: q, at: Date.now() });
@@ -60,11 +60,16 @@ export function AiHome({
   };
 
   const [pending, setPending] = useState<Pending | null>(null);
+  // 오늘 쓴 횟수와 하루 한도
+  const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
+  const left = usage ? Math.max(0, usage.limit - usage.used) : null;
+  const limited = left === 0;
 
   const reload = useCallback(async () => {
     if (!user?.id) return;
     try {
       setSessions((await yogaAIApi.listMySessions(user.id)) as Session[]);
+      setUsage(await yogaAIApi.dailyUsage().catch(() => null));
     } catch {
       // 못 읽으면 그대로 둔다
     }
@@ -121,11 +126,17 @@ export function AiHome({
           textAlignVertical="top"
         />
         <View style={styles.noteFoot}>
-          <Text style={styles.noteHint}>내 수련 기록도 함께 보고 이야기해 드려요</Text>
+          <Text style={styles.noteHint}>
+            {limited && usage
+              ? aiLimitMessage(usage.limit)
+              : left !== null && usage
+                ? `오늘 ${left}번 더 이야기할 수 있어요 (하루 ${usage.limit}번)`
+                : "내 수련 기록도 함께 보고 이야기해 드려요"}
+          </Text>
           <TouchableOpacity
-            style={[styles.send, !question.trim() && { opacity: 0.35 }]}
+            style={[styles.send, (!question.trim() || limited) && { opacity: 0.35 }]}
             onPress={send}
-            disabled={!question.trim()}
+            disabled={!question.trim() || limited}
             accessibilityLabel="AI에게 보내기"
           >
             <Ionicons name="arrow-up" size={18} color={COLORS.white} />

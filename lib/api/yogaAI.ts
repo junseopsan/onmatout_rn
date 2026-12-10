@@ -15,12 +15,18 @@ export type YogaAskResponse = {
   log_id: string | null;
 };
 
+export const aiLimitMessage = (limit: number) =>
+  `오늘은 AI 상담 ${limit}번을 모두 썼어요. 내일 다시 이야기해요.`;
+
 export const yogaAIApi = {
   async ask(input: {
     question: string;
     threadId?: string | null;
     sourceTypes?: string[] | null;
   }): Promise<YogaAskResponse> {
+    // 하루 횟수를 다 썼으면 보내지 않는다 (서버도 같은 기준으로 막는다)
+    const usage = await yogaAIApi.dailyUsage().catch(() => null);
+    if (usage && usage.used >= usage.limit) throw new Error(aiLimitMessage(usage.limit));
     const { data, error } = await supabase.functions.invoke("yoga-ask", {
       body: {
         // 기록 기반 모드(coach): 서버가 내 최근 수련 기록과 이 대화의 앞선 문답을 함께 보고 답한다
@@ -30,8 +36,22 @@ export const yogaAIApi = {
         source_types: input.sourceTypes ?? null,
       },
     });
-    if (error) throw error;
+    if (error) {
+      // 서버가 횟수 제한으로 막은 경우
+      if ((error as any)?.context?.status === 429) {
+        const u = await yogaAIApi.dailyUsage().catch(() => null);
+        throw new Error(aiLimitMessage(u?.limit ?? 10));
+      }
+      throw error;
+    }
     return data as YogaAskResponse;
+  },
+
+  // 오늘 쓴 AI 상담 횟수와 하루 한도 (한국 시간 자정에 다시 채워진다)
+  async dailyUsage(): Promise<{ used: number; limit: number }> {
+    const { data, error } = await supabase.rpc("ai_daily_usage");
+    if (error) throw error;
+    return data as { used: number; limit: number };
   },
 
   // 수련 기록 하나에 대한 AI 한마디를 만들어 기록에 저장하고 돌려준다

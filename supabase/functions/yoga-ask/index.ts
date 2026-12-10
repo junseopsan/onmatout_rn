@@ -488,6 +488,15 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    // 하루 횟수 제한 (한국 시간 자정 기준). 한도는 app_config 의 ai_daily_limit.
+    const { data: usage } = await adminClient.rpc("ai_daily_usage", { p_user_id: userId });
+    if (usage && typeof usage.limit === "number" && usage.used >= usage.limit) {
+      return new Response(
+        JSON.stringify({ error: "daily_limit", used: usage.used, limit: usage.limit }),
+        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders() } },
+      );
+    }
+
     // 1) 임베딩
     const queryEmbedding = await embed(question);
 
