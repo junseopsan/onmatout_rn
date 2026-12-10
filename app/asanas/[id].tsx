@@ -529,7 +529,9 @@ export default function AsanaDetailScreen() {
                   </Text>
                 ) : null}
               </XStack>
-              {asana?.id ? <AsanaMyCard asana={asana as any} light={lightFigure} /> : null}
+              {asana?.id ? (
+                <AsanaMyCard asana={asana as any} light={lightFigure} showTitle={false} />
+              ) : null}
             </>
           ) : (
             <>

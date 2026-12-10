@@ -21,12 +21,14 @@ interface Props {
   asana: Asana;
   /** 밝은 화면 위에 놓일 때 */
   light?: boolean;
+  /** "내가 쓴 글 N편" 제목을 보일지. 모은 카드에서 연 화면에서는 뺀다 */
+  showTitle?: boolean;
 }
 
 // 아사나 상세의 "내가 쓴 글" 구역: 이 아사나를 그날의 카드로 삼아 쓴 글들.
 // 쓴 글이 없으면 아무것도 그리지 않는다. (글은 수련 탭의 "오늘의 카드"에서 쓴다)
 // 바탕 없이 날짜와 글만 보이고, 글 사이는 가는 선으로 나눈다. 오른쪽 ... 에서 고치거나 지운다.
-export function AsanaMyCard({ asana, light = false }: Props) {
+export function AsanaMyCard({ asana, light = false, showTitle = true }: Props) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const queryClient = useQueryClient();
   const { showSnackbar } = useNotification();
@@ -76,7 +78,9 @@ export function AsanaMyCard({ asana, light = false }: Props) {
 
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.title, light && { color: "#6B6B6B" }]}>내가 쓴 글 {notes.length}편</Text>
+      {showTitle ? (
+        <Text style={[styles.title, light && { color: "#6B6B6B" }]}>내가 쓴 글 {notes.length}편</Text>
+      ) : null}
       {notes.map((r, i) => {
         const photos = Array.isArray(r.photos) ? (r.photos as string[]) : [];
         return (
