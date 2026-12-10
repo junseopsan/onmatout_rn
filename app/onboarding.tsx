@@ -47,7 +47,7 @@ const SLIDES: Slide[] = [
     key: "welcome",
     kicker: "ONMATOUT",
     title: "매트 위의 하루를\n기록해요",
-    desc: "아사나를 익히고, 수련을 남기고,\n다니는 요가원과 이어지는 곳이에요.",
+    desc: "아사나를 익히고, 수련을 남기고,\n요가 고민을 편하게 나누는 곳이에요.",
   },
   {
     key: "card",
@@ -63,9 +63,9 @@ const SLIDES: Slide[] = [
   },
   {
     key: "talk",
-    kicker: "요가원과 요가톡",
-    title: "선생님께 묻고,\nAI와 상의해요",
-    desc: "다니는 요가원을 연결해 선생님과 이야기하고,\n내 기록을 아는 AI에게도 물어보세요.",
+    kicker: "요가톡",
+    title: "고민은 익명으로,\nAI와도 상의해요",
+    desc: "말 못 한 요가 고민을 이름 없이 나누고,\n내 기록을 아는 AI에게도 물어보세요.",
   },
 ];
 
@@ -214,7 +214,7 @@ const SAMPLE_RECORDS: {
   sub: string;
 }[] = [
   { img: IMG.fig031, date: "12월 7일 (월)", title: "아침 수련", sub: "바즈라아사나 외 5개, 호흡이 길어졌어요" },
-  { img: IMG.fig006, date: "12월 5일 (토)", title: "요가원 수업", sub: "아도무카스바나아사나 외 8개" },
+  { img: IMG.fig006, date: "12월 5일 (토)", title: "저녁 수련", sub: "아도무카스바나아사나 외 8개" },
   { img: IMG.fig001, date: "12월 3일 (목)", title: "짧은 스트레칭", sub: "타다아사나 외 3개" },
 ];
 
@@ -239,16 +239,16 @@ function RecordVisual() {
   );
 }
 
-// 요가톡 대화 예시: 나, 선생님, AI
+// 요가톡 예시: 내 고민, 다른 수련자의 댓글, AI
 function TalkVisual() {
   return (
     <View style={styles.mockList}>
       <View style={[styles.bubble, styles.bubbleMe]}>
-        <Text style={styles.bubbleMeText}>어제 수련하고 허리가 조금 뻐근해요</Text>
+        <Text style={styles.bubbleMeText}>다른 사람과 자꾸 비교하게 돼요</Text>
       </View>
-      <Text style={styles.bubbleWho}>선생님</Text>
+      <Text style={styles.bubbleWho}>익명의 수련자</Text>
       <View style={[styles.bubble, styles.bubbleOther]}>
-        <Text style={styles.bubbleText}>전굴할 때 무릎을 살짝 굽혀 보세요</Text>
+        <Text style={styles.bubbleText}>저도 그랬어요. 눈을 감고 하니 편해졌어요</Text>
       </View>
       <Text style={styles.bubbleWho}>AI</Text>
       <View style={[styles.bubble, styles.bubbleOther, styles.bubbleAi]}>
