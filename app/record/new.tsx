@@ -594,19 +594,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
   },
+  // 구역은 바탕 상자 없이 여백으로 나눈다 (상세 화면과 같은 느낌)
   section: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    marginBottom: 28,
   },
   sectionHeader: {
     alignItems: "center",
@@ -657,13 +647,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   memoInput: {
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
+    lineHeight: 25,
     fontFamily: FONT.sansRegular,
     color: COLORS.text,
-    minHeight: 120,
+    minHeight: 220,
     textAlignVertical: "top",
     borderWidth: 1,
     borderColor: COLORS.border,
