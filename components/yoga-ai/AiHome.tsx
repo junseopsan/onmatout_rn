@@ -9,7 +9,6 @@ import { SPACING } from "../../constants/Design";
 import { FONT } from "../../constants/Typography";
 import { useAuth } from "../../hooks/useAuth";
 import { yogaAIApi } from "../../lib/api/yogaAI";
-import { timeAgo } from "../../lib/utils/date";
 import { RootStackParamList } from "../../navigation/types";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -22,6 +21,12 @@ const INK = "#2D2421";
 const INK_SOFT = "#8A7F74";
 // 쪽지를 손으로 붙인 듯 조금씩 기울인다
 const TILTS = ["-1.2deg", "0.9deg", "0.5deg", "-0.7deg"];
+
+// 쪽지에 적는 날짜: 연도까지 ("2026년 12월 2일")
+const noteDate = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+};
 
 const GAP = 12;
 const NOTE_W = Math.floor((Dimensions.get("window").width - SPACING.lg * 2 - GAP) / 2);
@@ -113,7 +118,7 @@ export function AiHome({
               <Text style={styles.pastText} numberOfLines={4}>
                 {s.title}
               </Text>
-              <Text style={styles.pastTime}>{timeAgo(s.lastAt)}</Text>
+              <Text style={styles.pastTime}>{noteDate(s.lastAt)}</Text>
             </TouchableOpacity>
           ))}
         </View>
