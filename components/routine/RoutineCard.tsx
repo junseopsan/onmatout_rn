@@ -144,11 +144,6 @@ export function RoutineCard({
           </Text>
         </View>
         <View style={styles.titleRow}>
-          {itemCount > 0 ? (
-            <View style={styles.countChip}>
-              <Text style={styles.countChipText}>{itemCount}개의 아사나</Text>
-            </View>
-          ) : null}
           <Text style={[styles.title, { flexShrink: 1 }]} numberOfLines={1}>
             {routine.title}
           </Text>
@@ -156,6 +151,11 @@ export function RoutineCard({
             <View style={styles.sharedChip}>
               <Ionicons name="share-social" size={10} color={COLORS.info} />
               <Text style={styles.sharedChipText}>공유받음</Text>
+            </View>
+          ) : null}
+          {itemCount > 0 ? (
+            <View style={[styles.countChip, { marginLeft: "auto" }]}>
+              <Text style={styles.countChipText}>{itemCount}개</Text>
             </View>
           ) : null}
         </View>
