@@ -170,17 +170,20 @@ export const useAsanaSearch = (query: string) => {
   });
 };
 
-// 확인을 마친 아사나 카드의 뒷면 이미지(점, 화살표가 들어간 인스타 게시용) 주소.
-// 상세 화면 슬라이드 끝에 붙인다. 못 불러오면 빈 배열(그림 슬라이드만 보인다).
-export const useAsanaCardImages = (asanaId?: string) => {
+// 아사나 카드 뒷면 이미지(점, 화살표가 들어간 인스타 게시용). 상세 화면 슬라이드 끝에 붙인다.
+// locked: 아직 공개 전인 카드. 흐리게 보이고 공개 예정일(openDate, YYYY-MM-DD)을 알려 준다.
+// 못 불러오면 빈 배열(그림 슬라이드만 보인다).
+export type AsanaCardSlide = { url: string; locked: boolean; openDate: string | null };
+
+export const useAsanaCardSlides = (asanaId?: string) => {
   return useQuery({
-    queryKey: ["asanaCardImages", asanaId],
-    queryFn: async (): Promise<string[]> => {
-      const { data, error } = await supabase.rpc("asana_confirmed_card_images", {
-        p_asana_id: asanaId,
-      });
+    queryKey: ["asanaCardSlides", asanaId],
+    queryFn: async (): Promise<AsanaCardSlide[]> => {
+      const { data, error } = await supabase.rpc("asana_card_slides", { p_asana_id: asanaId });
       if (error) return [];
-      return ((data ?? []) as { image_url: string }[]).map((r) => r.image_url).filter(Boolean);
+      return ((data ?? []) as { image_url: string; locked: boolean; open_date: string | null }[])
+        .filter((r) => !!r.image_url)
+        .map((r) => ({ url: r.image_url, locked: !!r.locked, openDate: r.open_date }));
     },
     enabled: !!asanaId,
     staleTime: 30 * 60 * 1000,

@@ -30,7 +30,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { COLORS } from "../../constants/Colors";
 import { CATEGORIES } from "../../constants/categories";
 import { useNotification } from "../../contexts/NotificationContext";
-import { useAsanaCardImages, useAsanaDetail } from "../../hooks/useAsanas";
+import { useAsanaCardSlides, useAsanaDetail } from "../../hooks/useAsanas";
 import { haptics } from "../../lib/haptics";
 import { RootStackParamList } from "../../navigation/types";
 import { getAsanaFullImageSource, getAsanaThumbnailSource } from "../../lib/asanaImages";
@@ -40,6 +40,18 @@ import { LoadingDots } from "../../components/ui/LoadingDots";
 
 const { width: screenWidth } = Dimensions.get("window");
 const imageHeight = screenWidth * 0.85; // 화면 너비의 85% 높이로 증가
+
+// 공개 전 카드에 붙는 문구. 날짜가 없거나 이미 지났으면 "곧 공개"
+const openDateLabel = (d: string | null) => {
+  if (!d) return "곧 공개";
+  const [y, m, day] = d.split("-").map(Number);
+  const date = new Date(y, m - 1, day);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (date.getTime() < today.getTime()) return "곧 공개";
+  const year = y !== today.getFullYear() ? `${y}년 ` : "";
+  return `${year}${m}월 ${day}일 공개`;
+};
 
 type AsanaDetailRouteProp = RouteProp<RootStackParamList, "AsanaDetail">;
 
@@ -214,9 +226,14 @@ export default function AsanaDetailScreen() {
   }, [asana?.image_number]);
 
   const hasImages = imageSources.length > 0;
-  // 확인을 마친 카드 뒷면(점, 화살표)은 그림 슬라이드 뒤에 붙인다
-  const { data: cardImages = [] } = useAsanaCardImages(asana?.id);
-  const slideCount = imageSources.length + cardImages.length;
+  // 카드 뒷면(점, 화살표)은 그림 슬라이드 뒤에 붙인다. 공개 전 카드는 흐리게, 공개 예정일과 함께
+  const { data: allCardSlides = [] } = useAsanaCardSlides(asana?.id);
+  // 공개 전 카드가 여러 장이어도 흐린 슬라이드는 한 장만 보인다
+  const cardSlides = useMemo(() => {
+    const firstLocked = allCardSlides.findIndex((c) => c.locked);
+    return allCardSlides.filter((c, i) => !c.locked || i === firstLocked);
+  }, [allCardSlides]);
+  const slideCount = imageSources.length + cardSlides.length;
 
   const goToImage = useCallback(
     (index: number) => {
@@ -370,9 +387,9 @@ export default function AsanaDetailScreen() {
                     />
                   </YStack>
                 ))}
-                {cardImages.map((url) => (
+                {cardSlides.map((card) => (
                   <YStack
-                    key={url}
+                    key={card.url}
                     width={screenWidth}
                     height={imageHeight}
                     justifyContent="center"
@@ -380,18 +397,47 @@ export default function AsanaDetailScreen() {
                     backgroundColor={figureBg}
                   >
                     {/* 카드 이미지는 4:5, 어두운 바탕이 들어 있어 색을 덧칠하지 않는다 */}
-                    <Image
-                      source={{ uri: url }}
+                    <View
                       style={{
                         height: imageHeight - 56,
                         aspectRatio: 4 / 5,
                         borderRadius: 12,
                         marginBottom: 24,
+                        overflow: "hidden",
                       }}
-                      contentFit="cover"
-                      cachePolicy="memory-disk"
-                      transition={150}
-                    />
+                    >
+                      <Image
+                        source={{ uri: card.url }}
+                        style={{ width: "100%", height: "100%" }}
+                        contentFit="cover"
+                        blurRadius={card.locked ? 14 : 0}
+                        cachePolicy="memory-disk"
+                        transition={150}
+                      />
+                      {card.locked ? (
+                        <View
+                          style={{
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            alignItems: "center",
+                            justifyContent: "center",
+                            backgroundColor: "rgba(10,10,10,0.35)",
+                            gap: 6,
+                          }}
+                        >
+                          <Ionicons name="lock-closed-outline" size={20} color={COLORS.white} />
+                          <Text color={COLORS.white} fontSize={15} fontWeight="600">
+                            {openDateLabel(card.openDate)}
+                          </Text>
+                          <Text color="rgba(255,255,255,0.7)" fontSize={12}>
+                            힘을 주는 곳과 방향을 담은 카드예요
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
                   </YStack>
                 ))}
               </RNScrollView>
