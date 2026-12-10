@@ -72,6 +72,8 @@ export default function TeacherRoutineCreateScreen() {
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftId, setDraftId] = useState<string | null>(editRoutineId);
   const [pasteOpen, setPasteOpen] = useState(false);
+  // 카드 높이는 남는 공간에 맞춘다 (기기마다 위아래 빈 곳이 생기지 않게)
+  const [cardH, setCardH] = useState(CARD_H);
   // 이름은 저장할 때 묻는다. 무엇을 하려다 물었는지 기억해 둔다.
   const [nameFor, setNameFor] = useState<"save" | "draft" | "rename" | null>(null);
   const [visibility, setVisibility] = useState<"private" | "public">("public");
@@ -438,7 +440,13 @@ export default function TeacherRoutineCreateScreen() {
       </View>
 
       {/* Carousel */}
-      <View style={styles.carouselWrap}>
+      <View
+        style={styles.carouselWrap}
+        onLayout={(e) => {
+          const h = Math.round(e.nativeEvent.layout.height) - 16;
+          if (h > 200 && Math.abs(h - cardH) > 1) setCardH(h);
+        }}
+      >
         {isLoading ? (
           <LoadingDots />
         ) : filtered.length === 0 ? (
@@ -468,6 +476,7 @@ export default function TeacherRoutineCreateScreen() {
                 asana={item}
                 isCenter={index === centerIndex}
                 added={addedCount.get(item.id) ?? 0}
+                height={cardH}
                 onPress={() => addAsana(item)}
               />
             )}
@@ -694,11 +703,13 @@ function AsanaCarouselCard({
   asana,
   isCenter,
   added,
+  height,
   onPress,
 }: {
   asana: Asana;
   isCenter: boolean;
   added: number;
+  height: number;
   onPress: () => void;
 }) {
   const src = getAsanaThumbnailSource(asana.image_number);
@@ -713,7 +724,7 @@ function AsanaCarouselCard({
         styles.card,
         {
           width: CARD_W,
-          height: CARD_H,
+          height,
           transform: [{ scale: isCenter ? 1 : 0.9 }],
           opacity: isCenter ? 1 : 0.55,
         },
@@ -926,7 +937,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: COLORS.surface,
   },
-  carouselWrap: { flex: 1, justifyContent: "center", paddingVertical: 12 },
+  carouselWrap: { flex: 1, justifyContent: "center", paddingVertical: 8 },
   chipsRowWrap: { paddingBottom: 4 },
   noResults: {
     alignItems: "center",
