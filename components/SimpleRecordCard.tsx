@@ -3,173 +3,84 @@ import { Image } from "expo-image";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "../constants/Colors";
-import { formatDate } from "../lib/utils/dateFormatter";
-import { getAsanaFullImageSource } from "../lib/asanaImages";
-import { Record } from "../types/record";
 import { FONT } from "../constants/Typography";
+import { getAsanaThumbnailSource } from "../lib/asanaImages";
+import { formatDate } from "../lib/utils/dateFormatter";
+import { Record } from "../types/record";
 
 interface SimpleRecordCardProps {
   record: Record;
   onPress: (record: Record) => void;
 }
 
-export default function SimpleRecordCard({
-  record,
-  onPress,
-}: SimpleRecordCardProps) {
-  // 첫 번째 아사나 이미지: 로컬 풀사이즈(_001.png)
-  const getFirstAsanaImageSource = () => {
-    if (record.asanas && record.asanas.length > 0) {
-      const firstAsana = record.asanas[0];
-      if (firstAsana && (firstAsana as any).image_number) {
-        return getAsanaFullImageSource((firstAsana as any).image_number);
-      }
-    }
-    return null;
-  };
+// 수련 탭 기록 목록의 한 줄. 바탕 상자 없이 아래 가는 선으로 나눈다.
+// 왼쪽은 첫 아사나 그림, 오른쪽은 수련한 날과 아사나 개수, 그 아래 메모 두 줄.
+export default function SimpleRecordCard({ record, onPress }: SimpleRecordCardProps) {
+  const asanas = (Array.isArray(record.asanas) ? record.asanas : []) as any[];
+  const first = asanas[0] && typeof asanas[0] === "object" ? asanas[0] : null;
+  const imageSource = first?.image_number ? getAsanaThumbnailSource(first.image_number) : null;
+  const hasPhotos = Array.isArray(record.photos) && record.photos.length > 0;
 
-  // 추가 아사나 개수 가져오기
-  const getAdditionalAsanaCount = () => {
-    if (record.asanas && record.asanas.length > 1) {
-      return record.asanas.length - 1;
-    }
-    return 0;
-  };
+  // 올해 기록이면 연도는 뺀다
+  const full = formatDate(record.practice_date || record.date || record.created_at);
+  const thisYear = `${new Date().getFullYear()}년 `;
+  const date = full.startsWith(thisYear) ? full.slice(thisYear.length) : full;
 
-  const imageSource = getFirstAsanaImageSource();
-  const additionalCount = getAdditionalAsanaCount();
+  // 메모가 없으면 수련한 아사나 이름을 보인다
+  const firstName: string = first?.sanskrit_name_kr ?? "";
+  const fallback = firstName
+    ? asanas.length > 1
+      ? `${firstName} 외 ${asanas.length - 1}개`
+      : firstName
+    : "";
+  const memo = (record.memo ?? "").trim();
 
   return (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={() => onPress(record)}
-      activeOpacity={0.7}
-    >
-      <View style={styles.content}>
-        <View style={styles.leftSection}>
-          {imageSource ? (
-            <View style={styles.imageContainer}>
-              <Image
-                source={imageSource}
-                style={styles.asanaImage}
-                contentFit="contain"
-                onError={() => {
-                  // 이미지 로드 실패 시 조용히 처리
-                }}
-                onLoad={() => {
-                  // 이미지 로드 성공 시 조용히 처리
-                }}
-              />
-              {additionalCount > 0 && (
-                <View style={styles.overlay}>
-                  <Text style={styles.overlayText}>+{additionalCount}</Text>
-                </View>
-              )}
-            </View>
-          ) : (
-            <View style={styles.placeholderImage}>
-              <Ionicons name="fitness" size={24} color={COLORS.textSecondary} />
-              {additionalCount > 0 && (
-                <View style={styles.overlay}>
-                  <Text style={styles.overlayText}>+{additionalCount}</Text>
-                </View>
-              )}
-            </View>
-          )}
-          <View style={styles.textSection}>
-            <View style={styles.dateRow}>
-              <Text style={styles.dateText}>
-                {formatDate(
-                  record.practice_date || record.date || record.created_at
-                )}
-              </Text>
-            </View>
-            <Text style={styles.memoText} numberOfLines={2}>
-              {record.memo || "메모 없음"}
-            </Text>
-          </View>
+    <TouchableOpacity style={styles.row} onPress={() => onPress(record)} activeOpacity={0.7}>
+      <View style={styles.thumb}>
+        {imageSource ? (
+          <Image source={imageSource} style={styles.thumbImg} contentFit="contain" />
+        ) : (
+          <Ionicons name="leaf-outline" size={20} color="#9A8F84" />
+        )}
+      </View>
+      <View style={styles.text}>
+        <View style={styles.meta}>
+          <Text style={styles.date}>{date}</Text>
+          {hasPhotos ? <Ionicons name="image-outline" size={13} color={COLORS.textMuted} /> : null}
+          <View style={{ flex: 1 }} />
+          {asanas.length > 0 ? <Text style={styles.count}>아사나 {asanas.length}개</Text> : null}
         </View>
-        <Ionicons
-          name="chevron-forward"
-          size={20}
-          color={COLORS.textSecondary}
-        />
+        <Text style={[styles.memo, !memo && { color: COLORS.textSecondary }]} numberOfLines={2}>
+          {memo || fallback}
+        </Text>
       </View>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  dateRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 },
-  container: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 12,
-    marginBottom: 8,
-  },
-  content: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    padding: 16,
+    gap: 14,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: COLORS.border,
   },
-  leftSection: {
-    flexDirection: "row",
+  thumb: {
+    width: 56,
+    height: 56,
+    borderRadius: 10,
+    backgroundColor: "#F5F0E8",
+    padding: 5,
     alignItems: "center",
-    flex: 1,
-  },
-  imageContainer: {
-    width: 50,
-    height: 50,
-    borderRadius: 8,
-    backgroundColor: "white",
     justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-    overflow: "hidden",
-    position: "relative",
   },
-  asanaImage: {
-    width: "80%",
-    height: "80%",
-  },
-  overlay: {
-    position: "absolute",
-    bottom: 2,
-    right: 2,
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
-    borderRadius: 8,
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-    minWidth: 16,
-    alignItems: "center",
-  },
-  overlayText: {
-    color: "white",
-    fontSize: 10,
-    fontFamily: FONT.sansBold,
-  },
-  placeholderImage: {
-    width: 50,
-    height: 50,
-    borderRadius: 8,
-    backgroundColor: COLORS.background,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-    position: "relative",
-  },
-  textSection: {
-    flex: 1,
-  },
-  dateText: {
-    fontSize: 14,
-    fontFamily: FONT.sansRegular,
-    color: COLORS.textSecondary,
-  },
-  memoText: {
-    fontSize: 16,
-    fontFamily: FONT.sansSemiBold,
-    color: COLORS.text,
-    lineHeight: 20,
-  },
+  thumbImg: { width: "100%", height: "100%" },
+  text: { flex: 1 },
+  meta: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 },
+  date: { color: COLORS.textSecondary, fontSize: 13, fontFamily: FONT.sans },
+  count: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT.sans },
+  memo: { color: COLORS.text, fontSize: 14, lineHeight: 21, fontFamily: FONT.sansRegular },
 });

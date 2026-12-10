@@ -664,9 +664,8 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     textAlign: "center",
   },
-  recordsList: {
-    gap: 12,
-  },
+  // 줄 사이는 각 줄의 아래 선으로 나눈다
+  recordsList: {},
   bottomSpacer: {
     height: 40,
   },
