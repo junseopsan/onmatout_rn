@@ -78,7 +78,8 @@ function getContainerStyle(
     case "destructive":
       return {
         ...base,
-        backgroundColor: disabled ? COLORS.border : COLORS.error,
+        // 삭제 같은 버튼도 주요 버튼과 같은 빨강을 쓴다 (연한 빨강은 오류 글자에만)
+        backgroundColor: disabled ? COLORS.border : COLORS.primary,
       };
   }
 }
