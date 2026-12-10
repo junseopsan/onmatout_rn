@@ -38,8 +38,10 @@ import { useAllRecords } from "../../hooks/useDashboard";
 import { collectCards } from "../../lib/cards";
 
 const { width: screenWidth } = Dimensions.get("window");
-const CARD_GAP = 12;
-const cardWidth = (screenWidth - SPACING.gutter * 2 - CARD_GAP) / 2;
+// 아사나 고르기 창과 같은 3열 그리드
+const COLS = 3;
+const CARD_GAP = 8;
+const cardWidth = Math.floor((screenWidth - SPACING.gutter * 2 - CARD_GAP * (COLS - 1)) / COLS);
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -310,6 +312,7 @@ export default function AsanasScreen() {
             onPress={handleAsanaPress}
             isFavorite={isFavorite}
             collected={collectedIds.has(item.id)}
+            compact
             onFavoriteToggle={
               isAuthenticated ? handleFavoriteToggle : undefined
             }
@@ -469,13 +472,13 @@ export default function AsanasScreen() {
         </View>
       ) : (
         <Reanimated.FlatList
-          data={isLoading ? Array(6).fill(null) : displayAsanas}
+          data={isLoading ? Array(12).fill(null) : displayAsanas}
           renderItem={isLoading ? renderSkeletonItem : renderAsanaCard}
           keyExtractor={(item, index) =>
             isLoading ? `skeleton-${index}` : item.id
           }
           extraData={favoriteAsanaIds}
-          numColumns={2}
+          numColumns={COLS}
           columnWrapperStyle={styles.row}
           contentContainerStyle={[
             styles.listContainer,
@@ -494,7 +497,7 @@ export default function AsanasScreen() {
           // 이미지가 뷰포트에 들어오기 전에 디코드되어 "툭툭" 끊김을 줄인다.
           maxToRenderPerBatch={8}
           windowSize={11}
-          initialNumToRender={12}
+          initialNumToRender={18}
           updateCellsBatchingPeriod={50}
           // getItemLayout 제거: numColumns={2}와 함께 사용할 때 정확한 높이 계산이 어려워
           // 동적 높이 계산으로 전환하여 빈 공백 문제 해결
@@ -537,11 +540,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.gutter,
   },
   row: {
-    justifyContent: "space-between",
+    gap: CARD_GAP,
   },
   cardContainer: {
     width: cardWidth,
-    marginBottom: 16, // 카드 간 세로 간격
+    marginBottom: CARD_GAP, // 카드 간 세로 간격
   },
   separator: {
     height: 16,

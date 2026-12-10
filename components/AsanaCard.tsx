@@ -17,6 +17,7 @@ interface AsanaCardProps {
   showFavoriteIndicator?: boolean;
   /** 내가 모은 카드면 true (카드 아래쪽에 작은 표시) */
   collected?: boolean;
+  /** 3열 그리드용 작은 카드 (아사나 탭). 같은 구성에 크기만 줄인다 */
   compact?: boolean;
   userId?: string;
 }
@@ -30,6 +31,7 @@ export const AsanaCard = React.memo(
     collected = false,
     onFavoriteToggle,
     showFavoriteIndicator = true,
+    compact = false,
     userId,
   }: AsanaCardProps) {
     const [favorite, setFavorite] = useState(isFavorite);
@@ -71,45 +73,46 @@ export const AsanaCard = React.memo(
 
     return (
       <Pressable
-        style={({ pressed }) => [styles.card, pressed && { opacity: 0.92 }]}
+        style={({ pressed }) => [styles.card, compact && styles.cardC, pressed && { opacity: 0.92 }]}
         onPress={() => onPress(asana)}
       >
         {/* 카테고리 pill */}
         <View
           style={[
             styles.catBadge,
+            compact && styles.catBadgeC,
             // 80% alpha — 살짝 비치는 톤
             { backgroundColor: `${categoryInfo.color}CC` },
           ]}
         >
-          <Text style={styles.catBadgeText} numberOfLines={1}>
+          <Text style={[styles.catBadgeText, compact && { fontSize: 9 }]} numberOfLines={1}>
             {categoryInfo.label}
           </Text>
         </View>
 
         {/* 모은 카드 표시 */}
         {collected ? (
-          <View style={styles.collectedMark}>
-            <Text style={styles.collectedText}>모음</Text>
+          <View style={[styles.collectedMark, compact && styles.collectedMarkC]}>
+            <Text style={[styles.collectedText, compact && { fontSize: 9 }]}>모음</Text>
           </View>
         ) : null}
 
         {/* 즐겨찾기 하트 */}
         {showFavoriteIndicator && onFavoriteToggle ? (
           <TouchableOpacity
-            style={styles.favBtn}
+            style={[styles.favBtn, compact && styles.favBtnC]}
             onPress={handleFavoriteToggle}
             disabled={isLoading}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Text style={[styles.favIcon, favorite && styles.favIconActive]}>
+            <Text style={[styles.favIcon, compact && { fontSize: 15 }, favorite && styles.favIconActive]}>
               {favorite ? "♥" : "♡"}
             </Text>
           </TouchableOpacity>
         ) : null}
 
         {/* 이미지 */}
-        <View style={styles.imageWrap}>
+        <View style={[styles.imageWrap, compact && styles.imageWrapC]}>
           {imageSource ? (
             <Image
               source={imageSource}
@@ -128,11 +131,11 @@ export const AsanaCard = React.memo(
         </View>
 
         {/* 푸터 — 한글 (serif) + 영문 (uppercase) */}
-        <View style={styles.footer}>
-          <Text style={styles.name} numberOfLines={1}>
+        <View style={[styles.footer, compact && { paddingTop: 4 }]}>
+          <Text style={[styles.name, compact && styles.nameC]} numberOfLines={1}>
             {asana.sanskrit_name_kr}
           </Text>
-          <Text style={styles.sub} numberOfLines={1}>
+          <Text style={[styles.sub, compact && styles.subC]} numberOfLines={1}>
             {asana.sanskrit_name_en}
           </Text>
         </View>
@@ -143,6 +146,7 @@ export const AsanaCard = React.memo(
     prev.asana.id === next.asana.id &&
     prev.isFavorite === next.isFavorite &&
     prev.collected === next.collected &&
+    prev.compact === next.compact &&
     prev.asana.image_number === next.asana.image_number &&
     prev.asana.category_key === next.asana.category_key &&
     prev.asana.sanskrit_name_kr === next.asana.sanskrit_name_kr &&
@@ -158,6 +162,14 @@ const styles = StyleSheet.create({
     position: "relative",
     minHeight: 220,
   },
+  // 3열 그리드용 작은 카드
+  cardC: { borderRadius: 14, padding: 8, minHeight: 150 },
+  catBadgeC: { top: 6, left: 6, paddingHorizontal: 5, paddingVertical: 2, borderRadius: 6 },
+  collectedMarkC: { left: 6, bottom: undefined, top: 24, paddingHorizontal: 5 },
+  favBtnC: { top: 2, right: 2, width: 26, height: 26 },
+  imageWrapC: { minHeight: 76, marginTop: 16 },
+  nameC: { fontSize: 12, fontFamily: FONT.sansSemiBold, fontWeight: undefined },
+  subC: { fontSize: 8, marginTop: 1, letterSpacing: 0.4 },
   catBadge: {
     position: "absolute",
     top: 12,
