@@ -347,7 +347,6 @@ export default function TeacherRoutineCreateScreen() {
         </TouchableOpacity>
 
         <View style={styles.titlePill}>
-          <Ionicons name="pencil" size={14} color={COLORS.textMuted} />
           <TextInput
             value={title}
             onChangeText={setTitle}
@@ -394,7 +393,7 @@ export default function TeacherRoutineCreateScreen() {
       <View style={styles.slotsWrap}>
         <View style={styles.slotsHeader}>
           <Text style={styles.slotsLabel}>
-            시퀀스 {items.length > 0 ? `, ${items.length}` : ""}
+            시퀀스{items.length > 0 ? ` ${items.length}` : ""}
           </Text>
           {items.length > 1 ? (
             <Text style={styles.slotsHint}>꾹 눌러서 순서 바꾸기</Text>
