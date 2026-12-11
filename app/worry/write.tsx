@@ -154,15 +154,8 @@ export default function WorryWriteScreen() {
             ) : null}
           </View>
           <View style={styles.notice}>
-            <Text style={styles.noticeText}>
-              이름 없이 {"\"익명의 수련자\""}로 올라가요. 다른 사용자와 선생님이 댓글을 달 수 있어요.
-            </Text>
-            <Text style={styles.noticeText}>
-              이름, 연락처, 요가원처럼 나를 알 수 있는 정보는 적지 말아 주세요. 얼굴이 나온 사진도 조심해 주세요.
-            </Text>
-            <Text style={styles.noticeText}>
-              비방이나 거친 말은 신고되면 숨겨지고, 운영 정책에 따라 이용이 제한될 수 있어요.
-            </Text>
+            <Text style={styles.noticeText}>이름 없이 익명으로 올라가요.</Text>
+            <Text style={styles.noticeText}>나를 알아볼 수 있는 이야기는 빼고 적어 주세요.</Text>
           </View>
         </ScrollView>
         <View style={styles.submitWrap}>
@@ -203,6 +196,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   photoAddText: { ...TEXT.micro, color: COLORS.textSecondary },
-  noticeText: { ...TEXT.caption, color: COLORS.textSecondary },
+  noticeText: { ...TEXT.caption, color: COLORS.textMuted },
   submitWrap: { padding: SPACING.lg },
 });
