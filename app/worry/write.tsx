@@ -35,6 +35,9 @@ export default function WorryWriteScreen() {
   const editId = route.params?.postId ?? null;
   const { showSnackbar } = useNotification();
   const [body, setBody] = useState("");
+  // 입력칸에는 처음 값만 넘긴다. 글자를 칠 때마다 값을 다시 넣어 주면
+  // 한글을 조합하는 중에 글자가 깜빡인다 (iOS)
+  const [initialBody, setInitialBody] = useState("");
   const [saving, setSaving] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -54,6 +57,7 @@ export default function WorryWriteScreen() {
           return;
         }
         setBody(p.body);
+        setInitialBody(p.body);
         setPhotos(p.photos ?? []);
         setLoadingPost(false);
       })
@@ -113,7 +117,8 @@ export default function WorryWriteScreen() {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <PillInput
             placeholder={"요가하면서 생긴 고민을 편하게 적어 주세요.\n예: 다른 사람과 자꾸 비교하게 돼요."}
-            value={body}
+            key={loadingPost ? "loading" : "ready"}
+            defaultValue={initialBody}
             onChangeText={setBody}
             multiline
             maxLength={MAX}
